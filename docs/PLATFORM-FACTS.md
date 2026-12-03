@@ -73,6 +73,18 @@ Source: https://claude.com/docs/directory/publish and linked pages `plugins/pre-
 | F-41 | For a plugin with a hooks module, local validation applies none of the directory's module rules: "passing here does not mean the directory accepts the plugin". The portal's own validation applies them | VERIFIED (validator text) | `claude plugin validate` notes |
 | F-42 | `claude plugin validate --profile directory` fails on problems the directory would refuse (README, LICENSE…) | VERIFIED (validator text) | same |
 | F-43 | The validator lists each hook, every `$` call (and through which helper), and flags `classic.*` hooks as **gating hooks without `.catch`**: if one throws it is skipped. Production hooks should add `.catch` | VERIFIED | Spike validation report |
+| F-44 | `$`, `on` and `next` are reserved names in a hooks module: declaring a variable with one of them fails validation ("declared again (shadowed)") | VERIFIED | Validator error on the spike |
+
+## 2d. Where a plugin can draw (mod API types, 2.1.333)
+
+| ID | Fact | Status | Evidence |
+|---|---|---|---|
+| F-45 | **A pane's position is chosen by Claude Code, not the plugin:** docked beside the transcript in the fullscreen layout from 110 columns, otherwise inline above the prompt. `rows` sets its height when inline; the dock ignores it. `command.run` receives `presentation.isFullscreen` and the width | VERIFIED (types) | `CommandPresentation`, `PaneOpenArgs.rows`, `UiOpenResult` docs |
+| F-46 | `$.ui.place({ id })` places a row at the end of the transcript that **scrolls with the conversation**, drawn by `ui.render` on `Placed`. Display only: the model and the transcript file never read it, and `--resume` doesn't bring it back | VERIFIED (types) | `$.ui.place` doc |
+| F-47 | The `AbovePrompt` band draws rows above the prompt with its own scroll window (`maxRows`, `bodyRows`); it can be focused and scrolled | VERIFIED (types) | Band render props doc |
+| F-48 | Render components a plugin can hook include `CommandOutput`, `CommandRow`, `Ask`, `Placeholder`, `Welcome`, `StatusLine`, `Placed`, `AbovePrompt`, `Pane`, `Backdrop`, `ToolUse` (full list: `RenderComponent`). None is the `/resume` picker | VERIFIED (types) | `RenderComponent` union |
+| F-49 | `Text`'s `color` takes a theme key or any color string (a name like `"red"`, or hex) | VERIFIED (types) | `Color` type |
+| F-50 | Inside a module, `$.session.id()`, `$.session.cwd()` and `$.session.info()` (`transcriptPath`, `configRoot`, `platform`) are available; `Input` has `onInput` (each change) and `onSubmit` | VERIFIED (types + spike) | Types; spike header and search |
 
 ## 3. Unverified: to check in P1
 

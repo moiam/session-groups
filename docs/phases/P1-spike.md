@@ -41,4 +41,13 @@ PLATFORM-FACTS.md; plugin-authoring skill; `claude-code.d.ts` types.
 —
 
 ## Notes for next session
-—
+
+**State (2026-12-03, end of first spike session).** Spike mod lives outside the repo at `~/.claude/dev-mods/<session>/session-groups-spike/`. Test it in a *separate* terminal: `cd ~/Documents && claude --plugin-dir <that folder>` (Enter on a session swaps that window's conversation). It records counts, timings and yes/no answers only (no titles) to `~/.claude/session-groups-spike-findings.json`; `/groups-spike report` prints the same.
+
+**Spike commands:** `/groups-spike` (pane) · `here` (list placed in the conversation) · `band` (list above the prompt, toggles) · `back` · `label on|off` · `report` · anything else echoes its args.
+
+**Verified so far:** U-4 metadata read of 12 sessions in 25–51 ms (11/12 titles found in the file tail; no `custom-title` records exist locally yet, so their field names are still unseen). U-5 same-project resume works (`loaded`); other-project not yet tried. U-6 pane opens (`isPlaced: true`) and collapse/expand persists. U-7 args reach `command.run` (headless run). U-8 module receives `userConfig` defaults. U-1 `classic.SessionStart` fires with `source: resume` after a panel resume.
+
+**Owner feedback that changed the design (see D-20 to D-24):** wants the full `/resume` list grouped, searchable, with "you are here"; no way back after resuming was a problem; dislikes the side panel (it docks beside the transcript in fullscreen layout, F-45); prefers Claude Code symbols over emoji, configurable.
+
+**Next step:** owner compares `here` / `band` / pane (Q-6) and tests `back`, then labels in `/resume` (U-1–U-3, U-9) and `/color` values (U-10). Then move findings into PLATFORM-FACTS and write audit entry A-002.
