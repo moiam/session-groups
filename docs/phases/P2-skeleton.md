@@ -13,13 +13,14 @@ An empty but valid plugin with every computational sensor running, so all later 
 2. [ ] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
 3. [ ] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies
 4. [ ] `types/index.d.ts` state contract (empty interface for now)
-5. [ ] `tsconfig.json` extending the generated one
+5. [ ] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes)
 6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
    - only `hooks/sessions/` may name `projects/` or `.jsonl` paths
    - no `fetch`, `http`, `WebSocket`, or network APIs anywhere
    - no `$.fs.write`/`remove`/`rename` outside `hooks/store/`
    - `hooks/rules/` imports nothing from other `hooks/` folders
    - no `/Users/`, `/home/`, email addresses or token-like strings in tracked files
+   - no `any` outside `tests/`: rejects `as any`, `: any`, `<any>` and `any[]`. Message for the agent: *"`any` turns off type checking (sensor S-2). Use the type exported by `claude-code`: `EngineInterface` for `$`, the event's input type for `e` (e.g. `CommandRunInput`), the call's result type (e.g. `UiOpenResult`). Look it up in `.claude-plugin/types/claude-code/index.d.ts`. If no type fits, use `unknown` and narrow it."*
 7. [ ] One trivial test so S-3 runs
 8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
 9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
