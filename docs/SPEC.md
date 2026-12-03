@@ -43,6 +43,11 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 | C-4 | Read Claude Code's files as metadata only; never write them | D-06 |
 | C-5 | Built as a Claude Code hooks module (TypeScript) with a panel | D-14 |
 | C-6 | Terminal surface only in v1 | D-02 |
+| C-7 | Plugin source stays readable: no minified or bundled output in the plugin folder | F-28 |
+| C-8 | No lockfile or package install inside the plugin folder; dev tooling (if any) lives outside it | F-28 |
+| C-9 | Plugin folder: ≤ 512 files, each non-image file < 256 KiB, no symlinks, no `..` paths | F-27, F-28 |
+| C-10 | README ≥ 40 words and describes everything the plugin reads, runs, sends or fetches | F-27, F-33 |
+| C-11 | Every behavior the security scan could notice (reading session files, changing titles) is disclosed in the README | F-31 |
 
 ## 4. Behavior
 
@@ -148,7 +153,9 @@ Dependency direction: `ui`, `labels`, `commands` → `rules`, `store`, `sessions
 |---|---|---|---|---|
 | R-1 | Session-file format changes | H | M | One reader module; fallbacks; S-6 drift test |
 | R-2 | Reviewers flag reading session files | M | H | Metadata only; S-5 privacy test; §6 statement |
-| R-3 | Directory treats hooks-module plugins differently, or panels stay "early access" | M | H | Owner checks claude.ai/directory/manage in P1 (U-11) |
+| R-3 | Directory treats hooks-module plugins differently, or panels stay "early access" | **L** (was M) | H | F-25: the directory lists mods. Residual: panes not named explicitly; confirm with portal validation in P5 |
+| R-8 | Listing appears on surfaces where the plugin does nothing (chat, Cowork) and confuses users | M | M | README states "Claude Code terminal only" up front (F-37); the panel explains itself if opened elsewhere |
+| R-9 | Reviewer reads "reads session files" as handling personal data | M | M | Honest data-handling answers (F-33): metadata only, stored nowhere but plugin storage, kept until uninstall |
 | R-4 | Hook-set titles behave differently from `/rename` in `/resume` | M | M | Verified in P1 (U-1–U-3) |
 | R-5 | Slow with large histories | M | M | Partial reads; S-8 |
 | R-6 | Slug chosen badly | L | H | Confirm D-10 before P5 |

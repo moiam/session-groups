@@ -1,6 +1,6 @@
 # P1: Spike, verify the platform
 
-**Status:** ⚪ Not started · **Branch:** `phase/P1-spike`
+**Status:** 🔵 In progress (started 2026-12-03) · **Branch:** `phase/P1-spike`
 
 ## Goal
 Answer every `U-*` question in [PLATFORM-FACTS.md §3](../PLATFORM-FACTS.md#3-unverified-to-check-in-p1) with **throwaway** code, before real code depends on the answers. A failed check changes the spec, not finished work.
@@ -19,7 +19,7 @@ Then load Claude Code's `plugin-authoring` skill. It explains where a developmen
 6. [ ] U-1, U-2, U-3, U-9: on `classic.UserPromptSubmit`, set a test title `🔵 Spike · <title>`; check `/resume` display, search, restart, `/rename` interaction, timing of the AI title.
 7. [ ] U-8: add `userConfig.label_titles`; read it from the module.
 8. [ ] U-10: record `/color`'s accepted values.
-9. [ ] Owner: U-11, check claude.ai/directory/manage for rules on hooks-module plugins and panes.
+9. [x] Owner: U-11. Owner supplied https://claude.com/docs/directory/publish; answered by F-25 to F-38.
 10. [ ] Move each answered `U-*` to §1 or §2 of PLATFORM-FACTS.md as `VERIFIED` with its evidence.
 11. [ ] Any result that contradicts SPEC → add a `Proposed` decision and stop for the owner.
 

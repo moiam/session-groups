@@ -43,6 +43,27 @@ Versions: Claude Code 2.1.335 (CLI), mod API types from 2.1.333 bundle, macOS 26
 | F-23 | Hooks modules receive every classic hook event as `classic.<Event>` with the full stdin input, and can answer with the classic output fields (incl. `sessionTitle`) | VERIFIED (types) | Mod API `ClassicEventName`, `ClassicEventOf`, `ClassicResult` docs |
 | F-24 | `$.fs.read({ path, as, offset?, length? })` supports partial reads; `$.fs.list`, `$.fs.stat` exist | VERIFIED (types) | Mod API `fs.read` args |
 
+## 2b. Plugin directory (submission)
+
+Source: https://claude.com/docs/directory/publish and linked pages `plugins/pre-submission-checklist`, `plugins/submit`, `plugins/platform-support`, `directory/submission-status` (read 2026-12-03). Not yet read: the Software Directory Policy and Terms on support.claude.com, and the manifest reference (P5 task).
+
+| ID | Fact | Status |
+|---|---|---|
+| F-25 | **The directory lists mods**: "code a plugin names under `modules` in `hooks/hooks.json`, for Claude Code" (answers U-11) | DOCUMENTED (platform-support) |
+| F-26 | Submission kinds: plugin bundle or MCP connector. Bundle components: skills, commands, agents, hooks, MCP servers, LSP servers, output styles, themes, `settings` | DOCUMENTED |
+| F-27 | Blocks: no `plugin.json`; README missing or under 40 words; no `LICENSE` file or `license` field; invalid `hooks.json`; paths with `..`; symlinks, submodules, LFS; reserved words in the name (`claude`, `anthropic`, `official`, `plugin`, `mcp`, `test`); a name already taken | DOCUMENTED (checklist) |
+| F-28 | **Held for a reviewer:** minified or packed code the scanner can't read; lockfile installs; files over 256 KiB (non-image/font); more than 512 files in the plugin folder; binaries other than PNG, JPEG, GIF, WebP, SVG or fonts | DOCUMENTED (checklist) |
+| F-29 | Warnings: missing `description`, `author` or `version`; uppercase in `name`; listing `hooks/hooks.json` in `plugin.json`'s `hooks` field (it loads automatically) | DOCUMENTED (checklist) |
+| F-30 | Name: lowercase letters, digits, hyphens, ≤ 64 chars, starts and ends with a letter or digit. `displayName` and `author.name` must not be confusable with existing plugins, publishers or brands | DOCUMENTED |
+| F-31 | Security scan after submission and on every new commit of the tracked branch or tag. It looks for undisclosed behavior ("sending data elsewhere, running hidden code, or changing Claude's permission settings"). A first submission that fails is rejected | DOCUMENTED |
+| F-32 | A person reviews each new listing and, by default, each new version. Review time isn't fixed. One appeal per decision | DOCUMENTED |
+| F-33 | "Describe in the README everything the plugin runs, sends, or fetches." Submission asks whether the plugin reads or stores personal data, sends data elsewhere, how long it keeps data, and whether it's meant for under-18s | DOCUMENTED |
+| F-34 | Source is a public github.com repo (private allowed for validation). The plugin can live in a subfolder. Repo and folder can't change after submission; the tracked branch or tag can | DOCUMENTED |
+| F-35 | Repo hygiene: no `.DS_Store`, `Thumbs.db`, `desktop.ini`, `__MACOSX`; names valid on Windows and macOS; no `export-ignore`/`export-subst` in `.gitattributes`; archive < 50 MiB | DOCUMENTED |
+| F-36 | If `plugin.json` sets `version`, raise it with every release. Updates: merge to the tracked branch; the listing keeps the last published version while a new one is held | DOCUMENTED |
+| F-37 | One listing is shared across claude.ai chat, desktop, mobile, Cowork and Claude Code. Hooks load in Cowork and Claude Code; mods are "for Claude Code". **No way to declare terminal-only**; the portal shows supported surfaces from the components | DOCUMENTED |
+| F-38 | Local check: `claude plugin validate ./your-plugin` runs the same kind of validation as the portal's "Validate" | DOCUMENTED |
+
 ## 3. Unverified: to check in P1
 
 | ID | Question | How to check |
@@ -57,4 +78,4 @@ Versions: Claude Code 2.1.335 (CLI), mod API types from 2.1.333 bundle, macOS 26
 | U-8 | How a module reads `userConfig` values | Spike option `label_titles` |
 | U-9 | When does the auto-generated title appear relative to the second `UserPromptSubmit`? | Spike logs `session_title` and reads the `ai-title` record (metadata only) |
 | U-10 | Exact values `/color` accepts | Run `/color` with no args or read its help |
-| U-11 | Does the directory accept third-party hooks-module plugins with panes? | **Owner** checks claude.ai/directory/manage guidance |
+| U-11 | ~~Does the directory accept third-party hooks-module plugins with panes?~~ **Answered by F-25**: mods are listed. Panes specifically aren't mentioned; confirm at the P5 portal validation | Owner supplied the docs link 2026-12-03 |
