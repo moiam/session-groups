@@ -64,7 +64,7 @@ Owner asked to apply "Harness Engineering in the Fowler style". Implemented in [
 Owner: the documents will be used by other chats during the build, so precision must not depend on any chat's memory. Implemented by CLAUDE.md (entry point and rules), phase briefs (self-contained work orders), PLATFORM-FACTS.md (evidence-based facts), and the end-of-session protocol.
 
 ### D-19: authorship
-Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.md). Open: legal name for the copyright line and commit signing setup (Q-3, Q-4).
+Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.md). The owner chose the GitHub name **moiam** for the copyright line, AUTHORS and `plugin.json` (Q-3). Commits use the owner's GitHub private address so they link to the account without exposing a personal email. Open: commit signing setup (Q-4).
 
 ## Open questions
 
@@ -72,6 +72,6 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 |---|---|---|---|
 | Q-1 | ~~GitHub remote~~ Answered 2026-12-03: public `moiam/session-groups` (D-11) | Owner | Closed |
 | Q-2 | Directory acceptance of hooks-module plugins (U-11) | Owner | P1 gate |
-| Q-3 | Name to use in LICENSE, AUTHORS and `plugin.json` (`moiam` is a placeholder from git config) | Owner | P0 gate |
+| Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
 | Q-4 | Set up commit signing (SSH key via GitHub) | Owner | P2 start |
 | Q-5 | Final slug (D-10) | Owner | Before P5 |

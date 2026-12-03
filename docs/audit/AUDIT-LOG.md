@@ -11,7 +11,7 @@ Oldest first. Never rewritten. Rules: [README](README.md).
 | **Phase** | P0 |
 | **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.335) |
 | **Source** | The design conversation, written up from its record and summary |
-| **Sign-off** | Pending |
+| **Sign-off** | **Approved by owner 2026-12-03**, given in the chat; recorded by Claude at the owner's request |
 
 ### Scope
 The owner asked for an open-source Claude Code plugin that organizes terminal sessions into color-coded groups like Chrome tab groups, for Anthropic's plugin directory. The owner said **not to write code or fix technical decisions** until the design was agreed. All checks of the machine were read-only; no Claude Code files were changed.
@@ -60,10 +60,14 @@ Now enforced by CLAUDE.md rule 4, SPEC R-SES-1 to R-SES-5, and sensors S-4, S-5,
 - Risks R-1 to R-7 (SPEC §8). R-3 (directory acceptance of module plugins) is the largest new one.
 - Unverified U-1 to U-11 → P1.
 - Q-1 answered by the owner: public repo `moiam/session-groups` (D-11). The owner asked Claude to create it and make the initial commit.
-- Q-3 name for LICENSE/AUTHORS still open (P0 gate); Q-2, Q-4, Q-5 later.
+- Q-3 answered by the owner: the GitHub name `moiam` for LICENSE, AUTHORS and `plugin.json`.
+- Commits use the owner's GitHub private address (`…@users.noreply.github.com`, repo-local setting), chosen so commits link to the GitHub account without publishing a personal email.
+- Open: Q-2 (P1), Q-4 (before P2), Q-5 (before P5).
 
 ### Exit criteria (P0)
 - [x] Repository and documents created
-- [x] Q-1 answered; initial commit pushed
-- [ ] Owner approves the documents (this entry → `Approved`)
-- [ ] Q-3 answered
+- [x] Q-1 answered; initial commit `71e1252` pushed to `moiam/session-groups`
+- [x] Owner approves the documents (this entry → `Approved`)
+- [x] Q-3 answered
+
+**P0 closed.**

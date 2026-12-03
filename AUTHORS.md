@@ -2,9 +2,7 @@
 
 ## Author and maintainer
 
-**moiam** — project owner, author and maintainer. Defines the requirements, makes the product decisions, reviews and approves every change, and is responsible for the published plugin.
-
-*(The name above is a placeholder taken from git config; see Q-3 in [docs/DECISIONS.md](docs/DECISIONS.md).)*
+**moiam** ([github.com/moiam](https://github.com/moiam)) — project owner, author and maintainer. Defines the requirements, makes the product decisions, reviews and approves every change, and is responsible for the published plugin.
 
 ## AI assistance
 
