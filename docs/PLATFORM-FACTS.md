@@ -64,6 +64,16 @@ Source: https://claude.com/docs/directory/publish and linked pages `plugins/pre-
 | F-37 | One listing is shared across claude.ai chat, desktop, mobile, Cowork and Claude Code. Hooks load in Cowork and Claude Code; mods are "for Claude Code". **No way to declare terminal-only**; the portal shows supported surfaces from the components | DOCUMENTED |
 | F-38 | Local check: `claude plugin validate ./your-plugin` runs the same kind of validation as the portal's "Validate" | DOCUMENTED |
 
+## 2c. Learned from `claude plugin validate` (P1 spike, 2026-12-03)
+
+| ID | Fact | Status | Evidence |
+|---|---|---|---|
+| F-39 | A hooks module may pass `$` only to functions declared **at the top level of the file** (function declarations or a `const` bound to one) or imported. Helpers defined inside `register` that take `$` fail validation | VERIFIED | Validator error on the first spike draft |
+| F-40 | Directory icon: square PNG or JPEG, 512–2048 px, < 2 MB, at `.claude-plugin/icon.png`, `assets/icon.png` or `icon` in `plugin.json`. SVG/WebP not accepted. **The icon is taken only the first time the plugin is saved or submitted in the portal; later changes don't update it** | VERIFIED (validator text) | `claude plugin validate` ICON_MISSING message |
+| F-41 | For a plugin with a hooks module, local validation applies none of the directory's module rules: "passing here does not mean the directory accepts the plugin". The portal's own validation applies them | VERIFIED (validator text) | `claude plugin validate` notes |
+| F-42 | `claude plugin validate --profile directory` fails on problems the directory would refuse (README, LICENSE…) | VERIFIED (validator text) | same |
+| F-43 | The validator lists each hook, every `$` call (and through which helper), and flags `classic.*` hooks as **gating hooks without `.catch`**: if one throws it is skipped. Production hooks should add `.catch` | VERIFIED | Spike validation report |
+
 ## 3. Unverified: to check in P1
 
 | ID | Question | How to check |
