@@ -71,7 +71,7 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 | ID | Question | Owner | Due |
 |---|---|---|---|
 | Q-1 | ~~GitHub remote~~ Answered 2026-12-03: public `moiam/session-groups` (D-11) | Owner | Closed |
-| Q-2 | Directory acceptance of hooks-module plugins (U-11) | Owner | P1 gate |
+| Q-2 | ~~Directory acceptance of hooks-module plugins~~ Answered 2026-12-03 from the docs link the owner supplied: the directory lists mods (F-25) | Owner | Closed |
 | Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
 | Q-4 | Set up commit signing (SSH key via GitHub) | Owner | P2 start |
 | Q-5 | Final slug (D-10) | Owner | Before P5 |
