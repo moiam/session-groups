@@ -28,6 +28,11 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-17 | 2026-12-03 | Apply harness engineering (Böckeler/Fowler): guides, sensors, steering loop | Owner | Accepted |
 | D-18 | 2026-12-03 | The repo's documents are the context for every future chat | Owner | Accepted |
 | D-19 | 2026-12-03 | Authorship practices in AUTHORS.md (human author, AI-assistance trailers and disclosure, owner sign-off) | Owner asked; practices Delegated | Accepted, signing setup pending (Q-4) |
+| D-20 | 2026-12-03 | Markers use Claude Code's symbol style by default (a `●` in the group's color, `▾`/`▸`, `↗`, `◆` current session); emoji is a setting (`marker_style`) | Owner | Accepted |
+| D-21 | 2026-12-03 | The grouped list shows **every session `/resume` can list** (all folders, as with Ctrl+A), searchable, and says which folder and session you are in | Owner | Accepted |
+| D-22 | 2026-12-03 | After resuming from the list, offer a way back to the previous session (`back` command + "↩ Volver" row + notice) | Owner raised the problem; solution Proposed by Claude | Proposed, testing in P1 |
+| D-23 | 2026-12-03 | The list must feel integrated in Claude Code's main screen, not a side panel; which surface (in the conversation, the band above the prompt, or the pane) is chosen after the owner compares them in the spike | Owner | Open (Q-6) |
+| D-24 | 2026-12-03 | In `/resume` titles (plain text, no color possible), the label is `Backend · title` with symbols style and `🔵 Backend · title` with emoji style | Proposed | Confirm with owner |
 
 ---
 
@@ -75,3 +80,4 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 | Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
 | Q-4 | Set up commit signing (SSH key via GitHub) | Owner | P2 start |
 | Q-5 | Final slug (D-10) | Owner | Before P5 |
+| Q-6 | Which surface for the grouped list: in the conversation (`$.ui.place`), band above the prompt (`AbovePrompt`), or pane (D-23) | Owner | P1 gate |
