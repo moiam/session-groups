@@ -1,0 +1,10 @@
+
+# [P<n>] <Imperative summary, max ~65 chars>
+#
+# Why this change (not what; the diff shows what).
+# Refer to rule IDs (R-…), decisions (D-…), facts (F-…).
+#
+# If Claude helped write this change, keep the trailer:
+# Co-Authored-By: Claude <noreply@anthropic.com>
+#
+# Contributors: sign off with `git commit -s` (DCO).

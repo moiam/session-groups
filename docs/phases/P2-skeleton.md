@@ -1,0 +1,48 @@
+# P2: Skeleton and sensors
+
+**Status:** ⚪ Not started · **Branch:** `phase/P2-skeleton`
+
+## Goal
+An empty but valid plugin with every computational sensor running, so all later code is checked from its first line.
+
+## Read first
+[CLAUDE.md](../../CLAUDE.md) (layout) · [HARNESS.md](../HARNESS.md) §1–2 · [SPEC.md](../SPEC.md) §5 · PLATFORM-FACTS F-16, F-19, F-20, plus everything verified in P1
+
+## Tasks
+1. [ ] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.label_titles`
+2. [ ] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
+3. [ ] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies
+4. [ ] `types/index.d.ts` state contract (empty interface for now)
+5. [ ] `tsconfig.json` extending the generated one
+6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
+   - only `hooks/sessions/` may name `projects/` or `.jsonl` paths
+   - no `fetch`, `http`, `WebSocket`, or network APIs anywhere
+   - no `$.fs.write`/`remove`/`rename` outside `hooks/store/`
+   - `hooks/rules/` imports nothing from other `hooks/` folders
+   - no `/Users/`, `/home/`, email addresses or token-like strings in tracked files
+7. [ ] One trivial test so S-3 runs
+8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
+9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
+10. [ ] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert
+11. [ ] Q-4: commit signing set up by owner
+
+## Out of scope
+Any feature logic.
+
+## Guides
+HARNESS.md; generated API types.
+
+## Sensors
+S-1 to S-4 (installed here); S-9 review of the branch.
+
+## Exit criteria
+- [ ] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
+- [ ] Deliberate-break check done for every S-4 rule
+- [ ] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
+- [ ] Audit entry signed off
+
+## Parked
+—
+
+## Notes for next session
+—

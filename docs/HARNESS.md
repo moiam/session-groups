@@ -1,0 +1,64 @@
+# Harness
+
+This project applies **harness engineering** as described by Birgitta Böckeler in [*Harness engineering for coding agent users*](https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html) (martinfowler.com, 2 April 2026): the user-built outer layer around a coding agent that steers it to get things right first time and lets it correct itself before a human reviews.
+
+The article's two axes structure everything here:
+- **Guides** (feedforward) steer the agent *before* it acts. **Sensors** (feedback) let it correct itself *after*.
+- **Computational** controls are deterministic and fast (tests, type checks, linters, structural checks). **Inferential** controls use a model (review instructions, LLM-as-judge) and are slower and non-deterministic.
+
+The article warns that sensors can't catch a wrong spec ("Correctness is outside any sensor's remit if the human didn't clearly specify what they wanted"), so the spec and the owner's sign-off are part of the harness too.
+
+## 1. Guides (feedforward)
+
+| Guide | Type | Purpose | Phase |
+|---|---|---|---|
+| [CLAUDE.md](../CLAUDE.md) / [AGENTS.md](../AGENTS.md) | Inferential | Entry point, read order, hard rules | P0 |
+| [WORKFLOW.md](WORKFLOW.md) + phase briefs | Inferential | What to do now, what not to do | P0 |
+| [SPEC.md](SPEC.md) | Inferential | What to build; behavior described precisely enough to test | P0 |
+| [DECISIONS.md](DECISIONS.md) | Inferential | Why; stops agents reopening settled choices | P0 |
+| [PLATFORM-FACTS.md](PLATFORM-FACTS.md) | Inferential | What Claude Code really does, with evidence; stops memory-based guesses | P0 |
+| Claude Code's generated types (`.claude-plugin/types/`) | Computational | The real API the plugin may call | P2 |
+| `types/index.d.ts` state contract | Computational | Shape of every stored value | P2 |
+| Folder layout with one owner per concern | Computational | Where code may live (checked by sensor S-4) | P2 |
+
+## 2. Sensors (feedback)
+
+Error messages from the project's own sensors are **written for the agent**: they say what rule was broken, why, and how to fix it. (The article calls this "a positive kind of prompt injection".)
+
+| ID | Sensor | Type | Checks | When | Phase |
+|---|---|---|---|---|---|
+| S-1 | `claude plugin validate .` | Computational | Manifest, module, contract, what the engine would refuse | Pre-commit, CI | P2 |
+| S-2 | `npx tsc -p .` | Computational | Types against Claude Code's API | Pre-commit, CI | P2 |
+| S-3 | `claude plugin test .` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
+| S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo | Pre-commit, CI | P2 |
+| S-5 | Privacy test | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log | CI | P3 |
+| S-6 | Format-drift test | Computational | Session reader against samples of every record type it knows, plus unknown types and missing fields | CI | P3 |
+| S-7 | Approved-output tests | Computational | Panel and listing output compared with approved snapshots that the owner reviewed | CI | P4 |
+| S-8 | Performance check | Computational | Label hook < 100 ms p95; panel opens < 1.5 s with 1,000 sessions | P4 gate, P5 | P4 |
+| S-9 | Review against the spec | Inferential | Claude Code `/code-review` on each phase branch, using SPEC.md and CLAUDE.md as the review criteria | Phase gate | P2 |
+| S-10 | Owner walkthrough | Human | The owner tries the feature in a real session and signs off | Phase gate | P1 |
+
+**Keep quality left:** S-1 to S-4 run before every commit (pre-commit hook, P2); S-5 to S-7 in CI; S-8 to S-10 at phase gates.
+
+## 3. Behavior harness
+
+The article calls behavior "the elephant in the room": AI-written tests alone aren't trusted enough. Here:
+- Behavior is specified as **numbered rules** in SPEC.md (e.g. `R-RULE-3`), and each test names the rule it checks.
+- Expected outputs are **approved fixtures** (S-7) that the owner has looked at, not just generated.
+- The owner walkthrough (S-10) is the final check of intent.
+
+## 4. Steering loop
+
+When the agent makes the same mistake twice:
+1. Note it in the phase brief's *Notes for next session*.
+2. Prefer a **computational** fix: a test, a type, a boundary check with an agent-readable message.
+3. If that isn't possible, add or sharpen a **guide** (a CLAUDE.md rule, a spec clarification).
+4. Record the change in this file's changelog below.
+
+Signs the harness itself is weak (the article's "silent sensors"): a sensor that never fails over a whole phase gets a deliberate-break check at the next gate. Break the rule on purpose and confirm the sensor catches it.
+
+## 5. Harness changelog
+
+| Date | Change | Why |
+|---|---|---|
+| 2026-12-03 | Initial harness defined (guides G, sensors S-1…S-10) | P0 |
