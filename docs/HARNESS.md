@@ -30,7 +30,7 @@ Error messages from the project's own sensors are **written for the agent**: the
 | S-1 | `claude plugin validate .` | Computational | Manifest, module, contract, what the engine would refuse | Pre-commit, CI | P2 |
 | S-2 | `npx tsc -p .` | Computational | Types against Claude Code's API | Pre-commit, CI | P2 |
 | S-3 | `claude plugin test .` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
-| S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo | Pre-commit, CI | P2 |
+| S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/` | Pre-commit, CI | P2 |
 | S-5 | Privacy test | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log | CI | P3 |
 | S-6 | Format-drift test | Computational | Session reader against samples of every record type it knows, plus unknown types and missing fields | CI | P3 |
 | S-7 | Approved-output tests | Computational | Panel and listing output compared with approved snapshots that the owner reviewed | CI | P4 |
@@ -62,3 +62,4 @@ Signs the harness itself is weak (the article's "silent sensors"): a sensor that
 | Date | Change | Why |
 |---|---|---|
 | 2026-12-03 | Initial harness defined (guides G, sensors S-1…S-10) | P0 |
+| 2026-12-03 | S-2 runs with `strict: true`; S-4 rejects `any` outside `tests/` | Steering loop: the P1 spike used `as any` and `$: any` where Claude Code exports real types (`UiOpenResult`, `EngineInterface`). The owner asked for a rule so production code can't do the same |
