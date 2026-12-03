@@ -1,0 +1,39 @@
+# P3: Domain (sessions, rules, store)
+
+**Status:** ⚪ Not started · **Branch:** `phase/P3-domain`
+
+## Goal
+All logic without UI: read session metadata safely, match sessions to groups, store settings. Fully tested.
+
+## Read first
+[SPEC.md](../SPEC.md) §4.1–4.4, §4.6, §7 · [HARNESS.md](../HARNESS.md) §2–3 · PLATFORM-FACTS F-1, F-2, F-24 and P1 results for U-4, U-7
+
+## Tasks
+1. [ ] Synthetic sample sessions in `tests/fixtures/`: every R-SES-2 field, every fallback, unknown record types, malformed lines, sidechain sessions, large files. **Every message record holds the sentinel text `SENTINEL-CONTENT-MUST-NOT-LEAK`.**
+2. [ ] `hooks/sessions/`: metadata reader (R-SES-1 to R-SES-5, R-PERF-3)
+3. [ ] S-5 privacy test: the sentinel never appears in any output, stored value or log
+4. [ ] S-6 format-drift test over the fixtures
+5. [ ] `hooks/rules/`: pure matching (R-RULE-1 to R-RULE-7). One test per rule ID, named after it.
+6. [ ] `hooks/store/`: groups, rules, collapse state in `$.store`, with the state contract (R-GRP-1 to R-GRP-4)
+7. [ ] `hooks/commands/`: `/groups` subcommand parsing and validation (§4.6, R-CMD-1); text output only, no panel yet
+8. [ ] Owner walkthrough: create groups and rules with commands in a real session
+
+## Out of scope
+Panel, title labels.
+
+## Guides
+SPEC rule IDs; state contract.
+
+## Sensors
+S-1 to S-6; S-9.
+
+## Exit criteria
+- [ ] Every R-SES, R-RULE, R-GRP, R-CMD rule has a passing test named after it
+- [ ] S-5 and S-6 pass
+- [ ] Owner walkthrough done; audit entry signed off
+
+## Parked
+—
+
+## Notes for next session
+—
