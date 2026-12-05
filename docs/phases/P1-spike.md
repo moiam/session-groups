@@ -50,4 +50,10 @@ PLATFORM-FACTS.md; plugin-authoring skill; `claude-code.d.ts` types.
 
 **Owner feedback that changed the design (see D-20 to D-24):** wants the full `/resume` list grouped, searchable, with "you are here"; no way back after resuming was a problem; dislikes the side panel (it docks beside the transcript in fullscreen layout, F-45); prefers Claude Code symbols over emoji, configurable.
 
-**Next step:** owner compares `here` / `band` / pane (Q-6) and tests `back`, then labels in `/resume` (U-1–U-3, U-9) and `/color` values (U-10). Then move findings into PLATFORM-FACTS and write audit entry A-002.
+**Update 2026-12-05: spike v3 (keyboard-first).** Owner tested pane, `here` and band: all clickable, none keyboard-navigable without a click or Ctrl+X Tab (F-52, F-53). New requirements D-25 (keyboard works the moment the list opens), D-26 (number keys pick within the folder under the cursor), D-27 (only the current chat's folder starts expanded). Spike v3 implements them: `/groups-spike` shows the list in the band above the prompt and drives it from the prompt's own keys via `ui.key` on `Prompt` (F-51): ↑↓ move a `❯` cursor, Enter opens a folder or resumes, ←→ collapse/expand, Tab jumps to the next folder, 1–9/0 resume within the cursor's folder, typing filters, Backspace edits the search, Esc closes. Symbols by default (`●` in group color), emoji via `marker_style` (D-20). `/groups-spike pane` keeps the old pane for comparison. Spike file: `~/.claude/dev-mods/0f79d5f6-0b4f-43b5-90ee-2ccd24e33e42/session-groups-spike/hooks/register.tsx` (validated; outside the repo). Findings file: `~/.claude/session-groups-spike-findings.json` (counts and yes/no only; U-16 logs key kinds).
+
+**Next step:**
+1. Owner tests spike v3 in a separate terminal: do arrows move the cursor at once? Do numbers follow the folder? Does Esc hand keys back? Does a long list scroll with the cursor?
+2. If v3 works: answer Q-6 (band + prompt keys) and mark D-25 Accepted.
+3. Still open: labels in `/resume` (U-1–U-3, U-9) with `/groups-spike label on`; `/color` values (U-10); other-project resume (U-5); D-24 title label format.
+4. Then move verified U-* to PLATFORM-FACTS, update SPEC §4.5 (panel rules → keyboard list rules from D-21, D-22, D-25–D-27), write audit entry A-002, and ask the owner to sign off P1.
