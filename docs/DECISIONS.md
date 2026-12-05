@@ -33,6 +33,9 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-22 | 2026-12-03 | After resuming from the list, offer a way back to the previous session (`back` command + "↩ Volver" row + notice) | Owner raised the problem; solution Proposed by Claude | Proposed, testing in P1 |
 | D-23 | 2026-12-03 | The list must feel integrated in Claude Code's main screen, not a side panel; which surface (in the conversation, the band above the prompt, or the pane) is chosen after the owner compares them in the spike | Owner | Open (Q-6) |
 | D-24 | 2026-12-03 | In `/resume` titles (plain text, no color possible), the label is `Backend · title` with symbols style and `🔵 Backend · title` with emoji style | Proposed | Confirm with owner |
+| D-25 | 2026-12-05 | The list is fully usable from the keyboard the moment it opens, with no click or focus chord. Owner found the pane needed a click and `here`/band kept keys in the prompt. Approach under test: list in the band above the prompt, driven by the prompt's own keys (`ui.key` on `Prompt`, F-51), like `/resume` | Owner (requirement); approach Proposed by Claude | Testing in P1 |
+| D-26 | 2026-12-05 | Number keys pick chats **within the folder/group the cursor is in** (1–9, 0 = 10th), so the numbering follows you instead of covering only the first rows of the list | Owner | Accepted |
+| D-27 | 2026-12-05 | On open, only the group holding the current chat is expanded; the rest start collapsed | Owner | Accepted (replaces R-PNL-5's "remember collapse state" for the initial view) |
 
 ---
 
