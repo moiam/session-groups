@@ -23,11 +23,25 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-12 | 2026-12-03 | MIT license | Delegated | Accepted |
 | D-13 | 2026-12-03 | Build in phases, each closed by an owner-signed audit entry | Owner | Accepted |
 | D-14 | 2026-12-03 | Built as a TypeScript hooks module with a panel; settings in `$.store` | Owner | Accepted |
-| D-15 | 2026-12-03 | Show groups in `/resume` via title labels; grouped panel with headers, collapse and Enter-to-resume via `/groups` | Owner | Accepted |
+| D-15 | 2026-12-03 | Show groups in `/resume` via title labels; grouped panel with headers, collapse and Enter-to-resume via `/groups` | Owner | Accepted; the `/resume` labels part *Superseded by D-33* |
 | D-16 | 2026-12-03 | Other projects' sessions shown in the panel, marked ↗, Enter shows the resume command | Owner | Accepted |
 | D-17 | 2026-12-03 | Apply harness engineering (Böckeler/Fowler): guides, sensors, steering loop | Owner | Accepted |
 | D-18 | 2026-12-03 | The repo's documents are the context for every future chat | Owner | Accepted |
 | D-19 | 2026-12-03 | Authorship practices in AUTHORS.md (human author, AI-assistance trailers and disclosure, owner sign-off) | Owner asked; practices Delegated | Accepted, signing setup pending (Q-4) |
+| D-20 | 2026-12-03 | Markers use Claude Code's symbol style by default (a `●` in the group's color, `▾`/`▸`, `↗`, `◆` current session); emoji is a setting (`marker_style`) | Owner | Accepted |
+| D-21 | 2026-12-03 | The grouped list shows **every session `/resume` can list** (all folders, as with Ctrl+A), searchable, and says which folder and session you are in | Owner | Accepted |
+| D-22 | 2026-12-03 | After resuming from the list, offer a way back to the previous session (`back` command + "↩ Volver" row + notice) | Owner raised the problem; solution Proposed by Claude | Accepted 2026-12-06 by the owner after the spike: the row (Enter) and the command both return; the command loads after its hook returns (F-57) |
+| D-23 | 2026-12-03 | The list must feel integrated in Claude Code's main screen, not a side panel; which surface (in the conversation, the band above the prompt, or the pane) is chosen after the owner compares them in the spike | Owner | Accepted 2026-12-06: **the band above the prompt, driven from the keyboard** (Q-6) |
+| D-24 | 2026-12-03 | In `/resume` titles (plain text, no color possible), the label is `Backend · title` with symbols style and `🔵 Backend · title` with emoji style | Proposed | *Superseded by D-33* |
+| D-25 | 2026-12-05 | The list is fully usable from the keyboard the moment it opens, with no click or focus chord. Owner found the pane needed a click and `here`/band kept keys in the prompt. Approach under test: list in the band above the prompt, driven by the prompt's own keys (`ui.key` on `Prompt`, F-51), like `/resume` | Owner (requirement); approach Proposed by Claude | Accepted 2026-12-06 by the owner after testing spike v3 (F-55) |
+| D-26 | 2026-12-05 | Number keys pick chats **within the folder/group the cursor is in** (1–9, 0 = 10th), so the numbering follows you instead of covering only the first rows of the list | Owner | Accepted |
+| D-27 | 2026-12-05 | On open, only the group holding the current chat is expanded; the rest start collapsed | Owner | Accepted (replaces R-PNL-5's "remember collapse state" for the initial view) |
+| D-28 | 2026-12-06 | The list's search field is clearly visible as a search box (a frame like a search input), and Space types into it like any other character | Owner | Accepted |
+| D-29 | 2026-12-06 | Editing the search text gives the same capabilities as Claude Code's prompt box (move the caret, word jumps and other shortcuts, delete, undo, paste). Approach under test: the search text **is** the prompt box's draft, mirrored into the list with `prompt.edit`/`prompt.change` and painted while the list is open; ←→ collapse/expand only while the search is empty | Owner (requirement); approach Proposed by Claude | Accepted 2026-12-06 by the owner after testing spike v3.2 (F-58) |
+| D-30 | 2026-12-06 | Prefer Claude Code's symbols and colors from Claude Code's palette over emoji everywhere. Group colors are Claude Code theme keys (F-61), so they follow the person's theme; in `/resume`, where no color is possible (F-60), the label is plain text in symbol style. Emoji stays only as the `marker_style` setting (D-20) | Owner | Accepted |
+| D-31 | 2026-12-06 | Groups must stand apart at a glance. Group colors are `/color`'s eight colors (F-62), ordered so neighbouring groups differ most in hue; each group has a blank line before it, its name bold in its color, and a bar in its color on each chat row. Refines D-30's color source (theme keys alone were too alike) | Owner (requirement); approach Proposed by Claude | Accepted 2026-12-06 by the owner after testing spike v3.5 |
+| D-32 | 2026-12-06 | A chat can be **assigned to a group by hand**; a manual assignment wins over rules. Chats not assigned by hand keep the rule behavior (folder, branch, name; first match wins, else Ungrouped). Reason: the owner works from one folder, so folder rules put every chat in one group. Supersedes the non-goal "Adding a session to a group outside rules" and narrows R-RULE-5 (manual assignments are stored per session id; rule membership is still computed) | Owner | Accepted (in SPEC v0.3 §2, §4.2) |
+| D-33 | 2026-12-06 | **No labels in `/resume`.** The plugin never changes session titles; groups are shown only in its own list. Reason: after seeing a label in `/resume`, the owner judged it of no use there (plain text, no color, F-60). Drops SPEC §4.7, the `label_titles` option and U-1–U-3, U-9 | Owner | Accepted |
 
 ---
 
@@ -71,7 +85,8 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 | ID | Question | Owner | Due |
 |---|---|---|---|
 | Q-1 | ~~GitHub remote~~ Answered 2026-12-03: public `moiam/session-groups` (D-11) | Owner | Closed |
-| Q-2 | Directory acceptance of hooks-module plugins (U-11) | Owner | P1 gate |
+| Q-2 | ~~Directory acceptance of hooks-module plugins~~ Answered 2026-12-03 from the docs link the owner supplied: the directory lists mods (F-25) | Owner | Closed |
 | Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
 | Q-4 | Set up commit signing (SSH key via GitHub) | Owner | P2 start |
 | Q-5 | Final slug (D-10) | Owner | Before P5 |
+| Q-6 | ~~Which surface for the grouped list~~ Answered 2026-12-06: the band above the prompt (`AbovePrompt`), keyboard-driven (D-23) | Owner | Closed |

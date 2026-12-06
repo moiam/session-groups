@@ -9,18 +9,19 @@ An empty but valid plugin with every computational sensor running, so all later 
 [CLAUDE.md](../../CLAUDE.md) (layout) · [HARNESS.md](../HARNESS.md) §1–2 · [SPEC.md](../SPEC.md) §5 · PLATFORM-FACTS F-16, F-19, F-20, plus everything verified in P1
 
 ## Tasks
-1. [ ] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.label_titles`
+1. [ ] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.marker_style` (R-SET-1)
 2. [ ] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
 3. [ ] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies
 4. [ ] `types/index.d.ts` state contract (empty interface for now)
-5. [ ] `tsconfig.json` extending the generated one
+5. [ ] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes)
 6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
    - only `hooks/sessions/` may name `projects/` or `.jsonl` paths
    - no `fetch`, `http`, `WebSocket`, or network APIs anywhere
    - no `$.fs.write`/`remove`/`rename` outside `hooks/store/`
    - `hooks/rules/` imports nothing from other `hooks/` folders
    - no `/Users/`, `/home/`, email addresses or token-like strings in tracked files
-7. [ ] One trivial test so S-3 runs
+   - no `any` outside `tests/`: rejects `as any`, `: any`, `<any>` and `any[]`. Message for the agent: *"`any` turns off type checking (sensor S-2). Use the type exported by `claude-code`: `EngineInterface` for `$`, the event's input type for `e` (e.g. `CommandRunInput`), the call's result type (e.g. `UiOpenResult`). Look it up in `.claude-plugin/types/claude-code/index.d.ts`. If no type fits, use `unknown` and narrow it."*
+7. [ ] One trivial test so S-3 runs, plus a UI smoke test that mounts a drawn tree on the terminal surface: an element the engine refuses (e.g. a `Button` without `key`, F-63) passes S-1 and S-2 and fails only here
 8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
 9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
 10. [ ] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert
