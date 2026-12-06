@@ -1,6 +1,6 @@
 # P2: Skeleton and sensors
 
-**Status:** ⚪ Not started · **Branch:** `phase/P2-skeleton`
+**Status:** 🔵 In progress · **Branch:** `phase/P2-skeleton`
 
 ## Goal
 An empty but valid plugin with every computational sensor running, so all later code is checked from its first line.
@@ -25,7 +25,7 @@ An empty but valid plugin with every computational sensor running, so all later 
 8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
 9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
 10. [ ] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert
-11. [ ] Q-4: commit signing set up by owner
+11. [x] Q-4: commit signing set up by owner (D-34, 2026-12-06)
 
 ## Out of scope
 Any feature logic.
