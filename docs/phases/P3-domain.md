@@ -13,13 +13,13 @@ All logic without UI: read session metadata safely, match sessions to groups, st
 2. [ ] `hooks/sessions/`: metadata reader (R-SES-1 to R-SES-5, R-PERF-3)
 3. [ ] S-5 privacy test: the sentinel never appears in any output, stored value or log
 4. [ ] S-6 format-drift test over the fixtures
-5. [ ] `hooks/rules/`: pure matching (R-RULE-1 to R-RULE-7). One test per rule ID, named after it.
+5. [ ] `hooks/rules/`: pure matching (R-RULE-1 to R-RULE-8, manual assignments first). One test per rule ID, named after it.
 6. [ ] `hooks/store/`: groups, rules, collapse state in `$.store`, with the state contract (R-GRP-1 to R-GRP-4)
 7. [ ] `hooks/commands/`: `/groups` subcommand parsing and validation (§4.6, R-CMD-1); text output only, no panel yet
 8. [ ] Owner walkthrough: create groups and rules with commands in a real session
 
 ## Out of scope
-Panel, title labels.
+The list (P4).
 
 ## Guides
 SPEC rule IDs; state contract.

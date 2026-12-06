@@ -33,8 +33,8 @@ Error messages from the project's own sensors are **written for the agent**: the
 | S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/` | Pre-commit, CI | P2 |
 | S-5 | Privacy test | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log | CI | P3 |
 | S-6 | Format-drift test | Computational | Session reader against samples of every record type it knows, plus unknown types and missing fields | CI | P3 |
-| S-7 | Approved-output tests | Computational | Panel and listing output compared with approved snapshots that the owner reviewed | CI | P4 |
-| S-8 | Performance check | Computational | Label hook < 100 ms p95; panel opens < 1.5 s with 1,000 sessions | P4 gate, P5 | P4 |
+| S-7 | Approved-output tests | Computational | List output compared with approved snapshots that the owner reviewed | CI | P4 |
+| S-8 | Performance check | Computational | Prompt key answered within 50 ms p95 while the list is open; list opens < 1.5 s with 1,000 sessions | P4 gate, P5 | P4 |
 | S-9 | Review against the spec | Inferential | Claude Code `/code-review` on each phase branch, using SPEC.md and CLAUDE.md as the review criteria | Phase gate | P2 |
 | S-10 | Owner walkthrough | Human | The owner tries the feature in a real session and signs off | Phase gate | P1 |
 
