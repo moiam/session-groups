@@ -7,7 +7,7 @@ How Session Groups goes from idea to directory submission. Each phase has a **br
 | Phase | Name | Brief | Status |
 |---|---|---|---|
 | P0 | Foundations and harness | [P0](phases/P0-foundations.md) | ✅ Closed 2026-12-03 |
-| P1 | Spike: verify the platform | [P1](phases/P1-spike.md) | 🟡 Awaiting sign-off |
+| P1 | Spike: verify the platform | [P1](phases/P1-spike.md) | ✅ Closed 2026-12-06 |
 | P2 | Skeleton and sensors | [P2](phases/P2-skeleton.md) | ⚪ Not started |
 | P3 | Domain: sessions, rules, store | [P3](phases/P3-domain.md) | ⚪ Not started |
 | P4 | Experience: panel and labels | [P4](phases/P4-experience.md) | ⚪ Not started |

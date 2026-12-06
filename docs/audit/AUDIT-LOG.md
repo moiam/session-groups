@@ -90,7 +90,7 @@ Now enforced by CLAUDE.md rule 4, SPEC R-SES-1 to R-SES-5, and sensors S-4, S-5,
 | **Phase**        | P1                                                              |
 | **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.335 to 2.1.337)        |
 | **Source**       | Spike sessions 2026-12-03, 2026-12-05 and 2026-12-06; findings file (counts and yes/no only) |
-| **Sign-off**     | Pending                                                         |
+| **Sign-off**     | **Approved by owner 2026-12-06** (in the session chat), owner   |
 
 ### Scope
 Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept outside the repo), let the owner try each variant in a separate terminal, and turn what was learned into facts, decisions and SPEC v0.3.
@@ -148,4 +148,6 @@ Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept o
 ### Exit criteria (P1)
 - [x] Every `U-*` is `VERIFIED`, or answered with a decision
 - [x] Owner has seen the spike pane and a labeled title in `/resume`
-- [ ] This entry `Approved` by the owner
+- [x] This entry `Approved` by the owner
+
+**P1 closed.** The spike folder was deleted at the owner's request after sign-off.

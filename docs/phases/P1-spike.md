@@ -1,6 +1,6 @@
 # P1: Spike, verify the platform
 
-**Status:** 🟡 Awaiting sign-off (started 2026-12-03, exit criteria met 2026-12-06) · **Branch:** `phase/P1-spike`
+**Status:** ✅ Closed 2026-12-06 (started 2026-12-03) · **Branch:** `phase/P1-spike`
 
 ## Goal
 Answer every `U-*` question in [PLATFORM-FACTS.md §3](../PLATFORM-FACTS.md#3-unverified-to-check-in-p1) with **throwaway** code, before real code depends on the answers. A failed check changes the spec, not finished work.
@@ -35,7 +35,7 @@ PLATFORM-FACTS.md; plugin-authoring skill; `claude-code.d.ts` types.
 ## Exit criteria
 - [x] Every `U-*` is `VERIFIED`, or answered with a decision (F-55 to F-68; D-33 for U-1–U-3, U-9)
 - [x] Owner has seen the spike pane and a labeled title in `/resume` (2026-12-05, 2026-12-06)
-- [ ] Audit entry with findings, `Sign-off: Approved` (A-002, Pending)
+- [x] Audit entry with findings, `Sign-off: Approved` (A-002, approved 2026-12-06)
 
 ## Parked
 - Assigning a chat to a group from inside the list (typed keys go to the search) → P4 task 5.
@@ -45,10 +45,10 @@ PLATFORM-FACTS.md; plugin-authoring skill; `claude-code.d.ts` types.
 
 ## Notes for next session
 
-**State (2026-12-06): P1 exit criteria met; awaiting the owner's sign-off of A-002.** If A-002 says `Approved`, mark P1 ✅ in WORKFLOW.md, merge `phase/P1-spike` into `main` and start P2 from [P2-skeleton.md](P2-skeleton.md). If it says `Changes requested`, do what it lists first.
+**State (2026-12-06): P1 closed.** The owner approved A-002; `phase/P1-spike` is merged into `main`. **Next:** start P2 on a new branch `phase/P2-skeleton` from [P2-skeleton.md](P2-skeleton.md). Q-4 (commit signing) is due at P2 start.
 
 **What P1 settled (read these, not the chat):** SPEC v0.3 (§1, §2, §4.2–§4.7, §5–§8 rewritten); DECISIONS D-20 to D-33 (all Accepted, D-24 superseded; still open elsewhere: Q-4, Q-5); PLATFORM-FACTS F-45 to F-68. In short: the list lives in the band above the prompt and is driven by the prompt's own keys (`ui.key` on `Prompt`); the search text is the prompt box's draft; Enter resumes same-project chats, other projects show a `cd … && claude --resume …` line; `/groups back` works because the load runs after the command hook returns; chats can be assigned to a group by hand (`/groups add`), else rules apply; the plugin never changes session titles; colors are `/color`'s eight, ordered for contrast.
 
-**Spike (throwaway, never in the repo):** `~/.claude/dev-mods/<session>/session-groups-spike/`, last version v3.5 (validated, `tsc` clean). Run it with `cd ~/Documents && claude --plugin-dir <that folder>`. Findings (counts and yes/no only) in `~/.claude/session-groups-spike-findings.json`. It can be deleted after sign-off; its findings are all in PLATFORM-FACTS.
+**Spike (throwaway, never in the repo):** `~/.claude/dev-mods/<session>/session-groups-spike/`, last version v3.5 (validated, `tsc` clean). Run it with `cd ~/Documents && claude --plugin-dir <that folder>`. Findings (counts and yes/no only) in `~/.claude/session-groups-spike-findings.json`. Deleted at the owner's request after sign-off; its findings are all in PLATFORM-FACTS.
 
 **Surprises worth remembering:** a `<Button>` without `key` makes the whole render hook skip and neither validate nor `tsc` sees it (F-63); Space arrives as the named key `space` (F-56); a variable named `on` inside `register` fails validate (`"on" is declared again`).
