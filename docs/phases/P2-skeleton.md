@@ -1,6 +1,6 @@
 # P2: Skeleton and sensors
 
-**Status:** 🟡 Awaiting sign-off · **Branch:** `phase/P2-skeleton`
+**Status:** ✅ Closed 2026-12-07 · **Branch:** `phase/P2-skeleton`
 
 ## Goal
 An empty but valid plugin with every computational sensor running, so all later code is checked from its first line.
@@ -40,7 +40,7 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 - [ ] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
 - [x] Deliberate-break check done for every S-4 rule
 - [x] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible (owner, 2026-12-06: only Claude Code's own folder-trust prompt showed; `register.tsx` unchanged since)
-- [ ] Audit entry signed off
+- [x] Audit entry signed off (A-003, 2026-12-07)
 
 ## Parked
 - **Icon** (`ICON_MISSING` warning from S-1): P5. The directory takes the icon only on the first save or submission (F-40), so it must be final before then.
@@ -50,12 +50,9 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 
 ## Notes for next session
 
-**State (2026-12-07): all 11 tasks done; awaiting the owner's sign-off of [A-003](../audit/AUDIT-LOG.md).** Branch `phase/P2-skeleton` is on GitHub; CI is green. Not merged into `main` yet.
+**State (2026-12-07): P2 closed.** The owner approved A-003 and accepted D-36. **Next:** merge `phase/P2-skeleton` into `main` (ask the owner before pushing), then start P3 on a new branch `phase/P3-domain` from [P3-domain.md](P3-domain.md).
 
-**Before sign-off (owner):**
-1. **Signature not verified on GitHub.** Commits are signed and verify locally, but GitHub's API reports `verified: false, reason: unknown_key`. Likely the key was added as an *Authentication* key, not a *Signing* key: check github.com/settings/keys → "Signing keys". Then check again with `gh api repos/moiam/session-groups/commits/phase/P2-skeleton --jq .commit.verification`.
-2. **D-36 is `Proposed`.** It is already implemented (`scripts/sensors.sh`); if the owner rejects it, CI has no type check (or another way must be found).
-3. Then: owner approves A-003 → tick the last exit criterion, set P2 ✅ in WORKFLOW.md and this brief, merge into `main` (ask before pushing), start P3.
+**Still open:** GitHub shows the commits as not verified (`unknown_key`) because the owner's key is registered on GitHub as an authentication key only. The owner adds it again with *Key type: Signing Key* (github.com/settings/keys). Check with `gh api repos/moiam/session-groups/commits/main --jq .commit.verification`.
 
 **How the checks work now:** `sh scripts/sensors.sh` runs S-1 to S-4; the pre-commit hook and CI call it. Setup per clone is in CLAUDE.md "Checks". S-1 also fails on type errors `validate` only warns about (D-36). The hook refuses to run with unstaged changes: stage everything, or `git stash --keep-index`.
 

@@ -161,7 +161,7 @@ Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept o
 | **Phase**        | P2                                                              |
 | **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337)                   |
 | **Source**       | Session 2026-12-06 to 2026-12-07; branch `phase/P2-skeleton`; GitHub Actions run 47810331190 |
-| **Sign-off**     | **Pending**                                                     |
+| **Sign-off**     | **Approved by owner 2026-12-07** (in the session chat), owner   |
 
 ### Scope
 Build an empty but valid plugin and install sensors S-1 to S-4 so every later change is checked from its first line; set up commit signing (Q-4).
@@ -180,9 +180,9 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 ### Decisions
 | ID | Decision | Owner | Notes |
 |---|---|---|---|
-| D-34 / Q-4 | Commits and tags signed with the owner's SSH key; signing on for this repo | Owner | Owner set it up step by step. GitHub still reports the pushed commits as `unknown_key` (not verified): the key may be registered as an authentication key only. Open at sign-off |
+| D-34 / Q-4 | Commits and tags signed with the owner's SSH key; signing on for this repo | Owner | Owner set it up step by step. GitHub reports the pushed commits as `unknown_key` (not verified): the owner confirmed the key is registered as an authentication key only; it must also be added as a signing key. Open after sign-off |
 | D-35 | TypeScript pinned in `package.json`, no lockfile | Owner (chose Claude's recommendation) | |
-| D-36 | S-1 fails on validate's type errors; in CI it stands in for `tsc` | Proposed | Implemented so CI could run; awaiting owner |
+| D-36 | S-1 fails on validate's type errors; in CI it stands in for `tsc` | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
 
 ### Disagreements and owner overrides
 - The first P2 commit (`36ded3f`) has **no `Co-Authored-By: Claude` trailer** and an animal-themed summary, at the owner's request, although CLAUDE.md rule 8 asks for the trailer. Claude pointed out the conflict; the owner said it applies to that commit only. The rule stands; every later commit has the trailer.
@@ -204,8 +204,7 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 | S-9 `/code-review` (medium) of the branch | 9 findings: 4 important (S-4 bypasses), 5 minor (scope, JSON parsing, staged vs working tree, D-19 prose edited, end-of-session notes). All fixed in `d2a25c9` and this entry |
 
 ### Risks and open questions
-- GitHub signature verification (`unknown_key`) to fix before sign-off.
-- D-36 awaits the owner.
+- GitHub signature verification (`unknown_key`): the owner adds the key as a *Signing Key* on GitHub; the owner signed off P2 with this still open.
 - Parked in the P2 brief: icon (P5), out-of-date README, `$.process` in S-4, plugin in a subfolder (before P5).
 - `/groups` name clash (F-67) can't be checked until a phase registers the command; carried to the phase that does.
 - S-4 is a text search: a destructuring split over several lines can still pass it; the S-9 review is the backstop.
@@ -214,4 +213,6 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 - [x] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
 - [x] Deliberate-break check done for every S-4 rule
 - [x] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
-- [ ] This entry `Approved` by the owner
+- [x] This entry `Approved` by the owner
+
+**P2 closed.**
