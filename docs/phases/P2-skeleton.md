@@ -23,7 +23,7 @@ An empty but valid plugin with every computational sensor running, so all later 
    - no `any` outside `tests/`: rejects `as any`, `: any`, `<any>` and `any[]`. Message for the agent: *"`any` turns off type checking (sensor S-2). Use the type exported by `claude-code`: `EngineInterface` for `$`, the event's input type for `e` (e.g. `CommandRunInput`), the call's result type (e.g. `UiOpenResult`). Look it up in `.claude-plugin/types/claude-code/index.d.ts`. If no type fits, use `unknown` and narrow it."*
 7. [x] One trivial test so S-3 runs, plus a UI smoke test that mounts a drawn tree on the terminal surface: an element the engine refuses (e.g. a `Button` without `key`, F-63) passes S-1 and S-2 and fails only here. Done in `tests/skeleton.test.ts` and `tests/ui-smoke.test.tsx`; break checked: a plugin hook drawing a Button with no address passed S-1 and S-2 and failed only the smoke test (F-74, F-75)
 8. [x] Pre-commit hook (`scripts/git-hooks/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4 through `scripts/sensors.sh`, which CI runs too. The brief first said `scripts/pre-commit`, but git looks for the hook inside the `core.hooksPath` folder
-9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact). Written: `.github/workflows/sensors.yml` runs `scripts/sensors.sh`; install via npm, pinned (F-78); S-2 skipped in CI, S-1's type check stands in (D-36, Proposed). Tick when the first run on GitHub is green
+9. [x] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact). Written: `.github/workflows/sensors.yml` runs `scripts/sensors.sh`; install via npm, pinned (F-78); S-2 skipped in CI, S-1's type check stands in (D-36, Proposed). First run green on ubuntu-latest, 2026-12-07 (Actions run 47810331190)
 10. [x] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert. Done 2026-12-07: each of S4-1 to S4-6 failed with its message; variants (`$.http.fetch`, a URL, `$.fs.copy`, `<any>`, `any[]`, `../../hooks/…` and `export … from` in rules) failed too; allowed cases passed (rules importing `types/` and `./`, `.jsonl` in `hooks/sessions/`, writes in `hooks/store/`, `any` in `tests/`, words like `company`)
 11. [x] Q-4: commit signing set up by owner (D-34, 2026-12-06)
 
@@ -39,7 +39,7 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 ## Exit criteria
 - [ ] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
 - [x] Deliberate-break check done for every S-4 rule
-- [ ] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
+- [x] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible (owner, 2026-12-06: only Claude Code's own folder-trust prompt showed; `register.tsx` unchanged since)
 - [ ] Audit entry signed off
 
 ## Parked
