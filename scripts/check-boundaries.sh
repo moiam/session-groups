@@ -54,7 +54,7 @@ CODE=$(code_files)
 checked=$(printf '%s\n' "$CODE" | grep -c . || true)
 
 # --- S4-1: only hooks/sessions/ knows Claude Code's file format -------------
-m=$(printf '%s\n' "$CODE" | grep -E '^(hooks|types)/' | grep -vE '^hooks/sessions/' |
+m=$(printf '%s\n' "$CODE" | grep -vE '^(hooks/sessions|tests)/' |
   grep_files '(^|[^A-Za-z0-9_])projects/|\.jsonl([^A-Za-z0-9_]|$)')
 [ -n "$m" ] && fail "S4-1" "Claude Code's session files named outside hooks/sessions/" \
   "Only hooks/sessions/ may know where and how Claude Code stores sessions (CLAUDE.md rule 4, D-06). Keeping that knowledge in one folder keeps the privacy review small and means a format change touches one place." \
@@ -63,15 +63,18 @@ m=$(printf '%s\n' "$CODE" | grep -E '^(hooks|types)/' | grep -vE '^hooks/session
 
 # --- S4-2: no network ------------------------------------------------------
 m=$(printf '%s\n' "$CODE" |
-  grep_files '(^|[^A-Za-z0-9_.])fetch[[:space:]]*\(|(^|[^A-Za-z0-9_])http\.[a-z]|XMLHttpRequest|WebSocket|EventSource|sendBeacon|https?://')
+  grep_files "(^|[^A-Za-z0-9_])fetch[[:space:]]*\\(|(^|[^A-Za-z0-9_])http\\.[a-z]|\\[[[:space:]]*['\"\\\`]http['\"\\\`][[:space:]]*\\]|XMLHttpRequest|WebSocket|EventSource|sendBeacon|https?://")
 [ -n "$m" ] && fail "S4-2" "network API or URL in plugin code" \
   "The plugin never uses the network: no telemetry, no downloads, nothing sent anywhere (CLAUDE.md rule 5). The directory's security scan looks for undisclosed sending of data (F-31), and the README promises it runs entirely on the machine." \
   "Remove the call (\$.http.fetch, fetch, WebSocket, XMLHttpRequest, EventSource, sendBeacon) or the URL. If a feature seems to need the network, stop and propose a decision in docs/DECISIONS.md instead." \
   "$m"
 
 # --- S4-3: writes only in hooks/store/ -------------------------------------
-m=$(printf '%s\n' "$CODE" | grep -E '^(hooks|types)/' | grep -vE '^hooks/store/' |
-  grep_files '(^|[^A-Za-z0-9_])fs\.(write|remove|rename|copy)([^A-Za-z0-9_]|$)')
+# Also caught: the method taken out first (`const { write } = $.fs`) and
+# bracket access (`$.fs['write']`, `$['fs']`). A destructuring split over
+# several lines can still slip past; S-9 review covers that.
+m=$(printf '%s\n' "$CODE" | grep -vE '^(hooks/store|tests)/' |
+  grep_files "(^|[^A-Za-z0-9_])fs\\.(write|remove|rename|copy)([^A-Za-z0-9_]|\$)|fs[[:space:]]*\\[|\\[[[:space:]]*['\"\\\`]fs['\"\\\`][[:space:]]*\\]|\\{[^}]*(^|[^A-Za-z0-9_])(write|remove|rename|copy)([^A-Za-z0-9_][^}]*)?\\}[[:space:]]*=[[:space:]]*(\\\$\\.)?fs([^A-Za-z0-9_]|\$)")
 [ -n "$m" ] && fail "S4-3" "file write outside hooks/store/" \
   "The plugin never writes Claude Code's files (CLAUDE.md rule 5), and it writes its own data only through hooks/store/, so every write is in one folder that can be reviewed. \$.fs.copy counts as a write." \
   "Move the \$.fs.write / remove / rename / copy call into hooks/store/ and call a store function from here. Settings and groups belong in \$.store (SPEC §5)." \
@@ -98,8 +101,8 @@ normalize() {
 
 # rules_imports FILE: print FILE:line for each import that leaves hooks/rules/.
 rules_imports() {
-  grep -nE "(from|import)[[:space:]]*['\"][^'\"]+['\"]" -- "$1" | while IFS= read -r line; do
-    spec=$(printf '%s\n' "$line" | sed -E "s/.*(from|import)[[:space:]]*['\"]([^'\"]+)['\"].*/\\2/")
+  grep -nE "(from|import|import[[:space:]]*\\(|require[[:space:]]*\\()[[:space:]]*['\"\\\`][^'\"\\\`]+['\"\\\`]" -- "$1" | while IFS= read -r line; do
+    spec=$(printf '%s\n' "$line" | sed -E "s/.*(from|import|import[[:space:]]*\\(|require[[:space:]]*\\()[[:space:]]*['\"\\\`]([^'\"\\\`]+)['\"\\\`].*/\\2/")
     if [ "${spec#.}" = "$spec" ]; then continue; fi
     target=$(normalize "$(dirname "$1")/$spec")
     if [ "$target" = hooks/rules ] || [ "${target#hooks/rules/}" != "$target" ]; then continue; fi
@@ -132,7 +135,7 @@ done)
 
 # --- S4-6: no `any` outside tests/ -----------------------------------------
 m=$(printf '%s\n' "$CODE" | grep -vE '^tests/' |
-  grep_files '(^|[^A-Za-z0-9_])as[[:space:]]+any([^A-Za-z0-9_]|$)|:[[:space:]]*any([^A-Za-z0-9_]|$)|<any>|(^|[^A-Za-z0-9_])any\[\]')
+  grep_files '(^|[^A-Za-z0-9_])as[[:space:]]+any([^A-Za-z0-9_]|$)|:[[:space:]]*any([^A-Za-z0-9_]|$)|<any>|(^|[^A-Za-z0-9_])any\[\]|[<,|&][[:space:]]*any[[:space:]]*([,>|&;)=]|$)')
 [ -n "$m" ] && fail "S4-6" "\`any\` outside tests/" \
   "\`any\` turns off type checking (sensor S-2)." \
   "Use the type exported by \`claude-code\`: \`EngineInterface\` for \`\$\`, the event's input type for \`e\` (e.g. \`CommandRunInput\`), the call's result type (e.g. \`UiOpenResult\`). Look it up in \`.claude-plugin/types/claude-code/index.d.ts\`. If no type fits, use \`unknown\` and narrow it." \

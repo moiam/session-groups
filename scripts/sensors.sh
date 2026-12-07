@@ -39,22 +39,38 @@ run() {
 
 # validate type-checks the hooks module and the tests with its own copy of
 # the API types, as strictly as tsc, but reports type errors as warnings and
-# still passes (F-77). S-1 fails on them here.
+# still passes (F-77). S-1 fails on them here. The report is parsed as JSON
+# (Node is already needed for tsc), and an unreadable report fails too, so a
+# change in its format can't turn this check off unnoticed.
 validate_types() {
-  report=$(claude plugin validate --json . 2>/dev/null)
-  # The JSON is pretty-printed: remember the last "file" and "path" seen and
-  # print them with each "error TS…" message.
-  errors=$(printf '%s\n' "$report" | awk -v root="$(pwd)/" '
-    function val(line) { sub(/^[^:]*: *"/, "", line); sub(/",? *$/, "", line); return line }
-    /"file": *"/    { file = val($0); if (index(file, root) == 1) file = substr(file, length(root) + 1) }
-    /"path": *"/    { path = val($0) }
-    /"message": *"error TS[0-9]+/ { print "  " file " " path ": " val($0) }')
-  if [ -n "$errors" ]; then
-    echo "✘ S-1: claude plugin validate found type errors (it lists them as warnings, so its own verdict says passed):"
-    printf '%s\n' "$errors"
-    echo "  Fix each one. Locally, npx tsc -p . (sensor S-2) shows the same errors."
-    return 1
-  fi
+  claude plugin validate --json . 2>/dev/null | node -e '
+    let text = ""
+    process.stdin.on("data", d => { text += d }).on("end", () => {
+      let report
+      try { report = JSON.parse(text) } catch { report = undefined }
+      if (!report || typeof report !== "object" || !("success" in report)) {
+        console.log("✘ S-1: could not read the report of claude plugin validate --json (no JSON with a success field).")
+        console.log("  Its format may have changed with a Claude Code update: update validate_types in scripts/sensors.sh.")
+        process.exit(1)
+      }
+      const root = process.cwd() + "/"
+      const found = []
+      const walk = (node, file) => {
+        if (Array.isArray(node)) { for (const v of node) walk(v, file); return }
+        if (!node || typeof node !== "object") return
+        if (typeof node.file === "string") file = node.file.startsWith(root) ? node.file.slice(root.length) : node.file
+        if (typeof node.message === "string" && /^error TS[0-9]+/.test(node.message))
+          found.push("  " + (file ?? "?") + " " + (node.path ?? "") + ": " + node.message)
+        for (const v of Object.values(node)) walk(v, file)
+      }
+      walk(report, undefined)
+      if (found.length > 0) {
+        console.log("✘ S-1: claude plugin validate found type errors (it lists them as warnings, so its own verdict says passed):")
+        console.log(found.join("\n"))
+        console.log("  Fix each one. Locally, npx tsc -p . (sensor S-2) shows the same errors.")
+        process.exit(1)
+      }
+    })'
 }
 
 run S-1 claude plugin validate .

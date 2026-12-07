@@ -1,5 +1,13 @@
 #!/bin/sh
 # Git pre-commit hook: runs sensors S-1 to S-4 before every commit.
 # Install once per clone: git config core.hooksPath scripts/git-hooks
-# It checks the working tree, so stage everything you changed.
+#
+# The sensors check the files on disk, so they only speak for the commit when
+# what is staged is what is on disk.
+if ! git diff --quiet; then
+  echo "✘ pre-commit: some changes to tracked files are not staged, so the sensors would check"
+  echo "  files that differ from what this commit holds."
+  echo "  Stage them (git add), or set them aside first (git stash --keep-index), then commit again."
+  exit 1
+fi
 exec sh "$(git rev-parse --show-toplevel)/scripts/sensors.sh"
