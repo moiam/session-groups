@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git pre-commit hook: runs sensors S-1 to S-4 before every commit.
+# Install once per clone: git config core.hooksPath scripts/git-hooks
+# It checks the working tree, so stage everything you changed.
+exec sh "$(git rev-parse --show-toplevel)/scripts/sensors.sh"
