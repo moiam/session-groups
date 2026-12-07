@@ -1,6 +1,6 @@
 # P2: Skeleton and sensors
 
-**Status:** 🔵 In progress · **Branch:** `phase/P2-skeleton`
+**Status:** 🟡 Awaiting sign-off · **Branch:** `phase/P2-skeleton`
 
 ## Goal
 An empty but valid plugin with every computational sensor running, so all later code is checked from its first line.
@@ -49,4 +49,16 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 - **Plugin in a subfolder?** The plugin is the repo root, so `docs/`, `CLAUDE.md`, `scripts/`, `tests/` and `package.json` ship with it, and S-1 warns that a root `CLAUDE.md` is not loaded as plugin context (F-70). Moving the plugin into a subfolder would keep the published plugin lean, but the folder can't change after submission (F-34). Owner to decide before P5.
 
 ## Notes for next session
-—
+
+**State (2026-12-07): all 11 tasks done; awaiting the owner's sign-off of [A-003](../audit/AUDIT-LOG.md).** Branch `phase/P2-skeleton` is on GitHub; CI is green. Not merged into `main` yet.
+
+**Before sign-off (owner):**
+1. **Signature not verified on GitHub.** Commits are signed and verify locally, but GitHub's API reports `verified: false, reason: unknown_key`. Likely the key was added as an *Authentication* key, not a *Signing* key: check github.com/settings/keys → "Signing keys". Then check again with `gh api repos/moiam/session-groups/commits/phase/P2-skeleton --jq .commit.verification`.
+2. **D-36 is `Proposed`.** It is already implemented (`scripts/sensors.sh`); if the owner rejects it, CI has no type check (or another way must be found).
+3. Then: owner approves A-003 → tick the last exit criterion, set P2 ✅ in WORKFLOW.md and this brief, merge into `main` (ask before pushing), start P3.
+
+**How the checks work now:** `sh scripts/sensors.sh` runs S-1 to S-4; the pre-commit hook and CI call it. Setup per clone is in CLAUDE.md "Checks". S-1 also fails on type errors `validate` only warns about (D-36). The hook refuses to run with unstaged changes: stage everything, or `git stash --keep-index`.
+
+**Surprises worth remembering:** `validate` type-checks but only warns (F-77); a Button gets its address from a one-string child, so F-63 only bites with element children (F-74); `npx tsc` with no local TypeScript would fetch an unrelated package named `tsc`, hence `package.json` (D-35); `claude --plugin-dir` needs its path (F-73).
+
+**Carried forward:** `/groups` name clash (F-67) can only be checked when a phase registers the command.
