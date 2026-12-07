@@ -1,6 +1,6 @@
 # P3: Domain (sessions, rules, store)
 
-**Status:** ⚪ Not started · **Branch:** `phase/P3-domain`
+**Status:** 🔵 In progress (started 2026-12-07) · **Branch:** `phase/P3-domain`
 
 ## Goal
 All logic without UI: read session metadata safely, match sessions to groups, store settings. Fully tested.
@@ -14,7 +14,7 @@ All logic without UI: read session metadata safely, match sessions to groups, st
 3. [ ] S-5 privacy test: the sentinel never appears in any output, stored value or log
 4. [ ] S-6 format-drift test over the fixtures
 5. [ ] `hooks/rules/`: pure matching (R-RULE-1 to R-RULE-8, manual assignments first). One test per rule ID, named after it.
-6. [ ] `hooks/store/`: groups, rules, collapse state in `$.store`, with the state contract (R-GRP-1 to R-GRP-4)
+6. [ ] `hooks/store/`: groups, rules, manual assignments and the way-back pointer in `$.store` (SPEC §5; R-GRP-1 to R-GRP-4, R-RULE-8, R-PNL-11). Collapse state is never stored (R-PNL-5, D-37). `$.store` holds untyped JSON (F-79): the stored shapes are typed in `types/index.d.ts` and checked on every read, so a damaged or older store can't break the plugin
 7. [ ] `hooks/commands/`: `/groups` subcommand parsing and validation (§4.6, R-CMD-1); text output only, no panel yet
 8. [ ] Owner walkthrough: create groups and rules with commands in a real session
 

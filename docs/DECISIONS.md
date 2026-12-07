@@ -11,7 +11,7 @@ Every design decision, who made it, and why. History is never edited: a changed 
 |---|---|---|---|---|
 | D-01 | 2026-12-03 | Open source, published via Anthropic's plugin directory | Owner | Accepted |
 | D-02 | 2026-12-03 | Terminal Claude Code only, stated in the README | Owner | Accepted |
-| D-03 | 2026-12-03 | Sessions join groups automatically, by rules only | Owner | Accepted |
+| D-03 | 2026-12-03 | Sessions join groups automatically, by rules only | Owner | *Superseded by D-32* |
 | D-04 | 2026-12-03 | Groups span all projects | Owner | Accepted |
 | D-05 | 2026-12-03 | Color = emoji dots + `/color` hint; status line in v2 | Owner | Partly superseded by D-15 |
 | D-06 | 2026-12-03 | Read metadata from Claude Code's session files | Owner | Accepted |
@@ -45,10 +45,13 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-34 | 2026-12-06 | Commits and tags are signed with an SSH key the owner registered on GitHub as a signing key; signing is switched on for this repo (`commit.gpgsign`, `tag.gpgsign`). Answers Q-4 | Owner | Accepted |
 | D-35 | 2026-12-06 | TypeScript for sensor S-2 comes from a private `package.json` that lists only `typescript`, pinned exactly (`7.0.2`), with **no lockfile** (`.npmrc`: `package-lock=false`). Reason: `npx tsc -p .` then works the same locally and in CI; TypeScript 7 depends only on its own per-platform binaries, all pinned to the same version, so it stays reproducible without a lockfile; and the directory holds "lockfile installs" for manual review (F-28). Alternative rejected: no `package.json`, sensor `npx -p typescript@7.0.2 tsc -p .` | Owner (chose Claude's proposal) | Accepted |
 | D-36 | 2026-12-07 | **Type checking in CI.** S-1 also fails when `claude plugin validate` reports a type error (it lists them as warnings and still passes, F-77). In CI, where Claude Code's API types can't be laid (F-69, F-78), S-2 (`tsc`) is skipped with a visible notice and S-1's type check stands in for it; locally and in the pre-commit hook S-2 runs as before. Alternatives rejected: no type check in CI; committing the API types (Anthropic's file, over 256 KiB, it would ship inside the plugin, F-28); `validate --strict` (also fails on warnings we can't remove, such as F-70) | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
+| D-37 | 2026-12-07 | **What the store keeps.** `$.store` holds the groups (name, color, position), their rules, the manual assignments (by session ID) and the way-back pointer, as SPEC §5 says. **Collapse state is never stored**: it lasts only while the list is open (R-PNL-5, D-27). Fixes the P3 brief (task 6 listed collapse state and left out assignments and the pointer) and SPEC R-GRP-1/R-GRP-4, which still gave each group a stored collapsed/expanded state from before D-27 (SPEC v0.3.1) | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
 
 ---
 
 ### D-03: rules only
+*Superseded by D-32 (2026-12-06): a chat can also be assigned to a group by hand.*
+
 Alternatives: (a) manual only, (c) manual plus rules. Claude recommended (c); **the owner chose rules only.** Consequence: no "add this session" command. Group one session by renaming it and adding a `name` rule (R-RULE-7).
 
 ### D-06: read session files

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3 (P1 spike findings applied, 2026-12-06) |
+| **Status** | Draft v0.3.1 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -52,10 +52,10 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 ## 4. Behavior
 
 ### 4.1 Groups
-- **R-GRP-1** A group has a name (1–40 characters, no tabs or newlines, unique ignoring case), a color from the palette (R-CLR-1), a collapsed/expanded state, and a position.
+- **R-GRP-1** A group has a name (1–40 characters, no tabs or newlines, unique ignoring case), a color from the palette (R-CLR-1) and a position. Whether a group is collapsed is not a property of the group: it lives only while the list is open (R-PNL-5, D-37).
 - **R-GRP-2** Group position sets display order and rule priority.
 - **R-GRP-3** Deleting a group deletes its rules and its manual assignments. Sessions are never touched.
-- **R-GRP-4** A new group starts expanded and is placed last.
+- **R-GRP-4** A new group is placed last.
 
 ### 4.2 Rules
 - **R-RULE-1** Rule types: `folder` (the session's working folder), `branch` (its git branch), `name` (its title).

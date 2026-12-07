@@ -119,6 +119,12 @@ Source: https://claude.com/docs/directory/publish and linked pages `plugins/pre-
 | F-77 | `claude plugin validate` **type-checks** the hooks module and the `*.test.ts(x)` files with its own copy of the API types (no `.claude-plugin/types/` needed), as strictly as `strict` + `noUncheckedIndexedAccess` (it reported TS7006 implicit `any`, TS2322 for `arr[0]` as `number` and for `null` as `string`). It lists them as **warnings** (`--json`: `warnings[].message` = `error TS…`, `path` = `line L, column C`), exits 0 and prints `Validation passed with warnings`. `--strict` fails on them, but on every other warning too | VERIFIED (2.1.337) | Probe module and test in a copy of the repo, 2026-12-07 |
 | F-78 | Claude Code for CI: `npm install -g @anthropic-ai/claude-code@<version>` (the npm package ships the binary for linux, macOS and Windows through optional dependencies; its own `.d.ts` is `sdk-tools.d.ts`, not the hooks API). `claude plugin validate` and `claude plugin test` work **with no login**: run with an empty `HOME` and no environment, both passed. A first interactive run with no login stops at the onboarding screen (theme picker) and loads no plugin, so it lays no types (F-69) | VERIFIED (2.1.337, macOS and Linux) | `npm view`/`npm pack` of 2.1.337; `env -i HOME=<empty> claude plugin validate/test .`; a pseudo-terminal run; GitHub Actions `ubuntu-latest` run 47810331190 passed S-1, S-3, S-4, 2026-12-07 |
 
+## 2f. Learned in P3 (domain, 2026-12-07)
+
+| ID | Fact | Status | Evidence |
+|---|---|---|---|
+| F-79 | `$.store` is the plugin's own key-value store: one JSON file of the plugin's under the user's Claude Code configuration folder, **shared by all sessions**, kept across sessions and hot reloads. `get(key)` answers `Promise<unknown>` (`undefined` when unset); `set` takes `unknown` that must be JSON data (read back as `JSON.parse(JSON.stringify(value))`); also `delete`, `keys`, and versioned reads/writes (`{ isVersioned: true }`, `{ ifVersion }`) for safe concurrent updates. A write takes the store's lock and rejects with nothing written if it can't get it in time; the whole store is capped at 4 MiB of JSON. The state contract (`PluginState`) types **`$.state` only**, so the plugin must type and check its stored values itself | VERIFIED (types, 2.1.337) | `$.store` doc, `StoreGetCall`, `StoreSetCall`, `PluginState` in `.claude-plugin/types/claude-code/index.d.ts` |
+
 ## 3. Unverified: to check in P1
 
 | ID | Question | How to check |
