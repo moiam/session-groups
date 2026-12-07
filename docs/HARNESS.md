@@ -27,7 +27,7 @@ Error messages from the project's own sensors are **written for the agent**: the
 
 | ID | Sensor | Type | Checks | When | Phase |
 |---|---|---|---|---|---|
-| S-1 | `claude plugin validate .` | Computational | Manifest, module, contract, what the engine would refuse | Pre-commit, CI | P2 |
+| S-1 | `claude plugin validate .` | Computational | Manifest, module, contract, what the engine would refuse; fails on the type errors it reports as warnings (D-36) | Pre-commit, CI | P2 |
 | S-2 | `npx tsc -p .` | Computational | Types against Claude Code's API | Pre-commit, CI | P2 |
 | S-3 | `claude plugin test .` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
 | S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/` | Pre-commit, CI | P2 |
@@ -63,4 +63,5 @@ Signs the harness itself is weak (the article's "silent sensors"): a sensor that
 |---|---|---|
 | 2026-12-03 | Initial harness defined (guides G, sensors S-1…S-10) | P0 |
 | 2026-12-03 | S-2 runs with `strict: true`; S-4 rejects `any` outside `tests/` | Steering loop: the P1 spike used `as any` and `$: any` where Claude Code exports real types (`UiOpenResult`, `EngineInterface`). The owner asked for a rule so production code can't do the same |
+| 2026-12-07 | S-1 fails on type errors `validate` reports; in CI it stands in for S-2 (D-36, Proposed). Pre-commit hook and CI both run `scripts/sensors.sh` | `validate` type-checks but only warns (F-77); CI can't lay the API types tsc needs (F-69, F-78) |
 | 2026-12-07 | S-4 installed (`scripts/check-boundaries.sh`, rules S4-1 to S4-6). Beyond the brief's wording it also counts `$.fs.copy` as a write and any `http://`/`https://` URL in code as network use | Both are ways around the rule as first written; found while writing the deliberate-break check |
