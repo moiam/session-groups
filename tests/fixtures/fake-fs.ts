@@ -4,7 +4,7 @@
 // here. Reads are cut by bytes, as the host cuts them (F-24), and logged, so
 // tests can check what the reader asked for (R-PERF-3).
 
-import type { FsEntry, FsStat, On } from 'claude-code'
+import type { EngineInterface, FsEntry, FsStat, On } from 'claude-code'
 
 // The runtime has these; the tsconfig's `lib` (es2023, no DOM) doesn't type them.
 declare const TextEncoder: { new (): { encode(text: string): Uint8Array } }
@@ -134,4 +134,42 @@ export function serveFakeFs(on: On, tree: FakeTree): FakeFs {
   })
 
   return log
+}
+
+/**
+ * A stand-in `$` with only `fs` (list, stat, read) and `env.get`, for unit
+ * tests that call the reader directly. Paths in `failing` reject on read, as
+ * a file removed or refused between the listing and the read would.
+ */
+export function fakeEngine(
+  tree: FakeTree,
+  env: Readonly<Record<string, string>> = {},
+  failing: ReadonlySet<string> = new Set(),
+): { $: EngineInterface; log: FakeFs } {
+  const log: FakeFs = { reads: [], lists: [] }
+  const settle = <T>(answer: FsAnswer<T>): T => {
+    if ('deny' in answer) throw new Error(answer.deny)
+
+    return answer.value
+  }
+  const fake = {
+    fs: {
+      list: async (path = '/') => {
+        log.lists.push(path)
+
+        return settle(listTree(tree, path))
+      },
+      stat: async (path: string) => settle(statTree(tree, path)),
+      read: async (path: string, options?: { offset?: number; length?: number }) => {
+        const read: FsAnswer<string> & { bytes?: number } = failing.has(path) ? missing(path) : readTree(tree, path, options?.offset, options?.length)
+        const { bytes, ...answer } = read
+        log.reads.push({ path, offset: options?.offset, length: options?.length, bytes: bytes ?? 0 })
+
+        return settle(answer)
+      },
+    },
+    env: { get: async (name: string) => env[name] },
+  }
+
+  return { $: fake as unknown as EngineInterface, log }
 }
