@@ -54,11 +54,12 @@ Before ending a chat that changed anything:
 hooks/hooks.json             { "modules": ["./register.tsx"] }
 hooks/register.tsx           wiring only (events → domain → UI)
 hooks/sessions/              ONLY place that knows Claude Code's file format
-hooks/rules/                 pure rule matching
-hooks/store/                 settings in $.store
-hooks/ui/                    the /groups panel
-hooks/labels/                /resume title labels
+hooks/rules/                 pure rule matching, imports no other hooks/ folder
+hooks/store/                 groups, rules, assignments in $.store
+hooks/ui/                    the /groups list in the band above the prompt
+hooks/commands/              /groups parsing
 types/index.d.ts             $.state contract
+tsconfig.json, package.json  type checking (TypeScript only, D-35)
 tests/                       synthetic samples + tests
 scripts/                     sensors (e.g. check-boundaries.sh)
 docs/                        spec, workflow, harness, decisions, facts, phases, audit

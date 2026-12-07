@@ -11,7 +11,7 @@ An empty but valid plugin with every computational sensor running, so all later 
 ## Tasks
 1. [x] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.marker_style` (R-SET-1)
 2. [x] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
-3. [ ] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies
+3. [x] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies. CLAUDE.md layout aligned with SPEC §5: `hooks/labels/` removed (D-33), `hooks/commands/` added
 4. [x] `types/index.d.ts` state contract (empty interface for now)
 5. [x] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes). TypeScript from `package.json`, no lockfile (D-35)
 6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
