@@ -151,3 +151,68 @@ Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept o
 - [x] This entry `Approved` by the owner
 
 **P1 closed.** The spike folder was deleted at the owner's request after sign-off.
+
+---
+
+## A-003 · 2026-12-07 · P2 skeleton and sensors
+
+|                  |                                                                 |
+| ---------------- | --------------------------------------------------------------- |
+| **Phase**        | P2                                                              |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337)                   |
+| **Source**       | Session 2026-12-06 to 2026-12-07; branch `phase/P2-skeleton`; GitHub Actions run 47810331190 |
+| **Sign-off**     | **Approved by owner 2026-12-07** (in the session chat), owner   |
+
+### Scope
+Build an empty but valid plugin and install sensors S-1 to S-4 so every later change is checked from its first line; set up commit signing (Q-4).
+
+### Findings and evidence
+| # | Finding | Evidence (how to repeat) |
+|---|---|---|
+| 1 | Claude Code lays its API types only when an interactive session loads the plugin from a folder it hot-reloads; `claude -p` and CI never do | F-69; owner ran `claude --plugin-dir ~/Documents/session-groups` |
+| 2 | `claude plugin validate` type-checks module and tests as strictly as our `tsc`, but reports type errors as warnings and passes | F-77; probe module in a copy of the repo |
+| 3 | In CI, Claude Code installs from npm and `validate`/`test` run with no login; a first interactive run stops at onboarding | F-78; empty-`HOME` runs and Actions run 47810331190 |
+| 4 | A `Button`'s address is its key, else label, else a one-string child; only a Button with none of these skips the render hook | F-74 refines F-63; `claude plugin test .` with each form |
+| 5 | In tests, a throwing plugin render hook fails `mount`; a throwing test hook is skipped | F-75 |
+| 6 | Test-kit details: events need an answer from the test; `keepsBeneath` vs `find`; no `console` type | F-76 |
+| 7 | Local `validate --profile directory` raises nothing for `package.json` or a lockfile; a root `CLAUDE.md` gets a warning | F-72, F-70 |
+
+### Decisions
+| ID | Decision | Owner | Notes |
+|---|---|---|---|
+| D-34 / Q-4 | Commits and tags signed with the owner's SSH key; signing on for this repo | Owner | Owner set it up step by step. GitHub reports the pushed commits as `unknown_key` (not verified): the owner confirmed the key is registered as an authentication key only; it must also be added as a signing key. Open after sign-off |
+| D-35 | TypeScript pinned in `package.json`, no lockfile | Owner (chose Claude's recommendation) | |
+| D-36 | S-1 fails on validate's type errors; in CI it stands in for `tsc` | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
+
+### Disagreements and owner overrides
+- The first P2 commit (`36ded3f`) has **no `Co-Authored-By: Claude` trailer** and an animal-themed summary, at the owner's request, although CLAUDE.md rule 8 asks for the trailer. Claude pointed out the conflict; the owner said it applies to that commit only. The rule stands; every later commit has the trailer.
+- The owner asked Claude to commit directly from task 3 on without showing each message first; pushes still need the owner's go-ahead (the owner approved the one push of this branch).
+
+### Changes made
+- Branch `phase/P2-skeleton`: `.claude-plugin/plugin.json`, `hooks/` (empty module, domain folders with READMEs), `types/index.d.ts`, `tsconfig.json`, `package.json`, `.npmrc`, `tests/` (skeleton and terminal UI smoke tests), `scripts/check-boundaries.sh` (S-4), `scripts/sensors.sh`, `scripts/git-hooks/pre-commit`, `.github/workflows/sensors.yml`; docs: CLAUDE.md (setup, layout), DECISIONS (D-34 to D-36, Q-4), PLATFORM-FACTS (F-69 to F-78), HARNESS (changelog, S-1), AUTHORS, WORKFLOW, P2 brief, CHANGELOG, this entry.
+- Outside the repo, on the owner's machine (owner actions, guided): SSH key added on GitHub; repo-local git signing config; passphrase saved in the macOS keychain; a line in `~/.zshrc` loading the key at login; `core.hooksPath` set for this clone.
+
+### Sensors run
+| Sensor | Result |
+|---|---|
+| S-1 `claude plugin validate .` | Passes with warnings: root `CLAUDE.md` (F-70), no icon (P5), no install line in README (P5); no type errors |
+| S-2 `npx tsc -p .` | Clean (TypeScript 7.0.2); skipped in CI by design (D-36) |
+| S-3 `claude plugin test .` | 3 pass |
+| S-4 `sh scripts/check-boundaries.sh` | Passes; every rule broken on purpose and caught, plus 12 bypasses found by S-9 |
+| Pre-commit hook | Refused a staged `any`; refused a commit with unstaged changes |
+| CI | Green on `ubuntu-latest` (run 47810331190) |
+| S-9 `/code-review` (medium) of the branch | 9 findings: 4 important (S-4 bypasses), 5 minor (scope, JSON parsing, staged vs working tree, D-19 prose edited, end-of-session notes). All fixed in `d2a25c9` and this entry |
+
+### Risks and open questions
+- GitHub signature verification (`unknown_key`): the owner adds the key as a *Signing Key* on GitHub; the owner signed off P2 with this still open.
+- Parked in the P2 brief: icon (P5), out-of-date README, `$.process` in S-4, plugin in a subfolder (before P5).
+- `/groups` name clash (F-67) can't be checked until a phase registers the command; carried to the phase that does.
+- S-4 is a text search: a destructuring split over several lines can still pass it; the S-9 review is the backstop.
+
+### Exit criteria (P2)
+- [x] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
+- [x] Deliberate-break check done for every S-4 rule
+- [x] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
+- [x] This entry `Approved` by the owner
+
+**P2 closed.**

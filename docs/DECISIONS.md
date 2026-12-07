@@ -27,7 +27,7 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-16 | 2026-12-03 | Other projects' sessions shown in the panel, marked ↗, Enter shows the resume command | Owner | Accepted |
 | D-17 | 2026-12-03 | Apply harness engineering (Böckeler/Fowler): guides, sensors, steering loop | Owner | Accepted |
 | D-18 | 2026-12-03 | The repo's documents are the context for every future chat | Owner | Accepted |
-| D-19 | 2026-12-03 | Authorship practices in AUTHORS.md (human author, AI-assistance trailers and disclosure, owner sign-off) | Owner asked; practices Delegated | Accepted, signing setup pending (Q-4) |
+| D-19 | 2026-12-03 | Authorship practices in AUTHORS.md (human author, AI-assistance trailers and disclosure, owner sign-off) | Owner asked; practices Delegated | Accepted; signing set up 2026-12-06 (D-34) |
 | D-20 | 2026-12-03 | Markers use Claude Code's symbol style by default (a `●` in the group's color, `▾`/`▸`, `↗`, `◆` current session); emoji is a setting (`marker_style`) | Owner | Accepted |
 | D-21 | 2026-12-03 | The grouped list shows **every session `/resume` can list** (all folders, as with Ctrl+A), searchable, and says which folder and session you are in | Owner | Accepted |
 | D-22 | 2026-12-03 | After resuming from the list, offer a way back to the previous session (`back` command + "↩ Volver" row + notice) | Owner raised the problem; solution Proposed by Claude | Accepted 2026-12-06 by the owner after the spike: the row (Enter) and the command both return; the command loads after its hook returns (F-57) |
@@ -42,6 +42,9 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-31 | 2026-12-06 | Groups must stand apart at a glance. Group colors are `/color`'s eight colors (F-62), ordered so neighbouring groups differ most in hue; each group has a blank line before it, its name bold in its color, and a bar in its color on each chat row. Refines D-30's color source (theme keys alone were too alike) | Owner (requirement); approach Proposed by Claude | Accepted 2026-12-06 by the owner after testing spike v3.5 |
 | D-32 | 2026-12-06 | A chat can be **assigned to a group by hand**; a manual assignment wins over rules. Chats not assigned by hand keep the rule behavior (folder, branch, name; first match wins, else Ungrouped). Reason: the owner works from one folder, so folder rules put every chat in one group. Supersedes the non-goal "Adding a session to a group outside rules" and narrows R-RULE-5 (manual assignments are stored per session id; rule membership is still computed) | Owner | Accepted (in SPEC v0.3 §2, §4.2) |
 | D-33 | 2026-12-06 | **No labels in `/resume`.** The plugin never changes session titles; groups are shown only in its own list. Reason: after seeing a label in `/resume`, the owner judged it of no use there (plain text, no color, F-60). Drops SPEC §4.7, the `label_titles` option and U-1–U-3, U-9 | Owner | Accepted |
+| D-34 | 2026-12-06 | Commits and tags are signed with an SSH key the owner registered on GitHub as a signing key; signing is switched on for this repo (`commit.gpgsign`, `tag.gpgsign`). Answers Q-4 | Owner | Accepted |
+| D-35 | 2026-12-06 | TypeScript for sensor S-2 comes from a private `package.json` that lists only `typescript`, pinned exactly (`7.0.2`), with **no lockfile** (`.npmrc`: `package-lock=false`). Reason: `npx tsc -p .` then works the same locally and in CI; TypeScript 7 depends only on its own per-platform binaries, all pinned to the same version, so it stays reproducible without a lockfile; and the directory holds "lockfile installs" for manual review (F-28). Alternative rejected: no `package.json`, sensor `npx -p typescript@7.0.2 tsc -p .` | Owner (chose Claude's proposal) | Accepted |
+| D-36 | 2026-12-07 | **Type checking in CI.** S-1 also fails when `claude plugin validate` reports a type error (it lists them as warnings and still passes, F-77). In CI, where Claude Code's API types can't be laid (F-69, F-78), S-2 (`tsc`) is skipped with a visible notice and S-1's type check stands in for it; locally and in the pre-commit hook S-2 runs as before. Alternatives rejected: no type check in CI; committing the API types (Anthropic's file, over 256 KiB, it would ship inside the plugin, F-28); `validate --strict` (also fails on warnings we can't remove, such as F-70) | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
 
 ---
 
@@ -87,6 +90,6 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 | Q-1 | ~~GitHub remote~~ Answered 2026-12-03: public `moiam/session-groups` (D-11) | Owner | Closed |
 | Q-2 | ~~Directory acceptance of hooks-module plugins~~ Answered 2026-12-03 from the docs link the owner supplied: the directory lists mods (F-25) | Owner | Closed |
 | Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
-| Q-4 | Set up commit signing (SSH key via GitHub) | Owner | P2 start |
+| Q-4 | ~~Set up commit signing (SSH key via GitHub)~~ Answered 2026-12-06: SSH signing key on GitHub, signing on for this repo (D-34) | Owner | Closed |
 | Q-5 | Final slug (D-10) | Owner | Before P5 |
 | Q-6 | ~~Which surface for the grouped list~~ Answered 2026-12-06: the band above the prompt (`AbovePrompt`), keyboard-driven (D-23) | Owner | Closed |

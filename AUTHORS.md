@@ -15,7 +15,7 @@ This project is developed with AI assistance. **Claude** (Anthropic), through **
 | Copyright held by the human owner | [LICENSE](LICENSE) | Legal ownership |
 | Commits authored by the owner's git identity | `git log` | Who committed and is responsible |
 | `Co-Authored-By: Claude …` trailer on AI-assisted commits | Commit messages | Which work was AI-assisted |
-| Signed commits and release tags (planned, Q-4) | `git log --show-signature` | The commit really came from the owner |
+| Signed commits and release tags (from P2, D-34) | `git log --show-signature` | The commit really came from the owner |
 | Decisions marked *Owner* / *Delegated* / *Proposed* | [docs/DECISIONS.md](docs/DECISIONS.md) | The human direction behind the work |
 | Owner sign-off at each phase gate | [docs/audit/AUDIT-LOG.md](docs/audit/AUDIT-LOG.md) | Human review of each stage |
 | `author` field | `.claude-plugin/plugin.json` (from P2) | Author shown in the directory |

@@ -38,6 +38,8 @@ Before ending a chat that changed anything:
 
 *Available from Phase 2. Until then, Phase 0–1 are documents and a disposable spike.*
 
+**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir .`, so Claude Code lays its API types in `.claude-plugin/types/` (F-69). Reload after a Claude Code update. Install the pre-commit hook: `git config core.hooksPath scripts/git-hooks`. `sh scripts/sensors.sh` runs all four checks, as the hook and CI do.
+
 | Command | What it checks |
 |---|---|
 | `claude plugin validate .` | Manifest, hooks module, state contract |
@@ -52,11 +54,12 @@ Before ending a chat that changed anything:
 hooks/hooks.json             { "modules": ["./register.tsx"] }
 hooks/register.tsx           wiring only (events → domain → UI)
 hooks/sessions/              ONLY place that knows Claude Code's file format
-hooks/rules/                 pure rule matching
-hooks/store/                 settings in $.store
-hooks/ui/                    the /groups panel
-hooks/labels/                /resume title labels
+hooks/rules/                 pure rule matching, imports no other hooks/ folder
+hooks/store/                 groups, rules, assignments in $.store
+hooks/ui/                    the /groups list in the band above the prompt
+hooks/commands/              /groups parsing
 types/index.d.ts             $.state contract
+tsconfig.json, package.json  type checking (TypeScript only, D-35)
 tests/                       synthetic samples + tests
 scripts/                     sensors (e.g. check-boundaries.sh)
 docs/                        spec, workflow, harness, decisions, facts, phases, audit
