@@ -21,7 +21,7 @@ An empty but valid plugin with every computational sensor running, so all later 
    - `hooks/rules/` imports nothing from other `hooks/` folders
    - no `/Users/`, `/home/`, email addresses or token-like strings in tracked files
    - no `any` outside `tests/`: rejects `as any`, `: any`, `<any>` and `any[]`. Message for the agent: *"`any` turns off type checking (sensor S-2). Use the type exported by `claude-code`: `EngineInterface` for `$`, the event's input type for `e` (e.g. `CommandRunInput`), the call's result type (e.g. `UiOpenResult`). Look it up in `.claude-plugin/types/claude-code/index.d.ts`. If no type fits, use `unknown` and narrow it."*
-7. [ ] One trivial test so S-3 runs, plus a UI smoke test that mounts a drawn tree on the terminal surface: an element the engine refuses (e.g. a `Button` without `key`, F-63) passes S-1 and S-2 and fails only here
+7. [x] One trivial test so S-3 runs, plus a UI smoke test that mounts a drawn tree on the terminal surface: an element the engine refuses (e.g. a `Button` without `key`, F-63) passes S-1 and S-2 and fails only here. Done in `tests/skeleton.test.ts` and `tests/ui-smoke.test.tsx`; break checked: a plugin hook drawing a Button with no address passed S-1 and S-2 and failed only the smoke test (F-74, F-75)
 8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
 9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
 10. [ ] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert
