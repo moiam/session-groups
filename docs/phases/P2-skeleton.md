@@ -52,7 +52,7 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 
 **State (2026-12-07): P2 closed.** The owner approved A-003 and accepted D-36. **Next:** merge `phase/P2-skeleton` into `main` (ask the owner before pushing), then start P3 on a new branch `phase/P3-domain` from [P3-domain.md](P3-domain.md).
 
-**Still open:** GitHub shows the commits as not verified (`unknown_key`) because the owner's key is registered on GitHub as an authentication key only. The owner adds it again with *Key type: Signing Key* (github.com/settings/keys). Check with `gh api repos/moiam/session-groups/commits/main --jq .commit.verification`.
+**Signing verified (2026-12-07):** after the owner added the key on GitHub as a *Signing Key* (it had been an authentication key only), GitHub marks every P2 commit `verified: true, reason: valid`, including those pushed before. Check with `gh api repos/moiam/session-groups/commits/<sha> --jq .commit.verification`.
 
 **How the checks work now:** `sh scripts/sensors.sh` runs S-1 to S-4; the pre-commit hook and CI call it. Setup per clone is in CLAUDE.md "Checks". S-1 also fails on type errors `validate` only warns about (D-36). The hook refuses to run with unstaged changes: stage everything, or `git stash --keep-index`.
 
