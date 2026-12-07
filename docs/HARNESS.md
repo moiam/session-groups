@@ -63,3 +63,4 @@ Signs the harness itself is weak (the article's "silent sensors"): a sensor that
 |---|---|---|
 | 2026-12-03 | Initial harness defined (guides G, sensors S-1…S-10) | P0 |
 | 2026-12-03 | S-2 runs with `strict: true`; S-4 rejects `any` outside `tests/` | Steering loop: the P1 spike used `as any` and `$: any` where Claude Code exports real types (`UiOpenResult`, `EngineInterface`). The owner asked for a rule so production code can't do the same |
+| 2026-12-07 | S-4 installed (`scripts/check-boundaries.sh`, rules S4-1 to S4-6). Beyond the brief's wording it also counts `$.fs.copy` as a write and any `http://`/`https://` URL in code as network use | Both are ways around the rule as first written; found while writing the deliberate-break check |

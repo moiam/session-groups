@@ -14,7 +14,7 @@ An empty but valid plugin with every computational sensor running, so all later 
 3. [x] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies. CLAUDE.md layout aligned with SPEC §5: `hooks/labels/` removed (D-33), `hooks/commands/` added
 4. [x] `types/index.d.ts` state contract (empty interface for now)
 5. [x] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes). TypeScript from `package.json`, no lockfile (D-35)
-6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
+6. [x] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
    - only `hooks/sessions/` may name `projects/` or `.jsonl` paths
    - no `fetch`, `http`, `WebSocket`, or network APIs anywhere
    - no `$.fs.write`/`remove`/`rename` outside `hooks/store/`
@@ -24,7 +24,7 @@ An empty but valid plugin with every computational sensor running, so all later 
 7. [x] One trivial test so S-3 runs, plus a UI smoke test that mounts a drawn tree on the terminal surface: an element the engine refuses (e.g. a `Button` without `key`, F-63) passes S-1 and S-2 and fails only here. Done in `tests/skeleton.test.ts` and `tests/ui-smoke.test.tsx`; break checked: a plugin hook drawing a Button with no address passed S-1 and S-2 and failed only the smoke test (F-74, F-75)
 8. [ ] Pre-commit hook (`scripts/pre-commit`, installed with `git config core.hooksPath scripts/git-hooks`) running S-1 to S-4
 9. [ ] CI workflow running S-1 to S-4 (verify how to install Claude Code in CI; record as a fact)
-10. [ ] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert
+10. [x] Deliberate-break check: break each S-4 rule once, confirm it fails with a helpful message, revert. Done 2026-12-07: each of S4-1 to S4-6 failed with its message; variants (`$.http.fetch`, a URL, `$.fs.copy`, `<any>`, `any[]`, `../../hooks/…` and `export … from` in rules) failed too; allowed cases passed (rules importing `types/` and `./`, `.jsonl` in `hooks/sessions/`, writes in `hooks/store/`, `any` in `tests/`, words like `company`)
 11. [x] Q-4: commit signing set up by owner (D-34, 2026-12-06)
 
 ## Out of scope
@@ -38,13 +38,14 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 
 ## Exit criteria
 - [ ] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
-- [ ] Deliberate-break check done for every S-4 rule
+- [x] Deliberate-break check done for every S-4 rule
 - [ ] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
 - [ ] Audit entry signed off
 
 ## Parked
 - **Icon** (`ICON_MISSING` warning from S-1): P5. The directory takes the icon only on the first save or submission (F-40), so it must be final before then.
 - **README is out of date:** it still says "design phase (P0)" and describes `/resume` labels, dropped by D-33; it also lacks the install line `validate` asks for. Rewrite in P5 (or earlier if the owner asks).
+- **`$.process` in S-4?** A spawned process could reach the network or write files, which S4-2 and S4-3 can't see. SPEC doesn't need processes. Proposal for the owner: add a rule "no `$.process` anywhere" (would be a new decision).
 - **Plugin in a subfolder?** The plugin is the repo root, so `docs/`, `CLAUDE.md`, `scripts/`, `tests/` and `package.json` ship with it, and S-1 warns that a root `CLAUDE.md` is not loaded as plugin context (F-70). Moving the plugin into a subfolder would keep the published plugin lean, but the folder can't change after submission (F-34). Owner to decide before P5.
 
 ## Notes for next session
