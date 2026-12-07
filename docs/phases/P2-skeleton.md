@@ -9,11 +9,11 @@ An empty but valid plugin with every computational sensor running, so all later 
 [CLAUDE.md](../../CLAUDE.md) (layout) · [HARNESS.md](../HARNESS.md) §1–2 · [SPEC.md](../SPEC.md) §5 · PLATFORM-FACTS F-16, F-19, F-20, plus everything verified in P1
 
 ## Tasks
-1. [ ] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.marker_style` (R-SET-1)
-2. [ ] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
+1. [x] `.claude-plugin/plugin.json`: `name`, `displayName`, `version` `0.0.1`, `description`, `author` (Q-3), `homepage`, `repository`, `license`, `keywords`, `types`, `userConfig.marker_style` (R-SET-1)
+2. [x] `hooks/hooks.json` → `{ "modules": ["./register.tsx"] }`; `hooks/register.tsx` registering nothing yet
 3. [ ] Folder skeleton per SPEC §5 with a one-line README in each explaining its responsibility and allowed dependencies
-4. [ ] `types/index.d.ts` state contract (empty interface for now)
-5. [ ] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes)
+4. [x] `types/index.d.ts` state contract (empty interface for now)
+5. [x] `tsconfig.json` extending the generated one, with `"strict": true` (and `noImplicitAny`, which `strict` includes). TypeScript from `package.json`, no lockfile (D-35)
 6. [ ] S-4 `scripts/check-boundaries.sh`. Every failure message states the rule, why it exists, and how to fix it. Rules:
    - only `hooks/sessions/` may name `projects/` or `.jsonl` paths
    - no `fetch`, `http`, `WebSocket`, or network APIs anywhere
@@ -43,7 +43,9 @@ S-1 to S-4 (installed here); S-9 review of the branch.
 - [ ] Audit entry signed off
 
 ## Parked
-—
+- **Icon** (`ICON_MISSING` warning from S-1): P5. The directory takes the icon only on the first save or submission (F-40), so it must be final before then.
+- **README is out of date:** it still says "design phase (P0)" and describes `/resume` labels, dropped by D-33; it also lacks the install line `validate` asks for. Rewrite in P5 (or earlier if the owner asks).
+- **Plugin in a subfolder?** The plugin is the repo root, so `docs/`, `CLAUDE.md`, `scripts/`, `tests/` and `package.json` ship with it, and S-1 warns that a root `CLAUDE.md` is not loaded as plugin context (F-70). Moving the plugin into a subfolder would keep the published plugin lean, but the folder can't change after submission (F-34). Owner to decide before P5.
 
 ## Notes for next session
 —

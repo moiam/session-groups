@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "description": "Development tools only (type checking). The plugin itself has no dependencies.",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}

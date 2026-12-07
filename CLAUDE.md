@@ -38,6 +38,8 @@ Before ending a chat that changed anything:
 
 *Available from Phase 2. Until then, Phase 0–1 are documents and a disposable spike.*
 
+**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir .`, so Claude Code lays its API types in `.claude-plugin/types/` (F-69). Reload after a Claude Code update.
+
 | Command | What it checks |
 |---|---|
 | `claude plugin validate .` | Manifest, hooks module, state contract |

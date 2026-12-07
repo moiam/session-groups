@@ -104,6 +104,16 @@ Source: https://claude.com/docs/directory/publish and linked pages `plugins/pre-
 | F-68 | A module reads its `userConfig` values from the `options` argument of `register(on, options)`, defaults filled in (answers U-8) | VERIFIED (spike, 2.1.337) | Spike reads `marker_style` and `label_titles` defaults |
 | F-50 | Inside a module, `$.session.id()`, `$.session.cwd()` and `$.session.info()` (`transcriptPath`, `configRoot`, `platform`) are available; `Input` has `onInput` (each change) and `onSubmit` | VERIFIED (types + spike) | Types; spike header and search |
 
+## 2e. Learned in P2 (skeleton, 2026-12-06)
+
+| ID | Fact | Status | Evidence |
+|---|---|---|---|
+| F-69 | Claude Code's API types are laid in `<plugin>/.claude-plugin/types/` (`claude-code/`, `claude-code-tools/`, `claude-code-mcp/`, a `tsconfig.json` with them as the only type root, and a `.gitignore`) **only when an interactive session loads the plugin from a folder it hot-reloads** (`--plugin-dir`, `CLAUDE_CODE_PLUGIN_DIRS`, the session's mods folder). `claude -p`, SDK hosts and installed plugins never write there. There is no command that lays them. A plugin with no `tsconfig.json` of its own is given one | VERIFIED (owner run, 2.1.337) + DOCUMENTED (plugin-authoring reference, 2.1.336) | Owner ran `claude --plugin-dir ~/Documents/session-groups`; the folder then held those files, first line `// Written by Claude Code 2.1.337.` |
+| F-70 | `claude plugin validate` warns about a `CLAUDE.md` at the plugin root: "not loaded as project context. To ship context with your plugin, use a skill (`skills/<name>/SKILL.md`) instead." It is a warning; validation passes | VERIFIED (2.1.337) | `claude plugin validate .` on the P2 skeleton |
+| F-71 | TypeScript 7.0.2 type-checks a hooks module against the laid types (`tsc -p .` with a `tsconfig.json` extending `.claude-plugin/types/tsconfig.json`): clean on the skeleton, and a deliberate `const x: number = "x"` in `hooks/register.tsx` failed with TS2322 | VERIFIED (2.1.337 types) | `npx tsc -p .`, 2026-12-06 |
+| F-72 | Local `claude plugin validate --profile directory` raises nothing for a `package.json` or a `package-lock.json` at the plugin root. This says nothing about the portal, which applies more rules (F-41); F-28 still lists lockfile installs as held for review | VERIFIED (2.1.337) | Validated a copy of the skeleton with each file added |
+| F-73 | `claude --plugin-dir <path>` needs the path: run with nothing after the flag it stops with `error: option '--plugin-dir <path>' argument missing` | VERIFIED (owner, 2.1.337) | Owner's terminal, 2026-12-06 |
+
 ## 3. Unverified: to check in P1
 
 | ID | Question | How to check |
