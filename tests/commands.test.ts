@@ -40,6 +40,10 @@ test('R-CMD-1: errors found against the stored groups are one line with an examp
 })
 
 test('names with spaces go in quotes; a pattern is the rest of the line', () => {
+  // Found in the owner walkthrough (2026-12-08): the error now says why and shows the fix.
+  expect(parseCommand('rule Proyectos personales name *Kotar*')).toEqual({
+    error: 'The group name "Proyectos personales" has spaces, so it goes in quotes. Example: /groups rule "Proyectos personales" name *Kotar*',
+  })
   expect(tokenize(`new "Mobile app"  'x y' z`)).toEqual({ tokens: [{ text: 'new', start: 0 }, { text: 'Mobile app', start: 4 }, { text: 'x y', start: 18 }, { text: 'z', start: 24 }] })
   expect(parseCommand('new "Mobile app" GREEN')).toEqual({ command: { kind: 'new', name: 'Mobile app', color: 'green' } })
   expect(parseCommand('new Backend')).toEqual({ command: { kind: 'new', name: 'Backend' } })

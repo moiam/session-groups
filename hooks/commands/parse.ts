@@ -113,7 +113,18 @@ export function parseCommand(args: string): Parsed {
       if (rest.length < 1) return fail('Missing the group, the rule kind and the pattern', EXAMPLES.rule)
       if (rest.length < 2) return fail(`Missing the rule kind (${RULE_KINDS.join(', ')}) and the pattern`, EXAMPLES.rule)
       const kind = t(1).toLowerCase()
-      if (!(RULE_KINDS as readonly string[]).includes(kind)) return fail(`Unknown rule kind "${t(1)}": use ${RULE_KINDS.join(', ')}`, EXAMPLES.rule)
+      if (!(RULE_KINDS as readonly string[]).includes(kind)) {
+        // `rule My group name x`: a kind further on means the name has spaces and lacks quotes.
+        const at = rest.findIndex((tok, i) => i > 1 && (RULE_KINDS as readonly string[]).includes(tok.text.toLowerCase()))
+        if (at > 1) {
+          const name = rest.slice(0, at).map((tok) => tok.text).join(' ')
+          const example = `/groups rule "${name}" ${args.slice(rest[at]?.start ?? args.length).trim()}`
+
+          return fail(`The group name "${name}" has spaces, so it goes in quotes`, example)
+        }
+
+        return fail(`Unknown rule kind "${t(1)}": use ${RULE_KINDS.join(', ')}`, EXAMPLES.rule)
+      }
       const at = rest[2]
       if (!at) return fail('Missing the pattern', EXAMPLES.rule)
       // The pattern is the rest of the line as typed; quotes around all of it are dropped.
