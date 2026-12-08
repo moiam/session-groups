@@ -7,7 +7,7 @@
 
 import type { GroupColor } from '../../types'
 import { shownTitle } from '../sessions/title'
-import { buildView, cursorItem, markedOf, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
+import { buildView, cursorItem, markedOf, MENU_KEYS, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
 export interface Segment {
@@ -156,15 +156,38 @@ function searchSegments(state: ListState): Segment[] {
 }
 
 function hint(state: ListState): string {
-  const them = state.picker?.sessionIds.length === 1 ? 'it' : 'them'
-  if (state.picker?.naming) return `Type its name · Enter make it and put ${them} there · Esc back`
+  const count = state.picker?.sessionIds.length
+  const them = count === 1 ? 'it' : 'them'
+  if (state.picker?.naming) return count === 0 ? 'Type its name · Enter make it · Esc cancel' : `Type its name · Enter make it and put ${them} there · Esc ${state.picker.direct ? 'cancel' : 'back'}`
   if (state.picker) return `↑↓ move · Enter or 1–9 put ${them} there · Esc cancel`
   const marked = markedOf(state).size
-  if (marked > 0) return `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark`
+  if (state.search === '') {
+    return marked > 0
+      ? `${marked} marked · Space actions · Shift+↑↓ mark · Esc unmark`
+      : '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close'
+  }
 
-  return state.search === ''
-    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X M mark · Ctrl+X X group · type to search · Esc close'
+  // While searching, Space types: the Ctrl+X chords do the same (D-41, D-42).
+  return marked > 0
+    ? `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark`
     : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Esc close and clear'
+}
+
+/**
+ * The actions menu's line (D-43), at the foot of the band like Claude Code's
+ * "press again" notices: each letter in the search color, then what it does.
+ */
+function menuLine(data: ListData, state: ListState): Block {
+  const item = cursorItem(buildView(data, state), state)
+  const marked = markedOf(state).size
+  const isMarked = item?.kind === 'chat' && markedOf(state).has(item.session.id)
+  const key = (k: string): Segment => ({ text: k.toUpperCase(), color: SEARCH_COLOR, bold: true })
+  const segments: Segment[] = [{ text: '┄ Space · ', dim: true }]
+  segments.push(key(MENU_KEYS.mark), { text: isMarked ? ' unmark  ' : ' mark  ' })
+  segments.push(key(MENU_KEYS.group), { text: marked > 1 ? ` group ${marked} chats  ` : ' group  ' })
+  segments.push(key(MENU_KEYS.create), { text: ' new group  ' }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' cancel', dim: true })
+
+  return { kind: 'line', key: 'menu', segments }
 }
 
 /** A one-line text field with its caret, as the search field draws it (D-28). */
@@ -190,7 +213,8 @@ function pickerBlocks(data: ListData, picker: Picker): Block[] {
   const only = ids.length === 1 ? data.sessions.find((s) => s.id === ids[0]) : undefined
   const what = ids.length === 1 ? quote(only ? shownTitle(only) : (ids[0] ?? '').slice(0, 8)) : `${ids.length} chats`
   const assigned = ids.length === 1 && ids[0] !== undefined ? data.assignments[ids[0]] : undefined
-  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${what} in a group, by hand:`, bold: true }] }]
+  const title = ids.length === 0 ? '  Make a new group:' : `  Put ${what} in a group, by hand:`
+  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: title, bold: true }] }]
   pickerOptions(data, ids).forEach((option, i) => {
     const isOn = i === picker.cursor
     const pick = isOn ? { color: CURSOR_COLOR } : {}
@@ -260,6 +284,10 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
     room -= 1
   }
 
+  // The actions menu takes the band's last row (D-43).
+  const menu = state.menu ? menuLine(data, state) : undefined
+  if (menu) room -= 1
+
   if (state.picker) {
     // The picker stands in for the list body: its title, then the options
     // that fit, the one under the cursor always among them.
@@ -277,6 +305,7 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
     const parts = [win.above > 0 ? `↑ ${win.above} more` : '', win.below > 0 ? `↓ ${win.below} more` : ''].filter((p) => p !== '')
     blocks.push({ kind: 'line', key: 'more', segments: [{ text: `  ${parts.join(' · ')}`, dim: true }] })
   }
+  if (menu) blocks.push(menu)
 
   return { blocks, state: { ...state, top: win.top } }
 }

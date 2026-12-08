@@ -70,6 +70,7 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
     { name: 'chats marked (Ctrl+X M, Shift+↑↓, D-42)', data: d, state: marked, maxRows: 30 },
     { name: 'group picker for marked chats (D-42)', data: d, state: multi.kind === 'state' ? multi.state : opened, maxRows: 30 },
     { name: 'naming a new group (D-42)', data: d, state: named, maxRows: 30 },
+    { name: 'actions menu (Space, D-43)', data: d, state: reduceAs(d, press(d, opened, 'down'), 'space'), maxRows: 30 },
     { name: 'marker_style emoji', data: emoji, state: initialState(emoji), maxRows: 30 },
   ]
 }

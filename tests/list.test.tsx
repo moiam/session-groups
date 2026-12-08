@@ -13,6 +13,7 @@ import {
   ASSIGN_KEY,
   MARK_KEY,
   markedOf,
+  NO_TARGET_TEXT,
   BUSY_TEXT,
   buildView,
   initialState,
@@ -154,7 +155,7 @@ test('R-PNL-4: Esc closes the list; Enter on a chat resumes it; other keys and C
   const s = initialState(d)
   expect(reduceKey(d, s, { key: 'escape' }, BAND)).toEqual({ kind: 'close' })
   expect(reduceKey(d, press(d, s, 'down'), { key: 'return' }, BAND)).toMatchObject({ kind: 'resume', id: 'b1' })
-  for (const key of ['a', 'space', 'backspace', '/', 'home']) expect(reduceKey(d, s, { key }, BAND)).toEqual({ kind: 'pass' })
+  for (const key of ['a', 'backspace', '/', 'home']) expect(reduceKey(d, s, { key }, BAND)).toEqual({ kind: 'pass' })
   expect(reduceKey(d, s, { key: 'a', ctrl: true }, BAND)).toEqual({ kind: 'pass' })
   expect(reduceKey(d, s, { key: 'up', meta: true }, BAND)).toEqual({ kind: 'pass' })
 })
@@ -293,9 +294,9 @@ test('R-RULE-8: Ctrl+X X on a chat opens a group picker, on its group; ↑↓ mo
   expect(reduceKey(d, picker, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...picker, picker: undefined } })
   // While it is open, typing goes nowhere: not into the search, not to the list.
   for (const key of ['a', 'tab', 'left', '9', 'space']) expect(reduceKey(d, picker, { key }, BAND)).toEqual({ kind: 'state', state: picker })
-  // On a header with nothing marked, the key does nothing.
+  // On a header with nothing marked, it says what to do instead.
   const onHeader = press(d, initialState(d), 'up')
-  expect(reduceKey(d, onHeader, { key: ASSIGN_KEY }, BAND)).toEqual({ kind: 'state', state: onHeader })
+  expect(reduceKey(d, onHeader, { key: ASSIGN_KEY }, BAND)).toEqual({ kind: 'state', state: { ...onHeader, notice: { tone: 'info', text: NO_TARGET_TEXT } } })
 })
 
 test('R-RULE-8: a chat assigned by hand can leave its group, back to its rules; afterwards its new group is open, the cursor on it', () => {
@@ -323,7 +324,9 @@ test('R-PNL-12, D-42: Ctrl+X M marks or unmarks the chat under the cursor; Shift
   s = reduceAs(d, s, { key: MARK_KEY })
   expect([...markedOf(s)]).toEqual(['b1'])
   expect(cursorLine(d, s)).toBe('❯ ▎ 2   ✓ Backend chat 1 · main · 1h ago')
-  expect(lines(d, s)[1]).toBe('1 marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark')
+  expect(lines(d, s)[1]).toBe('1 marked · Space actions · Shift+↑↓ mark · Esc unmark')
+  // While searching, Space types, so the hint names the chords.
+  expect(lines(d, withSearch(d, s, 'chat', 4))[1]).toBe('1 marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark')
   expect(markedOf(reduceAs(d, s, { key: MARK_KEY })).size).toBe(0)
   // Shift+↓ twice: b1 (already), b2, b3.
   s = press(d, s, 'shift+down', 'shift+down')
@@ -400,6 +403,47 @@ test('R-PNL-12, D-42: "+ New group" takes its name in the prompt box: typing edi
   expect(reduceKey(d, naming.state, { key: 'return' }, BAND)).toEqual({ kind: 'state', state: naming.state })
   expect(reduceKey(d, typed, { key: 'return' }, BAND)).toEqual({ kind: 'create', sessionIds: ['b1'], name: 'Clientes' })
   expect(reduceKey(d, typed, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...typed, picker: { sessionIds: ['b1'], cursor: 3 } }, fill: 'chat 1' })
+})
+
+test('R-PNL-13, D-43: with the search empty, Space opens the actions menu at the foot of the band; M marks, X groups, N names a new group', () => {
+  const d = data()
+  const onChat = press(d, initialState(d), 'down') // Backend chat 1
+  const menu = reduceAs(d, onChat, { key: 'space' })
+  expect(menu.menu).toBe(true)
+  expect(lines(d, menu).at(-1)).toBe('┄ Space · M mark  X group  N new group  Esc cancel')
+  expect(lines(d, menu)[1]).toBe('↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close')
+  // M marks the chat and closes the menu; Space then M again unmarks it.
+  const marked = reduceAs(d, menu, { key: 'm' })
+  expect([marked.menu, [...markedOf(marked)]]).toEqual([undefined, ['b1']])
+  expect(lines(d, reduceAs(d, marked, { key: 'space' })).at(-1)).toBe('┄ Space · M unmark  X group  N new group  Esc cancel')
+  expect(markedOf(reduceAs(d, reduceAs(d, marked, { key: 'space' }), { key: 'M' })).size).toBe(0)
+  // X: the picker, as Ctrl+X X.
+  const x = reduceKey(d, menu, { key: 'x' }, BAND)
+  expect(x.kind === 'state' && x.state.picker).toEqual({ sessionIds: ['b1'], cursor: 0 })
+  // N: straight to the new group's name; Esc there closes the picker and gives the search back.
+  const n = reduceKey(d, menu, { key: 'n' }, BAND)
+  expect(n).toEqual({ kind: 'state', state: { ...onChat, picker: { sessionIds: ['b1'], cursor: 3, naming: { name: '', caret: 0, search: '' }, direct: true } }, fill: '' })
+  if (n.kind !== 'state') throw new Error('no naming')
+  expect(reduceKey(d, n.state, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...onChat, picker: undefined }, fill: '' })
+  // Esc or Space close it; any other key closes it and does its usual thing.
+  expect(reduceAs(d, menu, { key: 'escape' })).toEqual(onChat)
+  expect(reduceAs(d, menu, { key: 'space' })).toEqual(onChat)
+  expect(cursorLine(d, reduceAs(d, menu, { key: 'down' }))).toBe('❯ ▎ 3   Backend chat 2 · main · 2h ago')
+  expect(reduceKey(d, menu, { key: 'q' }, BAND)).toEqual({ kind: 'pass' })
+})
+
+test('R-PNL-13, D-43: Space types while searching; on a header, N makes an empty group and X says to move to a chat first', () => {
+  const d = data()
+  const searching = withSearch(d, initialState(d), 'chat', 4)
+  expect(reduceKey(d, searching, { key: 'space' }, BAND)).toEqual({ kind: 'pass' })
+  const onHeader = reduceAs(d, press(d, initialState(d), 'up'), { key: 'space' })
+  expect(reduceAs(d, onHeader, { key: 'x' }).notice).toEqual({ tone: 'info', text: NO_TARGET_TEXT })
+  expect(reduceAs(d, onHeader, { key: 'm' }).notice?.text).toBe('Only chats can be marked: move to one first.')
+  const n = reduceAs(d, onHeader, { key: 'n' })
+  expect(n.picker).toEqual({ sessionIds: [], cursor: 0, naming: { name: '', caret: 0, search: '' }, direct: true })
+  expect(lines(d, n).slice(5)).toEqual(['  Make a new group:', '❯ 1 + New group:   type its name'])
+  expect(lines(d, n)[1]).toBe('Type its name · Enter make it · Esc cancel')
+  expect(reduceKey(d, withSearch(d, n, 'Ideas', 5), { key: 'return' }, BAND)).toEqual({ kind: 'create', sessionIds: [], name: 'Ideas' })
 })
 
 // --- R-CLR-1 to R-CLR-3, R-SET-1 ---------------------------------------------------

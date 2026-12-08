@@ -56,6 +56,8 @@ export interface ListState {
   marked?: ReadonlySet<string>
   /** The group picker, while it is open (task 5, D-41, D-42). */
   picker?: Picker
+  /** The actions menu Space opened, waiting for its key (D-43). */
+  menu?: true
 }
 
 /** Putting chats in a group by hand from the list (R-RULE-8, D-41, D-42). */
@@ -69,6 +71,8 @@ export interface Picker {
    * the picker is open on "+ New group", and `search` is what it held before.
    */
   naming?: { name: string; caret: number; search: string }
+  /** Opened straight on the name (Space then N, D-43): Esc closes the picker, not back to its options. */
+  direct?: true
 }
 
 /**
@@ -96,6 +100,8 @@ const NONE: ReadonlySet<string> = new Set()
 export type PickerOption = { kind: 'group'; group: Group } | { kind: 'rules' } | { kind: 'new' }
 
 export function pickerOptions(data: ListData, sessionIds: readonly string[]): PickerOption[] {
+  // No chat to put anywhere (Space then N on a header): only the new group.
+  if (sessionIds.length === 0) return [{ kind: 'new' }]
   const out: PickerOption[] = data.groups.map((group) => ({ kind: 'group', group }))
   if (sessionIds.some((id) => Object.hasOwn(data.assignments, id))) out.push({ kind: 'rules' })
   out.push({ kind: 'new' })
@@ -429,20 +435,14 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
  */
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (state.picker) return pickerKey(data, state, state.picker, key)
+  if (state.menu) return menuKey(data, { ...state, menu: undefined }, key, band)
   const view = buildView(data, state)
   const marked = markedOf(state)
-  if (key.key === ASSIGN_KEY) {
-    const item = cursorItem(view, state)
-    const ids = marked.size > 0 ? [...marked] : item?.kind === 'chat' ? [item.session.id] : []
-    if (ids.length === 0) return { kind: 'state', state }
-
-    return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: pickerStart(data, ids) } } }
-  }
-  if (key.key === MARK_KEY) {
-    const item = cursorItem(view, state)
-
-    return { kind: 'state', state: item?.kind === 'chat' ? { ...state, notice: undefined, marked: toggled(marked, item.session.id) } : state }
-  }
+  if (key.key === ASSIGN_KEY) return openPicker(data, state)
+  if (key.key === MARK_KEY) return toggleMark(data, state)
+  // Space with nothing searched: the actions menu (D-43). A leading space
+  // searches nothing (searchTerm trims it); while searching, Space types.
+  if (isSpace(key) && !key.ctrl && !key.meta && state.search === '') return { kind: 'state', state: { ...state, notice: undefined, menu: true } }
   if (key.shift && (key.key === 'up' || key.key === 'down')) {
     // Shift+↑↓ marks the chat it leaves and the one it reaches (D-42).
     const from = cursorItem(view, state)
@@ -490,6 +490,64 @@ export function reduceKey(data: ListData, state: ListState, key: { key: string; 
   return { kind: 'pass' }
 }
 
+const isSpace = (key: { key: string }) => key.key === 'space' || key.key === ' '
+
+/** The chats an action is for: the marked ones, else the one under the cursor (D-42). */
+function targets(data: ListData, state: ListState): string[] {
+  const marked = markedOf(state)
+  if (marked.size > 0) return [...marked]
+  const item = cursorItem(buildView(data, state), state)
+
+  return item?.kind === 'chat' ? [item.session.id] : []
+}
+
+/** Ctrl+X X, or Space then X: the picker for the marked chats, or the one under the cursor. */
+function openPicker(data: ListData, state: ListState): KeyOutcome {
+  const ids = targets(data, state)
+  if (ids.length === 0) return { kind: 'state', state: { ...state, notice: { tone: 'info', text: NO_TARGET_TEXT } } }
+
+  return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: pickerStart(data, ids) } } }
+}
+
+/** Ctrl+X M, or Space then M: marks or unmarks the chat under the cursor. */
+function toggleMark(data: ListData, state: ListState): KeyOutcome {
+  const item = cursorItem(buildView(data, state), state)
+  if (item?.kind !== 'chat') return { kind: 'state', state: { ...state, notice: { tone: 'info', text: 'Only chats can be marked: move to one first.' } } }
+
+  return { kind: 'state', state: { ...state, notice: undefined, marked: toggled(markedOf(state), item.session.id) } }
+}
+
+export const NO_TARGET_TEXT = 'Move to a chat, or mark some, first.'
+
+/** The actions menu's letters (D-43): what each does, in the order the menu shows them. */
+export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n' } as const
+
+/**
+ * The key after Space (D-43), like Claude Code's "press again" notices: M marks
+ * or unmarks, X opens the picker, N names a new group (for the marked chats,
+ * the one under the cursor, or none); Esc or Space close it. Any other key
+ * closes it and does what it always does.
+ */
+function menuKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
+  if (key.key === 'escape' || isSpace(key)) return { kind: 'state', state }
+  const letter = key.ctrl || key.meta ? '' : key.key.toLowerCase()
+  switch (letter) {
+    case MENU_KEYS.mark:
+      return toggleMark(data, state)
+    case MENU_KEYS.group:
+      return openPicker(data, state)
+    case MENU_KEYS.create: {
+      const ids = targets(data, state)
+      const options = pickerOptions(data, ids)
+      const naming = { name: '', caret: 0, search: state.search }
+
+      return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: options.findIndex((o) => o.kind === 'new'), naming, direct: true } }, fill: '' }
+    }
+  }
+
+  return reduceKey(data, state, key, band)
+}
+
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
   const next = new Set(set)
   if (!next.delete(id)) next.add(id)
@@ -522,7 +580,7 @@ function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key:
     const naming = picker.naming
     switch (key.key) {
       case 'escape':
-        return { kind: 'state', state: { ...state, picker: { ...picker, naming: undefined } }, fill: naming.search }
+        return { kind: 'state', state: { ...state, picker: picker.direct ? undefined : { ...picker, naming: undefined } }, fill: naming.search }
       case 'return':
         return naming.name.trim() === '' ? { kind: 'state', state } : { kind: 'create', sessionIds: picker.sessionIds, name: naming.name.trim() }
       case 'up':
