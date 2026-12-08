@@ -3,6 +3,7 @@
 
 import { expect, test } from 'claude-code/testing'
 
+import { plainText } from '../hooks/commands/markdown'
 import { parseCommand, tokenize } from '../hooks/commands/parse'
 import { startPlugin } from './fixtures/plugin'
 import { fixtureTree, SCENARIOS } from './fixtures/sessions'
@@ -133,4 +134,15 @@ test('/groups with no arguments lists the groups and their chats as text, Ungrou
   expect(lines).toContain('● Perf (orange): 2 chats')
   expect(lines.filter((l) => l.startsWith('  Ungrouped'))).toEqual(['  Ungrouped: 5 chats'])
   expect(lines.findIndex((l) => l.startsWith('  Ungrouped'))).toBeGreaterThan(lines.findIndex((l) => l.startsWith('● Perf')))
+})
+
+test('the text escapes markdown, so patterns, names and titles show as typed (found in the walkthrough)', async ($, on) => {
+  expect(plainText('rule *Kotar* ~/work/* [x](y) `z` <b> a_b # | \\')).toBe('rule \\*Kotar\\* \\~/work/\\* \\[x\\](y) \\`z\\` \\<b\\> a\\_b \\# \\| \\\\')
+  const p = await startPlugin($, on, { tree })
+  await p.run('new "Proyectos personales"')
+  expect(await p.run('rule Proyectos personales name *Kotar*')).toContain('Example: /groups rule "Proyectos personales" name *Kotar*')
+  expect(await p.run('rule "Proyectos personales" name *Kotar*')).toBe('Added to «Proyectos personales»: 1. name *Kotar*')
+  // What reaches the renderer has no markdown character left unescaped.
+  const raw = p.answers.map((a) => a.text ?? '').join('\n')
+  expect(raw.replace(/\\./g, '')).not.toMatch(/[\\`*_[\]<>~|#]/)
 })

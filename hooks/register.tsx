@@ -1,5 +1,6 @@
 import type { EngineInterface, Register } from 'claude-code'
 
+import { plainText } from './commands/markdown'
 import { runGroups } from './commands/run'
 
 // Wiring only: events → domain → UI (SPEC §5). P3: the /groups command, text
@@ -30,7 +31,7 @@ export const register: Register = (on) => {
   // says so in general terms, never with what was being read (R-SES-3). The
   // command is named literally so validate sees the hook answers its own
   // command (F-88).
-  on('command.run', { command: 'groups' }, async ($, e) => ({ text: await runGroups($, e.args), isTextDisplayOnly: true as const })).catch(() => ({
+  on('command.run', { command: 'groups' }, async ($, e) => ({ text: plainText(await runGroups($, e.args)), isTextDisplayOnly: true as const })).catch(() => ({
     text: 'Session Groups could not run that command. Nothing was changed.',
     isTextDisplayOnly: true as const,
   }))

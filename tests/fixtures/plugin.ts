@@ -12,7 +12,7 @@ import { CONFIG_ROOT } from './sessions'
 export const HOME = '/synthetic/home'
 
 export interface Started {
-  /** The text `/groups <args>` shows. */
+  /** The text `/groups <args>` shows the person: its markdown escapes undone, as a renderer does. */
   run: (args: string) => Promise<string>
   /** Every full answer of `/groups` (text and flags). */
   answers: Array<{ text?: string; isTextDisplayOnly?: true }>
@@ -70,7 +70,7 @@ export async function startPlugin($: Engine, on: On, options: StartOptions): Pro
     const answer = await $.command.run({ command: 'groups', args, origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 120 } })
     started.answers.push(answer)
 
-    return answer.text ?? ''
+    return (answer.text ?? '').replace(/\\(.)/g, '$1')
   }
 
   return { ...started, run, fs }
