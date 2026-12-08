@@ -8,8 +8,15 @@ import type { Group, GroupColor, Rule, RuleKind, StoredConfig } from '../../type
 
 export const CONFIG_VERSION = 1
 
-/** `/color`'s colors in palette order, so neighbouring groups differ most in hue (R-CLR-1, D-31). */
-export const PALETTE: readonly GroupColor[] = ['blue', 'orange', 'green', 'pink', 'cyan', 'yellow', 'purple', 'red']
+/**
+ * Every color, in the order they are offered: `default`, soft, for a group
+ * given none (D-38), then `/color`'s eight, ordered so neighbouring groups
+ * differ most in hue (R-CLR-1, D-31).
+ */
+export const PALETTE: readonly GroupColor[] = ['default', 'blue', 'orange', 'green', 'pink', 'cyan', 'yellow', 'purple', 'red']
+
+/** A new group's color when none is given (D-38). */
+export const DEFAULT_COLOR: GroupColor = 'default'
 
 export const RULE_KINDS: readonly RuleKind[] = ['folder', 'branch', 'name']
 
@@ -154,20 +161,12 @@ function withGroups(config: StoredConfig, groups: Group[]): StoredConfig {
   return { ...config, groups }
 }
 
-/** The color after the last group's, so the new last group differs most from its neighbour (R-CLR-1). */
-export function nextColor(groups: readonly Group[]): GroupColor {
-  const last = groups[groups.length - 1]
-  if (!last) return PALETTE[0] ?? 'blue'
-
-  return PALETTE[(PALETTE.indexOf(last.color) + 1) % PALETTE.length] ?? 'blue'
-}
-
-/** A new group, placed last (R-GRP-1, R-GRP-4). Its collapse state isn't kept (D-37). */
+/** A new group, placed last, `default` unless a color is given (R-GRP-1, R-GRP-4, D-38). Its collapse state isn't kept (D-37). */
 export function addGroup(config: StoredConfig, name: string, color?: GroupColor): Change {
   const clean = name.trim()
   const error = nameError(clean, config.groups)
   if (error) return { error }
-  const group: Group = { id: `g${config.nextId}`, name: clean, color: color ?? nextColor(config.groups), rules: [] }
+  const group: Group = { id: `g${config.nextId}`, name: clean, color: color ?? DEFAULT_COLOR, rules: [] }
 
   return { config: { ...withGroups(config, [...config.groups, group]), nextId: config.nextId + 1 } }
 }

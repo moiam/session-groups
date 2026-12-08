@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.2 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, 2026-12-08) |
+| **Status** | Draft v0.3.3 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -68,7 +68,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 - **R-RULE-8** Manual assignment (D-32): `/groups add <group>` puts the current chat in a group; `/groups unassign` hands it back to the rules. Assignments are stored by session ID in `$.store` and win over rules. Assigning from inside the list is designed in P4: typed keys go to the search there (R-PNL-9), so it needs a key the search doesn't take.
 
 ### 4.3 Colors
-- **R-CLR-1** Palette: `/color`'s eight colors (F-62) in this order, so neighbouring groups differ most in hue: blue, orange, green, pink, cyan, yellow, purple, red. A new group takes the next one. Ungrouped has no color (dim).
+- **R-CLR-1** Colors: first `default`, a soft color that doesn't stand out, then `/color`'s eight colors (F-62) in this order, so neighbouring groups differ most in hue: blue, orange, green, pink, cyan, yellow, purple, red. A new group is `default` unless a color is given (D-38). Ungrouped has no color (dim), and a `default` group must still look different from it (P4).
 - **R-CLR-2** Drawn in Claude Code's symbol style by default: a `●` in the group's color (D-20, D-30). Terminal color names follow the terminal's theme; orange is Claude's theme key `claude` (F-61). Emoji only with `marker_style: emoji` (R-SET-1).
 - **R-CLR-3** Contrast (D-31): a blank line before each group, the group name bold in its color, and a `▎` in its color at the start of each chat row.
 
@@ -104,7 +104,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 ### 4.6 Management commands
 | Command | Rule |
 |---|---|
-| `/groups new <name> <color>` | R-GRP-1, R-GRP-4 |
+| `/groups new <name> [<color>]` | R-GRP-1, R-GRP-4, R-CLR-1 (no color: `default`) |
 | `/groups rule <group> folder\|branch\|name <pattern>` | R-RULE-1, R-RULE-2 |
 | `/groups rules [<group>]` | Lists rules with their index |
 | `/groups unrule <group> <index>` | Removes one rule |

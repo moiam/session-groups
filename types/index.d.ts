@@ -23,8 +23,8 @@ export interface Session {
   lastActiveMs: number
 }
 
-/** `/color`'s eight colors, in palette order (R-CLR-1, F-62). */
-export type GroupColor = 'blue' | 'orange' | 'green' | 'pink' | 'cyan' | 'yellow' | 'purple' | 'red'
+/** `default` (soft, the color of a new group, D-38), then `/color`'s eight colors in palette order (R-CLR-1, F-62). */
+export type GroupColor = 'default' | 'blue' | 'orange' | 'green' | 'pink' | 'cyan' | 'yellow' | 'purple' | 'red'
 
 /** What a rule looks at (R-RULE-1). */
 export type RuleKind = 'folder' | 'branch' | 'name'

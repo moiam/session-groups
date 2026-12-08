@@ -14,7 +14,6 @@ import {
   emptyConfig,
   MAX_NAME_LENGTH,
   moveGroup,
-  nextColor,
   PALETTE,
   parseConfig,
   recolorGroup,
@@ -59,7 +58,7 @@ test('R-GRP-1: a group has a name of 1 to 40 characters, no tabs or newlines, un
 
 test('R-GRP-1: a group has a color from the palette and a position; a rename keeps its ID', () => {
   const c = ok(addGroup(withGroups('A'), 'B', 'red'))
-  expect(c.groups.map((g) => [g.name, g.color])).toEqual([['A', 'blue'], ['B', 'red']])
+  expect(c.groups.map((g) => [g.name, g.color])).toEqual([['A', 'default'], ['B', 'red']])
   const renamed = ok(renameGroup(c, 'b', 'Bravo'))
   expect(renamed.groups[1]).toEqual({ ...c.groups[1], name: 'Bravo' })
   expect(errorOf(renameGroup(c, 'A', 'b'))).toBe('name-taken')
@@ -113,14 +112,13 @@ test('R-GRP-4: a new group is placed last, with an ID never used before', () => 
   expect(c.groups.map((g) => [g.name, g.id])).toEqual([['A', 'g1'], ['C', 'g3']])
 })
 
-test('R-CLR-1: a new group takes the color after the last group\'s, in palette order', () => {
-  expect(PALETTE).toEqual(['blue', 'orange', 'green', 'pink', 'cyan', 'yellow', 'purple', 'red'])
-  let c = emptyConfig()
-  for (let i = 0; i < 10; i += 1) c = ok(addGroup(c, `G${i}`))
-  expect(c.groups.map((g) => g.color)).toEqual([...PALETTE, 'blue', 'orange'])
-  // After a recolor or a delete, it follows the group that is last now.
-  expect(nextColor(ok(recolorGroup(withGroups('A'), 'A', 'purple')).groups)).toBe('red')
-  expect(nextColor(ok(deleteGroup(withGroups('A', 'B'), 'B')).groups)).toBe('orange')
+test('R-CLR-1: a new group is the soft `default` unless a color is given; `default` is offered first (D-38)', () => {
+  expect(PALETTE).toEqual(['default', 'blue', 'orange', 'green', 'pink', 'cyan', 'yellow', 'purple', 'red'])
+  const c = ok(addGroup(withGroups('A', 'B'), 'C', 'cyan'))
+  expect(c.groups.map((g) => g.color)).toEqual(['default', 'default', 'cyan'])
+  expect(ok(recolorGroup(c, 'A', 'red')).groups[0]?.color).toBe('red')
+  expect(ok(recolorGroup(c, 'C', 'default')).groups[2]?.color).toBe('default')
+  expect(parseConfig({ version: 1, groups: [{ id: 'g1', name: 'A', color: 'default', rules: [] }] }).config.groups[0]?.color).toBe('default')
 })
 
 test('R-RULE-8: manual assignments are stored by session ID; unassign removes one', () => {
