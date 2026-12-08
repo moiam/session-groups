@@ -226,3 +226,26 @@ test('a store that stays locked or contended gives up with "busy", writing nothi
   once.failSets = 1
   expect('config' in (await updateConfig(once.$, (c) => addGroup(c, 'A')))).toBe(true)
 })
+
+test('R-RULE-9: a group never holds the same rule twice (D-39)', () => {
+  let c = emptyConfig()
+  const add = (kind: 'folder' | 'branch' | 'name', pattern: string) => {
+    const r = addRule(c, 'A', kind, pattern)
+    if ('config' in r) c = r.config
+
+    return 'error' in r ? r.error : 'added'
+  }
+  const g = addGroup(c, 'A')
+  if (!('config' in g)) throw new Error('no group')
+  c = g.config
+  expect(add('name', '*Kotar*')).toBe('added')
+  expect(add('name', '*kotar*')).toBe('rule-exists') // names ignore case
+  expect(add('name', '  *Kotar*  ')).toBe('rule-exists')
+  expect(add('folder', '~/work/api')).toBe('added')
+  expect(add('folder', '~/work/api/')).toBe('rule-exists') // a trailing / changes nothing
+  expect(add('folder', '~/Work/api')).toBe('added') // folders match case-sensitively
+  expect(add('branch', 'main')).toBe('added')
+  expect(add('branch', 'Main')).toBe('added')
+  expect(add('branch', '*Kotar*')).toBe('added') // same text, another kind
+  expect(c.groups[0]?.rules.length).toBe(6)
+})

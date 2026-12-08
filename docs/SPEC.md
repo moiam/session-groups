@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.3 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, 2026-12-08) |
+| **Status** | Draft v0.3.4 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -65,6 +65,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 - **R-RULE-5** Rule membership is computed each time it's needed, never stored per session, so rules apply to past sessions too. Only manual assignments are stored (R-RULE-8).
 - **R-RULE-6** A session with no folder or branch data can match only `name` rules or a manual assignment.
 - **R-RULE-7** To group one specific session, assign it by hand (R-RULE-8).
+- **R-RULE-9** A group never holds the same rule twice: adding a rule of the same kind with the same pattern (names ignoring case, a folder's trailing `/` ignored) is refused with a one-line error naming the rule it already has (D-39, owner, 2026-12-08). Duplicates stored before this rule stay until removed with `/groups unrule`.
 - **R-RULE-8** Manual assignment (D-32): `/groups add <group>` puts the current chat in a group; `/groups unassign` hands it back to the rules. Assignments are stored by session ID in `$.store` and win over rules. Assigning from inside the list is designed in P4: typed keys go to the search there (R-PNL-9), so it needs a key the search doesn't take.
 
 ### 4.3 Colors
@@ -105,7 +106,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 | Command | Rule |
 |---|---|
 | `/groups new <name> [<color>]` | R-GRP-1, R-GRP-4, R-CLR-1 (no color: `default`) |
-| `/groups rule <group> folder\|branch\|name <pattern>` | R-RULE-1, R-RULE-2 |
+| `/groups rule <group> folder\|branch\|name <pattern>` | R-RULE-1, R-RULE-2, R-RULE-9 |
 | `/groups rules [<group>]` | Lists rules with their index |
 | `/groups unrule <group> <index>` | Removes one rule |
 | `/groups add <group>` | R-RULE-8: puts the current chat in the group |

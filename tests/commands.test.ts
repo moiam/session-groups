@@ -180,3 +180,14 @@ test('a group name with $ patterns shows as is in an example (review)', async ($
   await p.run("new \"Costs $'\"")
   expect(await p.run('add Nope')).toContain(`Example: /groups add "Costs $'"`)
 })
+
+test('R-RULE-9: adding a rule the group already has is a one-line error naming it (D-39)', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  await p.run('new "Proyectos personales"')
+  await p.run('rule "Proyectos personales" branch main')
+  await p.run('rule "Proyectos personales" name *Kotar*')
+  const text = await p.run('rule "Proyectos personales" name *KOTAR*')
+  expect(text).toBe('«Proyectos personales» already has that rule (rule 2). Example: /groups rules "Proyectos personales"')
+  expect(oneLineWithExample(text)).toBe(true)
+  expect(await p.run('rules')).toBe('«Proyectos personales»: 1. branch main  2. name *Kotar*')
+})

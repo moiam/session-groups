@@ -33,6 +33,8 @@ export type ConfigError =
   | 'pattern-too-long'
   | 'pattern-bad-character'
   | 'no-such-rule'
+  /** The group already has that rule (R-RULE-9, D-39). */
+  | 'rule-exists'
   | 'already-first'
   | 'already-last'
 
@@ -226,10 +228,28 @@ export function deleteGroupById(config: StoredConfig, id: string): Change {
   return group ? deleteGroup(config, group.name) : { error: 'no-such-group' }
 }
 
+/**
+ * Whether two patterns of one kind say the same (R-RULE-9): names match
+ * ignoring case, and a folder's trailing `/` changes nothing (R-RULE-2).
+ */
+export function samePattern(kind: RuleKind, a: string, b: string): boolean {
+  if (kind === 'name') return a.toLowerCase() === b.toLowerCase()
+  if (kind === 'folder') return a.replace(/\/+$/, '') === b.replace(/\/+$/, '')
+
+  return a === b
+}
+
+/** Adds a rule last; one the group already has is refused (R-RULE-9, D-39). */
 export function addRule(config: StoredConfig, name: string, kind: RuleKind, pattern: string): Change {
   const clean = pattern.trim()
 
-  return changeGroup(config, name, (g) => patternError(clean) ?? { ...g, rules: [...g.rules, { kind, pattern: clean }] })
+  return changeGroup(config, name, (g) => {
+    const bad = patternError(clean)
+    if (bad) return bad
+    if (g.rules.some((r) => r.kind === kind && samePattern(kind, r.pattern, clean))) return 'rule-exists'
+
+    return { ...g, rules: [...g.rules, { kind, pattern: clean }] }
+  })
 }
 
 /** Removes the rule at `index`, counted from 0 in the group's order. */

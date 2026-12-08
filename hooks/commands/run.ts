@@ -7,7 +7,7 @@ import type { EngineInterface } from 'claude-code'
 import type { Group, StoredConfig } from '../../types'
 import { bucketSessions } from '../rules/match'
 import { claudeConfigDir, readSessions } from '../sessions/read'
-import { addGroup, addRule, assign, deleteGroupById, findGroup, MAX_NAME_LENGTH, MAX_PATTERN_LENGTH, moveGroup, recolorGroup, removeRule, renameGroup, unassign, type Change, type ConfigError } from '../store/config'
+import { addGroup, addRule, assign, deleteGroupById, findGroup, MAX_NAME_LENGTH, MAX_PATTERN_LENGTH, moveGroup, recolorGroup, samePattern, removeRule, renameGroup, unassign, type Change, type ConfigError } from '../store/config'
 import { readConfig, updateConfig, type StoreError } from '../store/store'
 import { EXAMPLES, parseCommand, type Command } from './parse'
 
@@ -44,6 +44,13 @@ export function errorText(error: ConfigError | StoreError, config: StoredConfig,
       return `The pattern is longer than ${MAX_PATTERN_LENGTH} characters. Example: ${EXAMPLES.rule}`
     case 'pattern-bad-character':
       return `A pattern can't hold tabs, line breaks or other control characters. Example: ${EXAMPLES.rule}`
+    case 'rule-exists': {
+      const g = findGroup(config, group)
+      const n = command.kind === 'rule' && g ? g.rules.findIndex((r) => r.kind === command.ruleKind && samePattern(r.kind, r.pattern, command.pattern.trim())) + 1 : 0
+      const ref = /\s/.test(group) ? `"${group}"` : group
+
+      return `${q(g?.name ?? group)} already has that rule${n > 0 ? ` (rule ${n})` : ''}. Example: /groups rules ${ref}`
+    }
     case 'no-such-rule':
       return `${q(group)} has no rule with that number (see /groups rules ${group}). Example: ${EXAMPLES.unrule}`
     case 'already-first':
