@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - P3: `/groups` commands with text output (new, rule, rules, unrule, add, unassign, color, rename, move, delete; `back` answers but does not work until P4). A session reader that takes only metadata from Claude Code's session files and never parses message content; pure rule matching (folder, branch, name); groups, rules and hand assignments kept in `$.store`, safe across sessions. Sensors S-5 (nothing from a session's content reaches output, storage or a log) and S-6 (the reader survives format changes). New groups get a soft `default` color (D-38). Platform facts F-79 to F-91; decisions D-37, D-38. A rule a group already has is refused (D-39).
 
 ### Changed
+- The project describes itself without comparisons to other products; history rewritten and repository recreated to match (D-40).
 - Checks pinned to Claude Code 2.1.339 (was 2.1.337).
 - SPEC v0.3.4 (duplicate rules refused, R-RULE-9); v0.3.3: no stored collapse state (D-37), `~` expands only in folder patterns, `default` color first, `/groups` details (quotes, delete dialog, text overview until P4). D-03 superseded by D-32.
 - SPEC v0.3: the `/groups` list lives in the band above the prompt and works from the keyboard at once; the search is the prompt box's draft; chats can be assigned to a group by hand (`/groups add`); `/groups back` returns to the previous chat; colors are `/color`'s eight, ordered for contrast.

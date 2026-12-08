@@ -43,6 +43,7 @@ S-1 to S-6; S-9.
 - **After the sign-off, at the owner's request, two changes** (record them in the P4 audit entry, since A-004 is signed and never rewritten):
   - Duplicate rules are refused (D-39, R-RULE-9, SPEC v0.3.4). Duplicates stored before stay until `/groups unrule`; the owner's store may hold one in "Proyectos personales".
   - Claude Code aligned on **2.1.339**: the owner's CLI, the types laid in `.claude-plugin/types/`, and the CI pin. Sensors pass locally on 2.1.339; CI confirms it on the next push.
+- **History rewritten and repository recreated (D-40, 2026-12-08):** every commit hash changed. Old clones must be cloned again; CI run IDs in A-003 and A-004 belong to the deleted repository. The P4 audit entry records it.
 - The owner's test groups (Backend, "Proyectos personales") stay in the real store; they're useful for trying P4.
 - Command tests go through `tests/fixtures/plugin.ts` (`startPlugin`), which answers everything beneath the plugin: `$.fs`, store, env, `session.id`, registration, toasts and the AskUserQuestion dialog. New engine calls in the plugin need an answer added there (F-81, F-89).
 - Command text is markdown (F-91): any new output goes through `runGroups`, which `register.tsx` escapes; text shown elsewhere (the P4 list, toasts) has its own rules, so check them.
