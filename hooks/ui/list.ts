@@ -15,7 +15,7 @@ import type { Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
-import { assignById, setBack, unassign } from '../store/config'
+import { addGroupWith, assignAll, MAX_NAME_LENGTH, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
@@ -82,11 +82,8 @@ async function load($: EngineInterface): Promise<ListData> {
 export async function closeList($: EngineInterface): Promise<void> {
   open = undefined
   redraw($)
-  try {
-    await $.prompt.fill({ text: '' })
-  } catch {
-    // No box to clear (a dialog holds it): nothing was searched there.
-  }
+  // No box to clear (a dialog holds it): nothing was searched there.
+  await fillBox($, '')
 }
 
 /** Resumes a chat in place (R-PNL-6), or says in the list why not (R-PNL-7, R-PNL-8). */
@@ -113,20 +110,55 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   $.ui.toast(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}. /groups back returns to ${from ? quote(shownTitle(from)) : 'the chat you left'}.`)
 }
 
-/** Puts a chat in a group by hand, or hands it back to the rules, from the picker (R-RULE-8, task 5). */
-async function assignFromList($: EngineInterface, sessionId: string, groupId: string | undefined): Promise<void> {
+/** What the picker says when a store change was refused (D-42). */
+function refusedText(error: string, name?: string): string {
+  switch (error) {
+    case 'no-such-group':
+      return 'That group was deleted in another chat meanwhile; nothing was changed.'
+    case 'name-taken':
+      return `There is already a group called ${quote(name ?? '')}: pick it above, or type another name.`
+    case 'name-too-long':
+      return `Group names are at most ${MAX_NAME_LENGTH} characters.`
+    case 'name-bad-character':
+      return 'Group names can’t hold tabs or line breaks.'
+    case 'name-empty':
+      return 'Type a name for the group first.'
+    default:
+      return 'Your groups were busy in another chat; nothing was changed. Try again.'
+  }
+}
+
+/**
+ * Puts chats in a group by hand, hands them back to the rules, or makes a
+ * group for them, from the picker (R-RULE-8, D-41, D-42). The prompt box gets
+ * the search back once a new group's name is done with.
+ */
+async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }): Promise<void> {
   if (!open) return
-  const result = await updateConfig($, (c) => (groupId === undefined ? unassign(c, sessionId) : assignById(c, sessionId, groupId)))
+  const result = await updateConfig($, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
   if (!open) return
   if ('error' in result) {
-    const text = result.error === 'no-such-group' ? 'That group was deleted in another chat meanwhile; nothing was changed.' : 'Your groups were busy in another chat; nothing was changed. Try again.'
-    show($, { ...open.state, picker: undefined, notice: { tone: 'warning', text } })
+    // Naming stays open on a name it refused, to fix it; anything else closes the picker.
+    const keepNaming = 'name' in target && result.error.startsWith('name-')
+    show($, { ...open.state, picker: keepNaming ? open.state.picker : undefined, notice: { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined) } })
 
     return
   }
-  const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionId, groupId)
+  const naming = open.state.picker?.naming
+  const groupId = 'name' in target ? result.config.groups[result.config.groups.length - 1]?.id : target.groupId
+  const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionIds, groupId)
   open = { data: next.data, state: next.state }
   redraw($)
+  if (naming) await fillBox($, naming.search)
+}
+
+/** Puts `text` in the prompt box; nothing when it can't be reached (a dialog holds it). */
+async function fillBox($: EngineInterface, text: string): Promise<void> {
+  try {
+    await $.prompt.fill({ text })
+  } catch {
+    // The box is busy: what it holds stays.
+  }
 }
 
 // --- Wired by register.tsx ------------------------------------------------------
@@ -163,6 +195,7 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
   switch (out.kind) {
     case 'state':
       show($, out.state)
+      if (out.fill !== undefined) await fillBox($, out.fill)
       return {}
     case 'close':
       await closeList($)
@@ -171,7 +204,10 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       await resume($, out.id, out.session)
       return {}
     case 'assign':
-      await assignFromList($, out.sessionId, out.groupId)
+      await assignFromList($, out.sessionIds, { groupId: out.groupId })
+      return {}
+    case 'create':
+      await assignFromList($, out.sessionIds, { name: out.name })
       return {}
     case 'pass':
       break

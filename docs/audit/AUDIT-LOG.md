@@ -347,16 +347,18 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | ---- | ---------------------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
 | D-41 | `Ctrl+X X` opens a group picker on the chat under the cursor                         | Owner (Claude proposed `Ctrl+X G`) | `Ctrl+X G` worked in a real session; owner chose `Ctrl+X X`, fallback `G` if it clashes |
 | —    | `HEAD` is no branch; chats without a title read "Untitled" (SPEC v0.3.6)            | Owner                | From the owner's first look at the list    |
+| D-42 | Mark several chats (`Ctrl+X M`, `Shift+↑↓`); move them, take them out of their groups, or make a new group for them | Owner (chose among Claude's options) | Chats are never deleted (rule 5, no API); "copy" is a move |
 | —    | SPEC v0.3.5: `/groups` alone opens the list; the text overview is gone              | Brief (task 1)       | Follows from SPEC v0.3 §4.6               |
 | —    | Pink → `magentaBright`, purple → `magenta` in the terminal                           | Claude, to confirm   | No fact maps them; owner checks by eye     |
 
 ### Disagreements and owner overrides
 
-- None yet.
+- The owner chose `Ctrl+X X` over Claude's `Ctrl+X G`, knowing it is Claude Code's close-pane chord; `G` is the fallback (D-41).
+- The owner asked to delete chats from the list; Claude explained it can't (rule 5, no API) and the owner chose "out of the group" instead (D-42).
 
 ### Changes made
 
-- Branch `phase/P4-experience`, 4 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
+- Branch `phase/P4-experience`, 6 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
 - Outside the repo: nothing.
 
 ### Sensors run
@@ -365,11 +367,11 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | S-1 `claude plugin validate .` | Passes with warnings (F-94 among them)                                                                |
 | S-2 `npx tsc -p .`             | Clean                                                                                                |
-| S-3 `claude plugin test .`     | 114 pass                                                                                             |
+| S-3 `claude plugin test .`     | 118 pass                                                                                             |
 | S-4 boundaries                 | Passes                                                                                               |
 | S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
 | S-6 format drift               | Passes                                                                                               |
-| S-7 approved output            | 12 snapshots match; 11 approved by the owner 2026-12-08, 1 added after (untitled, no branch) pending |
+| S-7 approved output            | 15 snapshots match. The owner approved 11 on 2026-12-08; D-42 then changed their hint line, so all 15 are pending again |
 | S-8 performance                | Key p95 1–2 ms (budget 50 ms) over 1,000 sessions; `/groups` open 0.24 s (budget 1.5 s)              |
 | S-9 `/code-review`             | Not yet run: after the walkthrough fixes                                                             |
 

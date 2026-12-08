@@ -10,6 +10,8 @@ import {
   addGroup,
   addRule,
   assign,
+  addGroupWith,
+  assignAll,
   assignById,
   deleteGroup,
   emptyConfig,
@@ -133,6 +135,19 @@ test('R-RULE-8: manual assignments are stored by session ID; unassign removes on
   // From the list's picker, by group ID, whatever the group is called now.
   expect(ok(assignById(c, 'chat-3', 'g1')).assignments).toEqual({ 'chat-1': 'g2', 'chat-3': 'g1' })
   expect(errorOf(assignById(c, 'chat-3', 'g9'))).toBe('no-such-group')
+})
+
+test('R-PNL-12, D-42: several chats move in one change, or none; a new group can be made with them in it', () => {
+  const c = withGroups('A', 'B')
+  const moved = ok(assignAll(c, ['x', 'y', 'z'], 'g2'))
+  expect(moved.assignments).toEqual({ x: 'g2', y: 'g2', z: 'g2' })
+  expect(ok(assignAll(moved, ['x', 'y', 'never'], undefined)).assignments).toEqual({ z: 'g2' })
+  expect(errorOf(assignAll(c, ['x'], 'g9'))).toBe('no-such-group')
+  const made = ok(addGroupWith(c, '  Clientes ', ['x', 'y']))
+  expect(made.groups.map((g) => [g.id, g.name, g.color])).toEqual([['g1', 'A', 'default'], ['g2', 'B', 'default'], ['g3', 'Clientes', 'default']])
+  expect(made.assignments).toEqual({ x: 'g3', y: 'g3' })
+  expect(errorOf(addGroupWith(c, 'a', ['x']))).toBe('name-taken')
+  expect(errorOf(addGroupWith(c, '   ', ['x']))).toBe('name-empty')
 })
 
 test('rules are kept in their order and removed by index', () => {

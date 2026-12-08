@@ -7,7 +7,7 @@
 
 import type { GroupColor } from '../../types'
 import { shownTitle } from '../sessions/title'
-import { buildView, cursorItem, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
+import { buildView, cursorItem, markedOf, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
 export interface Segment {
@@ -91,7 +91,7 @@ function groupName(item: Item & { kind: 'group' }): Segment {
   return { text: group.name, bold: true, color: TERMINAL_COLOR[group.color] }
 }
 
-function itemLine(item: Item, isCursor: boolean, data: ListData): Segment[] {
+function itemLine(item: Item, isCursor: boolean, data: ListData, state: ListState): Segment[] {
   const pick = isCursor ? { color: CURSOR_COLOR } : {}
   switch (item.kind) {
     case 'back': {
@@ -117,8 +117,10 @@ function itemLine(item: Item, isCursor: boolean, data: ListData): Segment[] {
         color === undefined ? { text: '  ' } : { text: '▎ ', color: TERMINAL_COLOR[color] },
         { text: item.number === undefined ? '  ' : `${item.number} `, dim: true },
         item.isCurrent ? { text: '◆ ', color: SEARCH_COLOR } : item.isElsewhere ? { text: '↗ ', dim: true } : { text: '  ' },
-        s.isUntitled ? { text: shownTitle(s), dim: true, ...pick } : { text: s.title, ...pick },
       ]
+      // A marked chat (D-42): a check before its title, both in the search color.
+      if (markedOf(state).has(s.id)) out.push({ text: '✓ ', color: SEARCH_COLOR, bold: true })
+      out.push(s.isUntitled ? { text: shownTitle(s), dim: true, ...pick } : { text: s.title, ...pick })
       if (s.branch !== undefined) out.push({ text: ` · ${s.branch}`, dim: true })
       out.push({ text: ` · ${relativeTime(s.lastActiveMs, data.now)}`, dim: true })
 
@@ -130,7 +132,7 @@ function itemLine(item: Item, isCursor: boolean, data: ListData): Segment[] {
 function bodyLine(line: BodyLine, view: View, state: ListState, data: ListData): Block {
   switch (line.kind) {
     case 'item':
-      return { kind: 'line', key: line.item.key, segments: itemLine(line.item, cursorItem(view, state)?.key === line.item.key, data) }
+      return { kind: 'line', key: line.item.key, segments: itemLine(line.item, cursorItem(view, state)?.key === line.item.key, data, state) }
     case 'blank':
       return { kind: 'line', key: line.key, segments: [{ text: ' ' }] }
     case 'no-match':
@@ -146,12 +148,31 @@ function bodyLine(line: BodyLine, view: View, state: ListState, data: ListData):
 
 /** The search field's text with its caret (R-PNL-9, D-28). */
 function searchSegments(state: ListState): Segment[] {
-  // One line: a line break in the draft shows as a space.
-  const text = state.search.replace(/[\r\n\t]/g, ' ')
-  if (text === '') return [{ text: '⌕ ', dim: true }, { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
-  const caret = Math.min(Math.max(0, state.caret), text.length)
-  const style = { color: SEARCH_COLOR, bold: true } as const
-  const out: Segment[] = [{ text: '⌕ ', dim: true }]
+  if (state.search === '') return [{ text: '⌕ ', dim: true }, { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
+  // While a new group is named, the box holds the name: the search shows without its caret.
+  if (state.picker?.naming) return [{ text: '⌕ ', dim: true }, { text: state.search.replace(/[\r\n\t]/g, ' '), color: SEARCH_COLOR, bold: true }]
+
+  return [{ text: '⌕ ', dim: true }, ...fieldSegments(state.search, state.caret, { color: SEARCH_COLOR, bold: true })]
+}
+
+function hint(state: ListState): string {
+  const them = state.picker?.sessionIds.length === 1 ? 'it' : 'them'
+  if (state.picker?.naming) return `Type its name · Enter make it and put ${them} there · Esc back`
+  if (state.picker) return `↑↓ move · Enter or 1–9 put ${them} there · Esc cancel`
+  const marked = markedOf(state).size
+  if (marked > 0) return `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark`
+
+  return state.search === ''
+    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X M mark · Ctrl+X X group · type to search · Esc close'
+    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Esc close and clear'
+}
+
+/** A one-line text field with its caret, as the search field draws it (D-28). */
+function fieldSegments(raw: string, caretAt: number, style: Omit<Segment, 'text'>): Segment[] {
+  // One line: a line break shows as a space.
+  const text = raw.replace(/[\r\n\t]/g, ' ')
+  const caret = Math.min(Math.max(0, caretAt), text.length)
+  const out: Segment[] = []
   if (caret > 0) out.push({ text: text.slice(0, caret), ...style })
   // The caret sits on a whole character (a surrogate pair stays together).
   const at = text.codePointAt(caret)
@@ -163,32 +184,40 @@ function searchSegments(state: ListState): Segment[] {
   return out
 }
 
-function hint(state: ListState): string {
-  if (state.picker) return '↑↓ move · Enter or 1–9 put it there · Esc cancel'
-
-  return state.search === ''
-    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close'
-    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear'
-}
-
-/** The group picker for one chat, in place of the list body (task 5, D-41 Proposed). */
+/** The group picker, in place of the list body (task 5, D-41, D-42). */
 function pickerBlocks(data: ListData, picker: Picker): Block[] {
-  const session = data.sessions.find((s) => s.id === picker.sessionId)
-  const assigned = data.assignments[picker.sessionId]
-  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${quote(session ? shownTitle(session) : picker.sessionId.slice(0, 8))} in a group, by hand:`, bold: true }] }]
-  pickerOptions(data, picker.sessionId).forEach((option, i) => {
+  const ids = picker.sessionIds
+  const only = ids.length === 1 ? data.sessions.find((s) => s.id === ids[0]) : undefined
+  const what = ids.length === 1 ? quote(only ? shownTitle(only) : (ids[0] ?? '').slice(0, 8)) : `${ids.length} chats`
+  const assigned = ids.length === 1 && ids[0] !== undefined ? data.assignments[ids[0]] : undefined
+  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${what} in a group, by hand:`, bold: true }] }]
+  pickerOptions(data, ids).forEach((option, i) => {
     const isOn = i === picker.cursor
     const pick = isOn ? { color: CURSOR_COLOR } : {}
     const number: Segment = { text: i < 9 ? `${i + 1} ` : '  ', dim: true }
-    if (option.kind === 'rules') {
-      blocks.push({ kind: 'line', key: 'picker:rules', segments: [cursorSegment(isOn), number, { text: '↩ Back to its rules', ...pick }] })
+    switch (option.kind) {
+      case 'rules':
+        blocks.push({ kind: 'line', key: 'picker:rules', segments: [cursorSegment(isOn), number, { text: ids.length === 1 ? '↩ Out of its group, back to its rules' : '↩ Out of their groups, back to their rules', ...pick }] })
 
-      return
+        return
+      case 'new': {
+        const segments: Segment[] = [cursorSegment(isOn), number, { text: '+ New group', ...pick }]
+        if (picker.naming) {
+          segments.push({ text: ': ', dim: true })
+          if (picker.naming.name === '') segments.push({ text: ' ', inverse: true }, { text: ' type its name', dim: true })
+          else segments.push(...fieldSegments(picker.naming.name, picker.naming.caret, { color: SEARCH_COLOR, bold: true }))
+        } else segments.push({ text: '…', ...pick })
+        blocks.push({ kind: 'line', key: 'picker:new', segments })
+
+        return
+      }
+      case 'group': {
+        const g = option.group
+        const segments: Segment[] = [cursorSegment(isOn), number, marker(g.color, data), { text: g.name, bold: true, ...(isOn ? pick : g.color === 'default' ? {} : { color: TERMINAL_COLOR[g.color] }) }]
+        if (assigned === g.id) segments.push({ text: '  (now, by hand)', dim: true })
+        blocks.push({ kind: 'line', key: `picker:${g.id}`, segments })
+      }
     }
-    const g = option.group
-    const segments: Segment[] = [cursorSegment(isOn), number, marker(g.color, data), { text: g.name, bold: true, ...(isOn ? pick : g.color === 'default' ? {} : { color: TERMINAL_COLOR[g.color] }) }]
-    if (assigned === g.id) segments.push({ text: '  (now, by hand)', dim: true })
-    blocks.push({ kind: 'line', key: `picker:${g.id}`, segments })
   })
 
   return blocks

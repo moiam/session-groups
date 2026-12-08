@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.6 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08) |
+| **Status** | Draft v0.3.7 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08; v0.3.7: marking and moving several chats, new group from the list, R-PNL-12, D-42) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -101,6 +101,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 - **R-PNL-9** Search (D-28, D-29): the prompt box's draft is the search text, so every editing key is Claude Code's own (F-58). While the list is open the draft is painted (bold, accent color) and mirrored in a framed search field with its caret, above the list. It filters by title, group name, folder and branch, ignoring case; no match shows one line saying so. With text in the search, `←`/`→` move the caret and digits are typed. `Esc` and a resume clear the search text from the prompt. Space types a space (F-56).
 - **R-PNL-10** Empty state (no groups): one line explaining `/groups new`, `/groups rule` and `/groups add`.
 - **R-PNL-11** Way back (D-22): after a resume from the list, a notice says how to go back; the list's first row is "↩ Back to the previous session"; `/groups back` returns directly (the load starts after the command's hook has returned, F-57).
+- **R-PNL-12** Marking and moving several chats (D-42): `Ctrl+X M` and `Shift+↑↓` mark chats, kept across searches; `Ctrl+X X` puts the marked chats (or the one under the cursor) in a group by hand, takes them out of their groups (back to their rules), or makes a new group for them, named in the prompt box; `Esc` unmarks before it closes.
 
 ### 4.6 Management commands
 | Command | Rule |

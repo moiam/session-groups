@@ -11,6 +11,8 @@ import { layout, plainLines, TERMINAL_COLOR, EMOJI_MARKER } from '../hooks/ui/li
 import {
   afterAssign,
   ASSIGN_KEY,
+  MARK_KEY,
+  markedOf,
   BUSY_TEXT,
   buildView,
   initialState,
@@ -35,10 +37,17 @@ import { API, fixtureTree, SCENARIOS, WEB } from './fixtures/sessions'
 
 const BAND: Band = { maxRows: 40, isWorking: false }
 
+function reduceAs(d: ListData, s: ListState, key: { key: string; shift?: true }): ListState {
+  const out = reduceKey(d, s, key, BAND)
+  if (out.kind !== 'state') throw new Error(`${key.key} gave ${out.kind}`)
+
+  return out.state
+}
+
 function press(d: ListData, s: ListState, ...keys: string[]): ListState {
   let state = s
   for (const key of keys) {
-    const out = reduceKey(d, state, key === 'shift+tab' ? { key: 'tab', shift: true } : { key }, BAND)
+    const out = reduceKey(d, state, key.startsWith('shift+') ? { key: key.slice('shift+'.length), shift: true } : { key }, BAND)
     if (out.kind !== 'state') throw new Error(`${key} gave ${out.kind}`)
     state = out.state
   }
@@ -261,49 +270,136 @@ test('R-PNL-11: the first row goes back to the previous chat, and Enter on it re
   expect(lines(d, withSearch(d, s, 'b', 1)).some((l) => l.includes('↩'))).toBe(false)
 })
 
-// --- R-RULE-8 from the list (task 5, D-41 Proposed) ------------------------------
+// --- R-RULE-8 from the list (task 5, D-41, D-42) ----------------------------------
 
 test('R-RULE-8: Ctrl+X X on a chat opens a group picker, on its group; ↑↓ move, Enter or a digit put it there, Esc cancels', () => {
   const d = data()
   const s = press(d, initialState(d), 'down') // Backend chat 1
   const opened = reduceKey(d, s, { key: ASSIGN_KEY }, BAND)
   if (opened.kind !== 'state') throw new Error('no picker')
-  expect(opened.state.picker).toEqual({ sessionId: 'b1', cursor: 0 })
+  expect(ASSIGN_KEY).toBe('ctrl+x x')
+  expect(opened.state.picker).toEqual({ sessionIds: ['b1'], cursor: 0 })
   const picker = opened.state
   expect(lines(d, picker).slice(5)).toEqual([
     '  Put «Backend chat 1» in a group, by hand:',
     '❯ 1 ● Backend',
     '  2 ● Web',
     '  3 ● Empty',
+    '  4 + New group…',
   ])
-  expect(reduceKey(d, picker, { key: '2' }, BAND)).toEqual({ kind: 'assign', sessionId: 'b1', groupId: 'g2' })
+  expect(reduceKey(d, picker, { key: '2' }, BAND)).toEqual({ kind: 'assign', sessionIds: ['b1'], groupId: 'g2' })
   const down = reduceKey(d, picker, { key: 'down' }, BAND)
-  expect(down.kind === 'state' && reduceKey(d, down.state, { key: 'return' }, BAND)).toEqual({ kind: 'assign', sessionId: 'b1', groupId: 'g2' })
+  expect(down.kind === 'state' && reduceKey(d, down.state, { key: 'return' }, BAND)).toEqual({ kind: 'assign', sessionIds: ['b1'], groupId: 'g2' })
   expect(reduceKey(d, picker, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...picker, picker: undefined } })
   // While it is open, typing goes nowhere: not into the search, not to the list.
   for (const key of ['a', 'tab', 'left', '9', 'space']) expect(reduceKey(d, picker, { key }, BAND)).toEqual({ kind: 'state', state: picker })
-  // On a header, or with no groups, the key does nothing.
+  // On a header with nothing marked, the key does nothing.
   const onHeader = press(d, initialState(d), 'up')
   expect(reduceKey(d, onHeader, { key: ASSIGN_KEY }, BAND)).toEqual({ kind: 'state', state: onHeader })
 })
 
-test('R-RULE-8: a chat assigned by hand can go back to its rules from the picker; afterwards its new group is open, the cursor on it', () => {
+test('R-RULE-8: a chat assigned by hand can leave its group, back to its rules; afterwards its new group is open, the cursor on it', () => {
   const d = data({ assignments: { b1: 'g3' } })
   const s = { ...initialState(d), cursor: 'chat:b1', expanded: new Set(['g3']) }
   const opened = reduceKey(d, s, { key: ASSIGN_KEY }, BAND)
   if (opened.kind !== 'state') throw new Error('no picker')
-  expect(opened.state.picker).toEqual({ sessionId: 'b1', cursor: 2 })
+  expect(opened.state.picker).toEqual({ sessionIds: ['b1'], cursor: 2 })
   expect(lines(d, opened.state)).toContain('❯ 3 ● Empty  (now, by hand)')
-  expect(lines(d, opened.state)).toContain('  4 ↩ Back to its rules')
-  expect(reduceKey(d, opened.state, { key: '4' }, BAND)).toEqual({ kind: 'assign', sessionId: 'b1', groupId: undefined })
+  expect(lines(d, opened.state)).toContain('  4 ↩ Out of its group, back to its rules')
+  expect(reduceKey(d, opened.state, { key: '4' }, BAND)).toEqual({ kind: 'assign', sessionIds: ['b1'], groupId: undefined })
 
-  const moved = afterAssign(data(), initialState(data()), 'u1', 'g2')
+  const moved = afterAssign(data(), initialState(data()), ['u1'], 'g2')
   expect(moved.data.assignments).toEqual({ u1: 'g2' })
   expect([...moved.state.expanded].sort()).toEqual(['g1', 'g2'])
   expect(cursorLine(moved.data, moved.state)).toBe('❯ ▎ 3   Loose notes · notes · 2d ago') // Web, newest first
-  const back = afterAssign(moved.data, moved.state, 'u1', undefined)
+  const back = afterAssign(moved.data, moved.state, ['u1'], undefined)
   expect(back.data.assignments).toEqual({})
   expect([...back.state.expanded].sort()).toEqual(['g1', 'g2', 'ungrouped'])
+})
+
+test('R-PNL-12, D-42: Ctrl+X M marks or unmarks the chat under the cursor; Shift+↑↓ marks as it moves; marks stay while the search changes; Esc unmarks first', () => {
+  const d = data()
+  let s = press(d, initialState(d), 'down') // Backend chat 1
+  s = reduceAs(d, s, { key: MARK_KEY })
+  expect([...markedOf(s)]).toEqual(['b1'])
+  expect(cursorLine(d, s)).toBe('❯ ▎ 2   ✓ Backend chat 1 · main · 1h ago')
+  expect(lines(d, s)[1]).toBe('1 marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark')
+  expect(markedOf(reduceAs(d, s, { key: MARK_KEY })).size).toBe(0)
+  // Shift+↓ twice: b1 (already), b2, b3.
+  s = press(d, s, 'shift+down', 'shift+down')
+  expect([...markedOf(s)].sort()).toEqual(['b1', 'b2', 'b3'])
+  // A header is never marked.
+  expect([...markedOf(press(d, initialState(d), 'shift+up'))]).toEqual(['cur'])
+  // The search can change; the marks stay, and a chat found by it can join.
+  s = withSearch(d, s, 'loose', 5)
+  s = reduceAs(d, s, { key: MARK_KEY })
+  expect([...markedOf(s)].sort()).toEqual(['b1', 'b2', 'b3', 'u1'])
+  // Esc: first the marks go, then the list closes.
+  const unmarked = reduceAs(d, s, { key: 'escape' })
+  expect(markedOf(unmarked).size).toBe(0)
+  expect(reduceKey(d, unmarked, { key: 'escape' }, BAND)).toEqual({ kind: 'close' })
+})
+
+test('R-PNL-12, D-42: with chats marked, Ctrl+X X moves them all, or takes them out of their groups; then the marks clear and each chat’s group opens', () => {
+  // b2 is in Backend by hand, b1 and b3 by its rule.
+  const d = data({ assignments: { b2: 'g1' } })
+  let s = press(d, initialState(d), 'down')
+  s = press(d, s, 'shift+down', 'shift+down') // b1, b2, b3
+  const opened = reduceKey(d, s, { key: ASSIGN_KEY }, BAND)
+  if (opened.kind !== 'state' || !opened.state.picker) throw new Error('no picker')
+  expect([...opened.state.picker.sessionIds].sort()).toEqual(['b1', 'b2', 'b3'])
+  // All three are in Backend now: the picker opens on it.
+  expect(opened.state.picker.cursor).toBe(0)
+  const mixed = reduceKey(d, { ...s, marked: new Set(['b1', 'w1']) }, { key: ASSIGN_KEY }, BAND)
+  expect(mixed.kind === 'state' && mixed.state.picker?.cursor).toBe(0)
+  const allWeb = reduceKey(d, { ...s, marked: new Set(['w1', 'w2']) }, { key: ASSIGN_KEY }, BAND)
+  expect(allWeb.kind === 'state' && allWeb.state.picker?.cursor).toBe(1)
+  expect(lines(d, opened.state).slice(5)).toEqual([
+    '  Put 3 chats in a group, by hand:',
+    '❯ 1 ● Backend',
+    '  2 ● Web',
+    '  3 ● Empty',
+    '  4 ↩ Out of their groups, back to their rules',
+    '  5 + New group…',
+  ])
+  const out = reduceKey(d, opened.state, { key: '2' }, BAND)
+  if (out.kind !== 'assign') throw new Error('no assign')
+  expect(out.groupId).toBe('g2')
+  const after = afterAssign(d, opened.state, out.sessionIds, 'g2')
+  expect(after.data.assignments).toEqual({ b1: 'g2', b2: 'g2', b3: 'g2' })
+  expect(markedOf(after.state).size).toBe(0)
+  expect(after.state.expanded.has('g2')).toBe(true)
+  // The cursor stays where it was when several moved.
+  expect(after.state.cursor).toBe(s.cursor)
+  // Back to the rules: only b2 was by hand, so only b2 changes.
+  const back = reduceKey(d, opened.state, { key: '4' }, BAND)
+  expect(back.kind === 'assign' && back.groupId).toBe(undefined)
+  expect(afterAssign(d, opened.state, ['b1', 'b2', 'b3'], undefined).data.assignments).toEqual({})
+})
+
+test('R-PNL-12, D-42: "+ New group" takes its name in the prompt box: typing edits it, Enter makes the group with the chats, Esc goes back and gives the search back', () => {
+  const d = data()
+  let s = withSearch(d, initialState(d), 'chat 1', 6)
+  s = { ...s, cursor: 'chat:b1' }
+  const opened = reduceKey(d, s, { key: ASSIGN_KEY }, BAND)
+  if (opened.kind !== 'state') throw new Error('no picker')
+  // Its digit (4), or ↓ to it and Enter: the box is emptied for the name.
+  const naming = reduceKey(d, opened.state, { key: '4' }, BAND)
+  expect(naming).toEqual({ kind: 'state', state: { ...opened.state, picker: { sessionIds: ['b1'], cursor: 3, naming: { name: '', caret: 0, search: 'chat 1' } } }, fill: '' })
+  if (naming.kind !== 'state') throw new Error('no naming')
+  expect(lines(d, naming.state)).toContain('❯ 4 + New group:   type its name')
+  expect(lines(d, naming.state)[1]).toBe('Type its name · Enter make it and put it there · Esc back')
+  // Typed keys go to the box (pass); the edit is mirrored into the name, not the search.
+  for (const key of ['a', 'B', '7', 'space', 'backspace']) expect(reduceKey(d, naming.state, { key }, BAND)).toEqual({ kind: 'pass' })
+  const typed = withSearch(d, naming.state, 'Clientes', 8)
+  expect(typed.search).toBe('chat 1')
+  expect(typed.picker?.naming).toEqual({ name: 'Clientes', caret: 8, search: 'chat 1' })
+  expect(lines(d, typed)).toContain('❯ 4 + New group: Clientes ')
+  // Arrows don't leave the name; an empty name does nothing on Enter.
+  expect(reduceKey(d, typed, { key: 'down' }, BAND)).toEqual({ kind: 'state', state: typed })
+  expect(reduceKey(d, naming.state, { key: 'return' }, BAND)).toEqual({ kind: 'state', state: naming.state })
+  expect(reduceKey(d, typed, { key: 'return' }, BAND)).toEqual({ kind: 'create', sessionIds: ['b1'], name: 'Clientes' })
+  expect(reduceKey(d, typed, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...typed, picker: { sessionIds: ['b1'], cursor: 3 } }, fill: 'chat 1' })
 })
 
 // --- R-CLR-1 to R-CLR-3, R-SET-1 ---------------------------------------------------

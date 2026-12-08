@@ -52,15 +52,23 @@ export interface ListState {
   /** The first body line shown (the window over the list). */
   top: number
   notice: Notice | undefined
-  /** The group picker for one chat, while it is open (task 5, D-41 Proposed). */
+  /** Chats marked to move together (D-42), by session ID; kept while the search changes. */
+  marked?: ReadonlySet<string>
+  /** The group picker, while it is open (task 5, D-41, D-42). */
   picker?: Picker
 }
 
-/** Putting one chat in a group by hand from the list (R-RULE-8). */
+/** Putting chats in a group by hand from the list (R-RULE-8, D-41, D-42). */
 export interface Picker {
-  sessionId: string
+  /** The marked chats, or the one under the cursor when none is marked. */
+  sessionIds: readonly string[]
   /** Index into pickerOptions(). */
   cursor: number
+  /**
+   * Typing the name of a new group (D-42): the prompt box holds the name while
+   * the picker is open on "+ New group", and `search` is what it held before.
+   */
+  naming?: { name: string; caret: number; search: string }
 }
 
 /**
@@ -71,12 +79,26 @@ export interface Picker {
  */
 export const ASSIGN_KEY = 'ctrl+x x'
 
-/** What the picker offers for a chat: each group, then the rules again when it is assigned by hand. */
-export type PickerOption = { kind: 'group'; group: Group } | { kind: 'rules' }
+/** The key that marks or unmarks the chat under the cursor (D-42). `Shift+↑↓` marks as it moves. */
+export const MARK_KEY = 'ctrl+x m'
 
-export function pickerOptions(data: ListData, sessionId: string): PickerOption[] {
+/** The chats marked, as a set (none when the state has none). */
+export function markedOf(state: ListState): ReadonlySet<string> {
+  return state.marked ?? NONE
+}
+const NONE: ReadonlySet<string> = new Set()
+
+/**
+ * What the picker offers (D-42): each group; then "back to the rules" when
+ * one of the chats is assigned by hand (it leaves its group, R-RULE-8); then
+ * "+ New group", named in the prompt box.
+ */
+export type PickerOption = { kind: 'group'; group: Group } | { kind: 'rules' } | { kind: 'new' }
+
+export function pickerOptions(data: ListData, sessionIds: readonly string[]): PickerOption[] {
   const out: PickerOption[] = data.groups.map((group) => ({ kind: 'group', group }))
-  if (Object.hasOwn(data.assignments, sessionId)) out.push({ kind: 'rules' })
+  if (sessionIds.some((id) => Object.hasOwn(data.assignments, id))) out.push({ kind: 'rules' })
+  out.push({ kind: 'new' })
 
   return out
 }
@@ -374,13 +396,16 @@ export type KeyOutcome =
   /** Claude Code's editor takes it: it edits the search (R-PNL-9). */
   | { kind: 'pass' }
   /** The list takes it; the state to show. */
-  | { kind: 'state'; state: ListState }
+  /** `fill`: what the prompt box must hold now (naming a new group swaps it with the search, D-42). */
+  | { kind: 'state'; state: ListState; fill?: string }
   /** `Esc`: close and clear the search. */
   | { kind: 'close' }
   /** Resume this chat, or say why not (resumePlan). */
   | { kind: 'resume'; id: string; session: Session | undefined }
   /** Put this chat in a group by hand, or (groupId undefined) hand it back to the rules (R-RULE-8). */
-  | { kind: 'assign'; sessionId: string; groupId: string | undefined }
+  | { kind: 'assign'; sessionIds: readonly string[]; groupId: string | undefined }
+  /** Make a group called `name` and put these chats in it by hand (D-42). */
+  | { kind: 'create'; sessionIds: readonly string[]; name: string }
 
 /** Rows `PageUp`/`PageDown` move: about a window's worth. */
 export function pageSize(band: Band): number {
@@ -405,13 +430,28 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (state.picker) return pickerKey(data, state, state.picker, key)
   const view = buildView(data, state)
+  const marked = markedOf(state)
   if (key.key === ASSIGN_KEY) {
     const item = cursorItem(view, state)
-    if (item?.kind !== 'chat' || data.groups.length === 0) return { kind: 'state', state }
-    const current = data.assignments[item.session.id]
-    const at = Math.max(0, data.groups.findIndex((g) => g.id === (current ?? item.group?.id)))
+    const ids = marked.size > 0 ? [...marked] : item?.kind === 'chat' ? [item.session.id] : []
+    if (ids.length === 0) return { kind: 'state', state }
 
-    return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionId: item.session.id, cursor: at } } }
+    return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: pickerStart(data, ids) } } }
+  }
+  if (key.key === MARK_KEY) {
+    const item = cursorItem(view, state)
+
+    return { kind: 'state', state: item?.kind === 'chat' ? { ...state, notice: undefined, marked: toggled(marked, item.session.id) } : state }
+  }
+  if (key.shift && (key.key === 'up' || key.key === 'down')) {
+    // Shift+↑↓ marks the chat it leaves and the one it reaches (D-42).
+    const from = cursorItem(view, state)
+    const moved = moveCursor(view, state, key.key === 'up' ? -1 : 1)
+    const to = cursorItem(view, moved)
+    const next = new Set(marked)
+    for (const item of [from, to]) if (item?.kind === 'chat') next.add(item.session.id)
+
+    return { kind: 'state', state: { ...moved, notice: undefined, marked: next } }
   }
   if (key.ctrl || key.meta) return { kind: 'pass' }
   const isSearching = state.search !== ''
@@ -429,7 +469,8 @@ export function reduceKey(data: ListData, state: ListState, key: { key: string; 
     case 'tab':
       return moved(jumpGroup(view, state, key.shift ? -1 : 1))
     case 'escape':
-      return { kind: 'close' }
+      // With chats marked, Esc unmarks them first (D-42).
+      return marked.size > 0 ? moved({ ...state, marked: undefined }) : { kind: 'close' }
     case 'return': {
       const out = activate(state, cursorItem(view, state))
 
@@ -449,19 +490,66 @@ export function reduceKey(data: ListData, state: ListState, key: { key: string; 
   return { kind: 'pass' }
 }
 
+function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  const next = new Set(set)
+  if (!next.delete(id)) next.add(id)
+
+  return next
+}
+
+/** Where the picker opens: on the group all the chats share now, else the first. */
+function pickerStart(data: ListData, ids: readonly string[]): number {
+  const bucketOf = (id: string) => {
+    const s = data.sessions.find((x) => x.id === id)
+
+    return s ? groupOf(s, data.groups, data.assignments, data.home)?.id : undefined
+  }
+  const first = ids[0] === undefined ? undefined : bucketOf(ids[0])
+  const shared = first !== undefined && ids.every((id) => bucketOf(id) === first) ? first : undefined
+
+  return Math.max(0, data.groups.findIndex((g) => g.id === shared))
+}
+
 /**
  * A key while the picker is open: `↑↓` move, `Enter` or a digit (1–9, the
- * group's place) picks, `Esc` closes it. It takes every other key too, so
- * nothing reaches the search meanwhile.
+ * option's place) picks, `Esc` closes it. It takes every other key too, so
+ * nothing reaches the search meanwhile. "+ New group" asks for a name in
+ * the prompt box: typing edits it, `Enter` makes the group, `Esc` goes back
+ * to the options (D-42).
  */
-function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key: string }): KeyOutcome {
-  const options = pickerOptions(data, picker.sessionId)
-  const close: ListState = { ...state, picker: undefined }
-  const choose = (option: PickerOption | undefined): KeyOutcome =>
-    option ? { kind: 'assign', sessionId: picker.sessionId, groupId: option.kind === 'group' ? option.group.id : undefined } : { kind: 'state', state }
+function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key: string; ctrl?: true; meta?: true }): KeyOutcome {
+  if (picker.naming) {
+    const naming = picker.naming
+    switch (key.key) {
+      case 'escape':
+        return { kind: 'state', state: { ...state, picker: { ...picker, naming: undefined } }, fill: naming.search }
+      case 'return':
+        return naming.name.trim() === '' ? { kind: 'state', state } : { kind: 'create', sessionIds: picker.sessionIds, name: naming.name.trim() }
+      case 'up':
+      case 'down':
+      case 'pageup':
+      case 'pagedown':
+      case 'tab':
+        return { kind: 'state', state }
+    }
+
+    // Anything else edits the name in the prompt box; prompt.edit mirrors it.
+    return { kind: 'pass' }
+  }
+  const options = pickerOptions(data, picker.sessionIds)
+  const choose = (option: PickerOption | undefined): KeyOutcome => {
+    if (!option) return { kind: 'state', state }
+    if (option.kind === 'new') {
+      const naming = { name: '', caret: 0, search: state.search }
+
+      return { kind: 'state', state: { ...state, picker: { ...picker, cursor: options.indexOf(option), naming } }, fill: '' }
+    }
+
+    return { kind: 'assign', sessionIds: picker.sessionIds, groupId: option.kind === 'group' ? option.group.id : undefined }
+  }
   switch (key.key) {
     case 'escape':
-      return { kind: 'state', state: close }
+      return { kind: 'state', state: { ...state, picker: undefined } }
     case 'up':
     case 'down': {
       const by = key.key === 'up' ? -1 : 1
@@ -472,7 +560,7 @@ function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key:
     case 'return':
       return choose(options[picker.cursor])
   }
-  if (/^[1-9]$/.test(key.key)) return choose(options[Number(key.key) - 1])
+  if (!key.ctrl && !key.meta && /^[1-9]$/.test(key.key)) return choose(options[Number(key.key) - 1])
 
   return { kind: 'state', state }
 }
@@ -483,6 +571,8 @@ function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key:
  * empty, on the current chat when it shows.
  */
 export function withSearch(data: ListData, state: ListState, text: string, caret: number): ListState {
+  // While a new group is named, the box holds its name, not the search (D-42).
+  if (state.picker?.naming) return { ...state, notice: undefined, picker: { ...state.picker, naming: { ...state.picker.naming, name: text, caret } } }
   if (text === state.search) return { ...state, caret }
   let next: ListState = { ...state, search: text, caret, notice: undefined }
   const view = buildView(data, next)
@@ -519,19 +609,24 @@ export function resumePlan(data: ListData, id: string, session: Session | undefi
 }
 
 /**
- * The list once a chat was put in a group by hand (or handed back to the
- * rules): new data, so the groups are worked out again; the picker closed;
- * the chat's new group open and the cursor still on the chat.
+ * The list once chats were put in a group by hand (or handed back to the
+ * rules): new data, so the groups are worked out again; the picker closed
+ * and the marks cleared; each chat's group open; the cursor where it was,
+ * or on the chat when one was moved alone.
  */
-export function afterAssign(data: ListData, state: ListState, sessionId: string, groupId: string | undefined): { data: ListData; state: ListState } {
+export function afterAssign(data: ListData, state: ListState, sessionIds: readonly string[], groupId: string | undefined): { data: ListData; state: ListState } {
   const assignments: Record<string, string> = { ...data.assignments }
-  if (groupId === undefined) delete assignments[sessionId]
-  else assignments[sessionId] = groupId
+  for (const id of sessionIds) {
+    if (groupId === undefined) delete assignments[id]
+    else assignments[id] = groupId
+  }
   const next: ListData = { ...data, assignments }
-  const session = next.sessions.find((s) => s.id === sessionId)
-  const bucket = session ? (groupOf(session, next.groups, assignments, next.home)?.id ?? UNGROUPED) : undefined
   const expanded = new Set(state.expanded)
-  if (bucket !== undefined) expanded.add(bucket)
+  for (const id of sessionIds) {
+    const session = next.sessions.find((s) => s.id === id)
+    if (session) expanded.add(groupOf(session, next.groups, assignments, next.home)?.id ?? UNGROUPED)
+  }
+  const only = sessionIds.length === 1 ? sessionIds[0] : undefined
 
-  return { data: next, state: { ...state, picker: undefined, expanded, cursor: chatKey(sessionId), notice: undefined } }
+  return { data: next, state: { ...state, picker: undefined, marked: undefined, expanded, cursor: only !== undefined ? chatKey(only) : state.cursor, notice: undefined } }
 }

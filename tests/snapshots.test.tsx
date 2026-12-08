@@ -13,7 +13,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { drawBlocks } from '../hooks/ui/draw'
 import { layout } from '../hooks/ui/lines'
-import { ASSIGN_KEY, initialState, UNGROUPED, reduceKey, resumePlan, withSearch, type ListData, type ListState } from '../hooks/ui/model'
+import { ASSIGN_KEY, initialState, MARK_KEY, UNGROUPED, reduceKey, resumePlan, withSearch, type ListData, type ListState } from '../hooks/ui/model'
 import { resumeCommand } from '../hooks/sessions/resume'
 import { band, bandLines } from './fixtures/band'
 import { chat, data } from './fixtures/list-data'
@@ -22,10 +22,16 @@ import { SNAPSHOTS } from './snapshots/list'
 
 const BAND = { maxRows: 30, isWorking: false }
 
+function reduceAs(d: ListData, s: ListState, key: string): ListState {
+  const out = reduceKey(d, s, { key }, BAND)
+
+  return out.kind === 'state' ? out.state : s
+}
+
 function press(d: ListData, s: ListState, ...keys: string[]): ListState {
   let state = s
   for (const key of keys) {
-    const out = reduceKey(d, state, { key }, BAND)
+    const out = reduceKey(d, state, key.startsWith('shift+') ? { key: key.slice('shift+'.length), shift: true } : { key }, BAND)
     if (out.kind === 'state') state = out.state
   }
 
@@ -44,6 +50,10 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
   const emoji = data({ markerStyle: 'emoji' })
   const plain = data({ sessions: [...d.sessions, chat('u3', 'u3000000', 0.5, { branch: undefined, isUntitled: true }), chat('u4', 'Outside git', 3, { branch: undefined })].sort((x, y) => y.lastActiveMs - x.lastActiveMs) })
   const pick = reduceKey(d, press(d, opened, 'down'), { key: ASSIGN_KEY }, BAND)
+  const marked = press(d, reduceAs(d, press(d, opened, 'down'), MARK_KEY), 'down', 'down', 'shift+down')
+  const multi = reduceKey(d, marked, { key: ASSIGN_KEY }, BAND)
+  const naming = multi.kind === 'state' ? reduceKey(d, multi.state, { key: '4' }, BAND) : multi
+  const named = naming.kind === 'state' ? withSearch(d, naming.state, 'Clientes', 3) : opened
 
   return [
     { name: 'opened: the current chat’s group open, the rest closed', data: d, state: opened, maxRows: 30 },
@@ -57,6 +67,9 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
     { name: 'a short band scrolls with the cursor', data: d, state: press(d, opened, 'down', 'down', 'down', 'down', 'down', 'down', 'down'), maxRows: 12 },
     { name: 'group picker (Ctrl+X X, D-41)', data: d, state: pick.kind === 'state' ? pick.state : opened, maxRows: 30 },
     { name: 'untitled chats and chats outside git (no branch)', data: plain, state: { ...initialState(plain), expanded: new Set([UNGROUPED]), cursor: 'chat:u3' }, maxRows: 30 },
+    { name: 'chats marked (Ctrl+X M, Shift+↑↓, D-42)', data: d, state: marked, maxRows: 30 },
+    { name: 'group picker for marked chats (D-42)', data: d, state: multi.kind === 'state' ? multi.state : opened, maxRows: 30 },
+    { name: 'naming a new group (D-42)', data: d, state: named, maxRows: 30 },
     { name: 'marker_style emoji', data: emoji, state: initialState(emoji), maxRows: 30 },
   ]
 }

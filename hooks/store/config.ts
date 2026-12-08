@@ -274,6 +274,30 @@ export function assignById(config: StoredConfig, sessionId: string, groupId: str
   return group ? assign(config, sessionId, group.name) : { error: 'no-such-group' }
 }
 
+/**
+ * Puts several chats in the group with ID `groupId` by hand, or (undefined)
+ * hands them all back to the rules: one change, so all move or none (D-42).
+ */
+export function assignAll(config: StoredConfig, sessionIds: readonly string[], groupId: string | undefined): Change {
+  let c = config
+  for (const id of sessionIds) {
+    const r = groupId === undefined ? unassign(c, id) : assignById(c, id, groupId)
+    if ('error' in r) return r
+    c = r.config
+  }
+
+  return { config: c }
+}
+
+/** Makes a group called `name` and puts these chats in it by hand: one change (D-42). */
+export function addGroupWith(config: StoredConfig, name: string, sessionIds: readonly string[]): Change {
+  const made = addGroup(config, name)
+  if ('error' in made) return made
+  const group = made.config.groups[made.config.groups.length - 1]
+
+  return group ? assignAll(made.config, sessionIds, group.id) : { error: 'no-such-group' }
+}
+
 /** Hands a chat back to the rules (R-RULE-8). Not assigned: nothing changes. */
 export function unassign(config: StoredConfig, sessionId: string): Change {
   const assignments: Record<string, string> = { ...config.assignments }
