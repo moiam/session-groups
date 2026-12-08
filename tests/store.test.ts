@@ -11,6 +11,8 @@ import {
   addRule,
   assign,
   addGroupWith,
+  recolorGroupById,
+  renameGroupById,
   assignAll,
   assignById,
   deleteGroup,
@@ -135,6 +137,15 @@ test('R-RULE-8: manual assignments are stored by session ID; unassign removes on
   // From the list's picker, by group ID, whatever the group is called now.
   expect(ok(assignById(c, 'chat-3', 'g1')).assignments).toEqual({ 'chat-1': 'g2', 'chat-3': 'g1' })
   expect(errorOf(assignById(c, 'chat-3', 'g9'))).toBe('no-such-group')
+})
+
+test('D-45: a group is renamed or recolored by ID, whatever it is called now', () => {
+  const c = withGroups('A', 'B')
+  expect(ok(renameGroupById(c, 'g2', ' Clientes ')).groups.map((g) => g.name)).toEqual(['A', 'Clientes'])
+  expect(errorOf(renameGroupById(c, 'g2', 'a'))).toBe('name-taken')
+  expect(ok(renameGroupById(c, 'g2', 'b')).groups.map((g) => g.name)).toEqual(['A', 'b'])
+  expect(ok(recolorGroupById(c, 'g1', 'green')).groups.map((g) => g.color)).toEqual(['green', 'default'])
+  expect(errorOf(recolorGroupById(c, 'g9', 'red'))).toBe('no-such-group')
 })
 
 test('R-PNL-12, D-42: several chats move in one change, or none; a new group can be made with them in it', () => {

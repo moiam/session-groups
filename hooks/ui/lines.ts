@@ -7,7 +7,8 @@
 
 import type { GroupColor } from '../../types'
 import { shownTitle } from '../sessions/title'
-import { buildView, cursorItem, markedOf, MENU_KEYS, pickerOptions, removeTarget, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
+import { PALETTE } from '../store/config'
+import { barLevel, buildView, cursorItem, markedOf, MENU_KEYS, pickerOptions, type GroupEdit, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
 export interface Segment {
@@ -161,6 +162,7 @@ function hint(state: ListState): string {
   if (state.picker?.naming) return count === 0 ? 'Type its name · Enter make it · Esc cancel' : `Type its name · Enter make it and put ${them} there · Esc ${state.picker.direct ? 'cancel' : 'back'}`
   if (state.picker) return `↑↓ move · Enter or 1–9 put ${them} there · Esc cancel`
   const marked = markedOf(state).size
+  if (state.groupEdit) return state.groupEdit.kind === 'color' ? '↑↓ move · Enter or 1–9 choose · Esc cancel' : 'Type the new name · Enter rename · Esc cancel'
   if (state.confirm) return 'D again or Enter delete the group · Esc keep it · any other key keeps it too'
   // The actions bar names its own keys; Esc hides it first (D-43).
   if (state.menu) return marked > 0 ? `${marked} marked · ↑↓ move · Shift+↑↓ mark · Esc hide actions` : '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc hide actions'
@@ -172,8 +174,8 @@ function hint(state: ListState): string {
 
   // While searching, Space types: the Ctrl+X chords do the same (D-41, D-42).
   return marked > 0
-    ? `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group · Ctrl+X D out of group · Esc unmark`
-    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Ctrl+X D delete · Esc close and clear'
+    ? `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group · Esc unmark`
+    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Ctrl+X D delete group · Esc close and clear'
 }
 
 /**
@@ -187,11 +189,15 @@ function menuLine(data: ListData, state: ListState): Block {
   const isMarked = item?.kind === 'chat' && markedOf(state).has(item.session.id)
   const key = (k: string): Segment => ({ text: k.toUpperCase(), color: SEARCH_COLOR, bold: true })
   const segments: Segment[] = [{ text: '┄ Space · ', dim: true }]
-  segments.push(key(MENU_KEYS.mark), { text: isMarked ? ' unmark  ' : ' mark  ' })
-  segments.push(key(MENU_KEYS.group), { text: marked > 1 ? ` group ${marked} chats  ` : ' group  ' })
-  segments.push(key(MENU_KEYS.create), { text: ' new group  ' })
-  const target = removeTarget(data, state)
-  segments.push(key(MENU_KEYS.remove), { text: target.kind === 'group' ? ' delete group  ' : target.kind === 'chats' ? ' out of group  ' : ' delete  ' })
+  // Chats' actions on a chat, a group's on its header, none on Ungrouped's (D-45).
+  const level = barLevel(data, state)
+  if (level.kind === 'chat') {
+    segments.push(key(MENU_KEYS.mark), { text: isMarked ? ' unmark  ' : ' mark  ' })
+    segments.push(key(MENU_KEYS.group), { text: marked > 1 ? ` group ${marked} chats  ` : ' group  ' })
+    segments.push(key(MENU_KEYS.create), { text: ' new group  ' })
+  } else if (level.kind === 'group') {
+    segments.push(key(MENU_KEYS.color), { text: ' color  ' }, key(MENU_KEYS.rename), { text: ' rename  ' }, key(MENU_KEYS.remove), { text: ' delete group  ' })
+  }
   segments.push({ text: 'Space', color: SEARCH_COLOR, bold: true }, { text: ' or ', dim: true }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' hide', dim: true })
 
   return { kind: 'line', key: 'menu', segments }
@@ -226,6 +232,27 @@ function confirmLine(data: ListData, groupId: string): Block {
       { text: ' keep', dim: true },
     ],
   }
+}
+
+/** A group's color picker or its new name, in place of the list body (D-45). */
+function groupEditBlocks(data: ListData, edit: GroupEdit): Block[] {
+  const g = data.groups.find((x) => x.id === edit.groupId)
+  const name = quote(g?.name ?? '')
+  if (edit.kind === 'rename') {
+    return [
+      { kind: 'line', key: 'edit-title', segments: [{ text: `  Rename ${name}:`, bold: true }] },
+      { kind: 'line', key: 'edit-name', segments: [cursorSegment(true), { text: '✎ ', dim: true }, ...(edit.name === '' ? ([{ text: ' ', inverse: true }, { text: ' type its new name', dim: true }] as Segment[]) : fieldSegments(edit.name, edit.caret, { color: SEARCH_COLOR, bold: true }))] },
+    ]
+  }
+  const blocks: Block[] = [{ kind: 'line', key: 'edit-title', segments: [{ text: `  Color for ${name}:`, bold: true }] }]
+  PALETTE.forEach((color, i) => {
+    const isOn = i === edit.cursor
+    const segments: Segment[] = [cursorSegment(isOn), { text: `${i + 1} `, dim: true }, marker(color, data), { text: color, ...(isOn ? { bold: true as const } : {}), ...(color === 'default' ? {} : { color: TERMINAL_COLOR[color] }) }]
+    if (g?.color === color) segments.push({ text: '  (now)', dim: true })
+    blocks.push({ kind: 'line', key: `color:${color}`, segments })
+  })
+
+  return blocks
 }
 
 /** A one-line text field with its caret, as the search field draws it (D-28). */
@@ -326,6 +353,17 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
   const menu = state.confirm ? confirmLine(data, state.confirm.groupId) : state.menu ? menuLine(data, state) : undefined
   if (menu) room -= 1
 
+  if (state.groupEdit) {
+    // Like the picker: its title, then the lines that fit, the cursor's among them.
+    const [title, ...rows] = groupEditBlocks(data, state.groupEdit)
+    const at = state.groupEdit.kind === 'color' ? state.groupEdit.cursor : 0
+    const fit = Math.max(1, room - 1)
+    const first = Math.min(Math.max(0, at - fit + 1), Math.max(0, rows.length - fit))
+    if (title) blocks.push(title)
+    blocks.push(...rows.slice(first, first + fit))
+
+    return { blocks, state }
+  }
   if (state.picker) {
     // The picker stands in for the list body: its title, then the options
     // that fit, the one under the cursor always among them.

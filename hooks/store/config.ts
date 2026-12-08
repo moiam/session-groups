@@ -217,6 +217,20 @@ export function deleteGroup(config: StoredConfig, name: string): Change {
   return { config: { ...withGroups(config, config.groups.filter((g) => g.id !== group.id)), assignments } }
 }
 
+/** Renames the group with ID `id`, whatever it is called now (the list, D-45). */
+export function renameGroupById(config: StoredConfig, id: string, newName: string): Change {
+  const group = config.groups.find((g) => g.id === id)
+
+  return group ? renameGroup(config, group.name, newName) : { error: 'no-such-group' }
+}
+
+/** Gives the group with ID `id` another color (the list, D-45). */
+export function recolorGroupById(config: StoredConfig, id: string, color: GroupColor): Change {
+  const group = config.groups.find((g) => g.id === id)
+
+  return group ? recolorGroup(config, group.name, color) : { error: 'no-such-group' }
+}
+
 /**
  * Deletes the group with ID `id`, whatever it is called now: a delete the
  * person confirmed acts on the group they were asked about, even if another

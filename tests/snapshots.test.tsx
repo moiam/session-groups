@@ -72,6 +72,9 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
     { name: 'naming a new group (D-42)', data: d, state: named, maxRows: 30 },
     { name: 'actions bar (Space, D-43), two chats marked', data: d, state: reduceAs(d, reduceAs(d, press(d, reduceAs(d, reduceAs(d, press(d, opened, 'down'), 'space'), 'm'), 'down'), 'm'), 'down'), maxRows: 30 },
     { name: 'deleting a group asks first (D, D-44)', data: d, state: { ...opened, cursor: 'group:g3', confirm: { groupId: 'g3' } }, maxRows: 30 },
+    { name: 'actions bar on a group (Space, D-45)', data: d, state: { ...opened, cursor: 'group:g1', menu: true }, maxRows: 30 },
+    { name: 'a group’s color (C, D-45)', data: d, state: { ...opened, cursor: 'group:g1', menu: true, groupEdit: { kind: 'color', groupId: 'g1', cursor: 1 } }, maxRows: 30 },
+    { name: 'renaming a group (R, D-45)', data: d, state: { ...opened, cursor: 'group:g2', menu: true, groupEdit: { kind: 'rename', groupId: 'g2', name: 'Web y diseño', caret: 12, search: '' } }, maxRows: 30 },
     { name: 'marker_style emoji', data: emoji, state: initialState(emoji), maxRows: 30 },
   ]
 }

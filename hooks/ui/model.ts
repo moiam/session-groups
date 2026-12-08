@@ -7,7 +7,8 @@
 // cursor), so the band never scrolls a tree of its own and the tree stays small
 // with any number of sessions (R-PERF-1, R-PERF-2).
 
-import type { Assignments, Group, Session } from '../../types'
+import type { Assignments, Group, GroupColor, Session } from '../../types'
+import { PALETTE } from '../store/config'
 import { shownTitle } from '../sessions/title'
 import { bucketSessions, groupOf, type Bucket } from '../rules/match'
 
@@ -60,6 +61,26 @@ export interface ListState {
   menu?: true
   /** A group to delete, waiting for D again or Enter (D-44). */
   confirm?: { groupId: string }
+  /** A group's color or name being changed from the list (D-45). */
+  groupEdit?: GroupEdit
+}
+
+/**
+ * Changing a group from its header (D-45): its color, chosen from `/color`'s
+ * palette; or its name, typed in the prompt box (which held `search` before).
+ */
+export type GroupEdit =
+  | { kind: 'color'; groupId: string; cursor: number }
+  | { kind: 'rename'; groupId: string; name: string; caret: number; search: string }
+
+/** Which actions the bar offers (D-45): a group's on its header, none on Ungrouped's, else the chats'. */
+export type BarLevel = { kind: 'chat' } | { kind: 'group'; group: Group } | { kind: 'none' }
+
+export function barLevel(data: ListData, state: ListState): BarLevel {
+  const item = cursorItem(buildView(data, state), state)
+  if (item?.kind !== 'group') return { kind: 'chat' }
+
+  return item.group ? { kind: 'group', group: item.group } : { kind: 'none' }
 }
 
 /** Putting chats in a group by hand from the list (R-RULE-8, D-41, D-42). */
@@ -411,9 +432,12 @@ export type KeyOutcome =
   /** Resume this chat, or say why not (resumePlan). */
   | { kind: 'resume'; id: string; session: Session | undefined }
   /** Put this chat in a group by hand, or (groupId undefined) hand it back to the rules (R-RULE-8). */
-  | { kind: 'assign'; sessionIds: readonly string[]; groupId: string | undefined; note?: string }
+  | { kind: 'assign'; sessionIds: readonly string[]; groupId: string | undefined }
   /** Delete the group, confirmed (D-44). */
   | { kind: 'delete-group'; groupId: string }
+  /** Give the group another color, or another name (D-45). */
+  | { kind: 'recolor'; groupId: string; color: GroupColor }
+  | { kind: 'rename'; groupId: string; name: string }
   /** Make a group called `name` and put these chats in it by hand (D-42). */
   | { kind: 'create'; sessionIds: readonly string[]; name: string }
 
@@ -439,6 +463,7 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
  */
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (state.picker) return pickerKey(data, state, state.picker, key)
+  if (state.groupEdit) return editKey(state, state.groupEdit, key)
   if (state.confirm) return confirmKey(data, state, state.confirm, key, band)
   if (state.menu) return menuKey(data, state, key, band)
 
@@ -451,7 +476,7 @@ function baseKey(data: ListData, state: ListState, key: { key: string; shift?: t
   const marked = markedOf(state)
   if (key.key === ASSIGN_KEY) return openPicker(data, state)
   if (key.key === MARK_KEY) return toggleMark(data, state)
-  if (key.key === DELETE_KEY) return removeKey(data, state)
+  if (key.key === DELETE_KEY) return deleteKey(data, state)
   // Space with nothing searched: the actions menu (D-43). A leading space
   // searches nothing (searchTerm trims it); while searching, Space types.
   if (isSpace(key) && !key.ctrl && !key.meta && state.search === '') return { kind: 'state', state: { ...state, notice: undefined, menu: true } }
@@ -532,51 +557,91 @@ function toggleMark(data: ListData, state: ListState): KeyOutcome {
 export const NO_TARGET_TEXT = 'Move to a chat, or mark some, first.'
 
 /** The actions menu's letters (D-43): what each does, in the order the menu shows them. */
-export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n', remove: 'd' } as const
+export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n', color: 'c', rename: 'r', remove: 'd' } as const
 
-/** D's chord, for when Space types (while searching, D-44). */
+/** The bar's letters for chats, and for a group (D-45). */
+const CHAT_LETTERS: ReadonlySet<string> = new Set([MENU_KEYS.mark, MENU_KEYS.group, MENU_KEYS.create])
+const GROUP_LETTERS: ReadonlySet<string> = new Set([MENU_KEYS.color, MENU_KEYS.rename, MENU_KEYS.remove])
+export const CHAT_ONLY_TEXT = 'M, X and N are for chats: move to one. On a group: C color, R rename, D delete.'
+export const GROUP_ONLY_TEXT = 'C, R and D are for a group: move to its header.'
+export const UNGROUPED_TEXT = 'Ungrouped is not a group: nothing to change here.'
+
+/** D's chord, for when Space types (while searching, D-44): deletes the group whose header the cursor is on. */
 export const DELETE_KEY = 'ctrl+x d'
 
 /** What D does where the cursor is (D-44): a group is deleted, chats leave their groups; nothing else. */
-export type RemoveTarget = { kind: 'group'; group: Group } | { kind: 'chats'; sessionIds: string[] } | { kind: 'none' }
+/**
+ * D, or Ctrl+X D (D-44, D-45): on a group's header it asks first, at the foot
+ * of the band; D again or Enter deletes the group. A group's action only:
+ * chats leave their groups from X's picker. Chats are never deleted (rule 5).
+ */
+function deleteKey(data: ListData, state: ListState): KeyOutcome {
+  const level = barLevel(data, state)
+  if (level.kind === 'group') return { kind: 'state', state: { ...state, notice: undefined, confirm: { groupId: level.group.id } } }
 
-export function removeTarget(data: ListData, state: ListState): RemoveTarget {
-  const marked = markedOf(state)
-  if (marked.size > 0) return { kind: 'chats', sessionIds: [...marked] }
-  const item = cursorItem(buildView(data, state), state)
-  if (item?.kind === 'chat') return { kind: 'chats', sessionIds: [item.session.id] }
-  if (item?.kind === 'group' && item.group) return { kind: 'group', group: item.group }
+  return { kind: 'state', state: { ...state, notice: { tone: 'info', text: level.kind === 'none' ? UNGROUPED_TEXT : GROUP_ONLY_TEXT } } }
+}
 
-  return { kind: 'none' }
+/** C or R on a group's header (D-45): its color picker, on the color it has; or its name, in the prompt box. */
+function groupEditKey(data: ListData, state: ListState, letter: string): KeyOutcome {
+  const level = barLevel(data, state)
+  if (level.kind !== 'group') return { kind: 'state', state: { ...state, notice: { tone: 'info', text: level.kind === 'none' ? UNGROUPED_TEXT : GROUP_ONLY_TEXT } } }
+  const g = level.group
+  if (letter === MENU_KEYS.color) return { kind: 'state', state: { ...state, notice: undefined, groupEdit: { kind: 'color', groupId: g.id, cursor: Math.max(0, PALETTE.indexOf(g.color)) } } }
+  const edit: GroupEdit = { kind: 'rename', groupId: g.id, name: g.name, caret: g.name.length, search: state.search }
+
+  return { kind: 'state', state: { ...state, notice: undefined, groupEdit: edit }, fill: g.name }
 }
 
 /**
- * D, or Ctrl+X D (D-44). On a group's header: asks first, at the foot of the
- * band; D again or Enter deletes it. On chats (the marked ones, or the one
- * under the cursor): those put in a group by hand leave it at once, back to
- * their rules; a chat a rule holds stays, and the notice says why. Chats
- * themselves are never deleted (rule 5).
+ * A key while a group's color or name is changed (D-45). Color: `↑↓` move,
+ * `Enter` or the color's digit (1–9) chooses, `Esc` cancels, nothing else
+ * goes anywhere. Name: typing edits it in the prompt box, `Enter` renames,
+ * `Esc` cancels and gives the search back.
  */
-function removeKey(data: ListData, state: ListState): KeyOutcome {
-  const target = removeTarget(data, state)
-  if (target.kind === 'none') return { kind: 'state', state: { ...state, notice: { tone: 'info', text: 'Move to a group to delete it, or to chats to take them out of their groups. Ungrouped can’t be deleted.' } } }
-  if (target.kind === 'group') return { kind: 'state', state: { ...state, notice: undefined, confirm: { groupId: target.group.id } } }
-  const byHand = target.sessionIds.filter((id) => Object.hasOwn(data.assignments, id))
-  const held = target.sessionIds.length - byHand.length
-  if (byHand.length === 0) {
-    const only = target.sessionIds.length === 1 ? data.sessions.find((s) => s.id === target.sessionIds[0]) : undefined
-    const group = only ? groupOf(only, data.groups, data.assignments, data.home) : undefined
-    const text = only
-      ? group
-        ? `${quote(shownTitle(only))} is in ${quote(group.name)} by its rules, not by hand: change them to take it out (/groups rules ${group.name}).`
-        : `${quote(shownTitle(only))} is in no group.`
-      : 'None of these chats was put in a group by hand: their groups hold them by rules.'
+function editKey(state: ListState, edit: GroupEdit, key: { key: string; ctrl?: true; meta?: true }): KeyOutcome {
+  const closed: ListState = { ...state, groupEdit: undefined }
+  if (edit.kind === 'rename') {
+    switch (key.key) {
+      case 'escape':
+        return { kind: 'state', state: closed, fill: edit.search }
+      case 'return':
+        return edit.name.trim() === '' ? { kind: 'state', state } : { kind: 'rename', groupId: edit.groupId, name: edit.name.trim() }
+      case 'up':
+      case 'down':
+      case 'pageup':
+      case 'pagedown':
+      case 'tab':
+        return { kind: 'state', state }
+    }
 
-    return { kind: 'state', state: { ...state, notice: { tone: 'info', text } } }
+    return { kind: 'pass' }
   }
-  const note = held > 0 ? `${held} of them stay${held === 1 ? 's' : ''} in a group by its rules.` : undefined
+  const choose = (i: number): KeyOutcome => {
+    const color = PALETTE[i]
 
-  return { kind: 'assign', sessionIds: byHand, groupId: undefined, ...(note ? { note } : {}) }
+    return color === undefined ? { kind: 'state', state } : { kind: 'recolor', groupId: edit.groupId, color }
+  }
+  switch (key.key) {
+    case 'escape':
+      return { kind: 'state', state: closed }
+    case 'up':
+    case 'down': {
+      const cursor = Math.min(PALETTE.length - 1, Math.max(0, edit.cursor + (key.key === 'up' ? -1 : 1)))
+
+      return { kind: 'state', state: { ...state, groupEdit: { ...edit, cursor } } }
+    }
+    case 'return':
+      return choose(edit.cursor)
+  }
+  if (!key.ctrl && !key.meta && /^[1-9]$/.test(key.key)) return choose(Number(key.key) - 1)
+
+  return { kind: 'state', state }
+}
+
+/** The list once a group's color or name changed (D-45): the new groups, the editor closed, the cursor still on the group. */
+export function afterGroupEdit(data: ListData, state: ListState, groups: readonly Group[]): { data: ListData; state: ListState } {
+  return { data: { ...data, groups: [...groups] }, state: { ...state, groupEdit: undefined, notice: undefined } }
 }
 
 /** A key while a group's delete waits (D-44): D again, Ctrl+X D or Enter deletes; Esc keeps it; any other key keeps it and does its usual thing. */
@@ -612,21 +677,19 @@ export function afterDelete(data: ListData, state: ListState, groups: readonly G
 function menuKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (key.key === 'escape' || (isSpace(key) && !key.ctrl && !key.meta)) return { kind: 'state', state: { ...state, menu: undefined } }
   const letter = key.ctrl || key.meta ? '' : key.key.toLowerCase()
-  switch (letter) {
-    case MENU_KEYS.mark:
-      return toggleMark(data, state)
-    case MENU_KEYS.group:
-      return openPicker(data, state)
-    case MENU_KEYS.remove:
-      return removeKey(data, state)
-    case MENU_KEYS.create: {
-      const ids = targets(data, state)
-      const options = pickerOptions(data, ids)
-      const naming = { name: '', caret: 0, search: state.search }
+  // The bar's letters are its own at either level: one of the other level says where it works (D-45).
+  if (CHAT_LETTERS.has(letter)) {
+    const level = barLevel(data, state)
+    if (level.kind !== 'chat') return { kind: 'state', state: { ...state, notice: { tone: 'info', text: level.kind === 'none' ? UNGROUPED_TEXT : CHAT_ONLY_TEXT } } }
+    if (letter === MENU_KEYS.mark) return toggleMark(data, state)
+    if (letter === MENU_KEYS.group) return openPicker(data, state)
+    const ids = targets(data, state)
+    const options = pickerOptions(data, ids)
+    const naming = { name: '', caret: 0, search: state.search }
 
-      return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: options.findIndex((o) => o.kind === 'new'), naming, direct: true } }, fill: '' }
-    }
+    return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionIds: ids, cursor: options.findIndex((o) => o.kind === 'new'), naming, direct: true } }, fill: '' }
   }
+  if (GROUP_LETTERS.has(letter)) return letter === MENU_KEYS.remove ? deleteKey(data, state) : groupEditKey(data, state, letter)
 
   return baseKey(data, state, key, band)
 }
@@ -712,6 +775,8 @@ function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key:
  * empty, on the current chat when it shows.
  */
 export function withSearch(data: ListData, state: ListState, text: string, caret: number): ListState {
+  // While a group is renamed, the box holds its new name (D-45).
+  if (state.groupEdit?.kind === 'rename') return { ...state, notice: undefined, groupEdit: { ...state.groupEdit, name: text, caret } }
   // While a new group is named, the box holds its name, not the search (D-42).
   if (state.picker?.naming) return { ...state, notice: undefined, picker: { ...state.picker, naming: { ...state.picker.naming, name: text, caret } } }
   if (text === state.search) return { ...state, caret }

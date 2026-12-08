@@ -11,15 +11,15 @@
 
 import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditInput, PromptEditResult, RenderElement, RenderInput, UiKeyInput, UiKeyResult } from 'claude-code'
 
-import type { Session } from '../../types'
+import type { GroupColor, Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
-import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, setBack } from '../store/config'
+import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroupById, renameGroupById, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
-import { afterAssign, afterDelete, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
+import { afterAssign, afterDelete, afterGroupEdit, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
 
@@ -133,7 +133,7 @@ function refusedText(error: string, name?: string): string {
  * group for them, from the picker (R-RULE-8, D-41, D-42). The prompt box gets
  * the search back once a new group's name is done with.
  */
-async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }, note?: string): Promise<void> {
+async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }): Promise<void> {
   if (!open) return
   const result = await updateConfig($, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
   if (!open) return
@@ -147,9 +147,27 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
   const naming = open.state.picker?.naming
   const groupId = 'name' in target ? result.config.groups[result.config.groups.length - 1]?.id : target.groupId
   const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionIds, groupId)
-  open = { data: next.data, state: note ? { ...next.state, notice: { tone: 'info', text: note } } : next.state }
+  open = { data: next.data, state: next.state }
   redraw($)
   if (naming) await fillBox($, naming.search)
+}
+
+/** Gives a group another color or name from its header (D-45), by ID; a refused name stays open to fix. */
+async function editFromList($: EngineInterface, change: { kind: 'recolor'; groupId: string; color: GroupColor } | { kind: 'rename'; groupId: string; name: string }): Promise<void> {
+  if (!open) return
+  const result = await updateConfig($, (c) => (change.kind === 'recolor' ? recolorGroupById(c, change.groupId, change.color) : renameGroupById(c, change.groupId, change.name)))
+  if (!open) return
+  const edit = open.state.groupEdit
+  if ('error' in result) {
+    const keep = change.kind === 'rename' && result.error.startsWith('name-')
+    show($, { ...open.state, groupEdit: keep ? edit : undefined, notice: { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined) } })
+
+    return
+  }
+  const next = afterGroupEdit(open.data, open.state, result.config.groups)
+  open = { data: next.data, state: next.state }
+  redraw($)
+  if (edit?.kind === 'rename') await fillBox($, edit.search)
 }
 
 /** Deletes a group the person confirmed in the list (D-44, R-GRP-3), by ID: a rename meanwhile changes nothing. */
@@ -225,7 +243,11 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       await resume($, out.id, out.session)
       return {}
     case 'assign':
-      await assignFromList($, out.sessionIds, { groupId: out.groupId }, out.note)
+      await assignFromList($, out.sessionIds, { groupId: out.groupId })
+      return {}
+    case 'recolor':
+    case 'rename':
+      await editFromList($, out)
       return {}
     case 'delete-group':
       await deleteFromList($, out.groupId)
