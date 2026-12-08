@@ -308,3 +308,81 @@ An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id
 - [x] S-5 and S-6 pass
 - [x] Owner walkthrough done
 - [ ] This entry approved by the owner
+
+## A-005 · 2026-12-08 · P4 experience: the /groups list (draft)
+
+|                  |                                                                    |
+| ---------------- | ------------------------------------------------------------------ |
+| **Phase**        | P4 (and the P3 changes made after A-004 was signed)                |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)                      |
+| **Source**       | Session 2026-12-08; branch `phase/P4-experience`                   |
+| **Sign-off**     | **Pending**                                                        |
+
+### Scope
+
+Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to assign a chat from inside it (task 5), and sensors S-7 (approved snapshots) and S-8 (performance). The owner walkthrough (task 9) and the snapshot approvals are still to come.
+
+### Changes after A-004 was signed (P3, on `main`)
+
+- D-39: a rule the group already has is refused (R-RULE-9, SPEC v0.3.4), `c05559d`.
+- Checks pinned to Claude Code 2.1.339, types and CI aligned, `ec25ca0`.
+- D-40: comparisons with other products dropped from the project's description; history rewritten and the repository recreated, `9257d7b`.
+- P3 merged into `main` as `2abb7fb` (signed, not pushed).
+
+### Findings and evidence
+
+| #   | Finding                                                                                                                           | Evidence (how to repeat)                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | The test kit can't raise a prompt key or a box edit, and can't fake a successful `session.load`; decisions moved to pure functions | F-92; `tests/list.test.tsx`                       |
+| 2   | `validate` refuses `$` passed to a method in any imported file; plain functions pass                                              | F-93; the list rewritten as module functions      |
+| 3   | `validate` warns a `ui.key` hook on the prompt "may take Enter"; the README must say so (P5)                                       | F-94                                              |
+| 4   | An unbound `Ctrl+X` chord ending in a letter reaches `ui.key` whole                                                                | F-95; types doc; walkthrough to confirm           |
+| 5   | Grouping 1,000 sessions took ~10 ms and ran twice per key; done once per open list now                                            | S-8 (`tests/performance.test.ts`)                  |
+| 6   | S-4's private-path check reads the synthetic `/synthetic/home/…` as a home path; snapshots store it as `<HOME>`                     | `sh scripts/check-boundaries.sh` before `b0e8288` |
+
+### Decisions
+
+| ID   | Decision                                                                           | Owner                | Notes                                      |
+| ---- | ---------------------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
+| D-41 | `Ctrl+X G` opens a group picker on the chat under the cursor                         | Proposed by Claude   | Owner to try it in the walkthrough         |
+| —    | SPEC v0.3.5: `/groups` alone opens the list; the text overview is gone              | Brief (task 1)       | Follows from SPEC v0.3 §4.6               |
+| —    | Pink → `magentaBright`, purple → `magenta` in the terminal                           | Claude, to confirm   | No fact maps them; owner checks by eye     |
+
+### Disagreements and owner overrides
+
+- None yet.
+
+### Changes made
+
+- Branch `phase/P4-experience`, 4 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
+- Outside the repo: nothing.
+
+### Sensors run
+
+| Sensor                         | Result                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| S-1 `claude plugin validate .` | Passes with warnings (F-94 among them)                                                                |
+| S-2 `npx tsc -p .`             | Clean                                                                                                |
+| S-3 `claude plugin test .`     | 113 pass                                                                                             |
+| S-4 boundaries                 | Passes                                                                                               |
+| S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
+| S-6 format drift               | Passes                                                                                               |
+| S-7 approved output            | 11 snapshots match; **all pending the owner**                                                        |
+| S-8 performance                | Key p95 1–2 ms (budget 50 ms) over 1,000 sessions; `/groups` open 0.24 s (budget 1.5 s)              |
+| S-9 `/code-review`             | Not yet run: after the walkthrough fixes                                                             |
+
+### Steering loop
+
+No mistake repeated in this session. The two `validate` refusals of `$` passed to a method were one cause (F-93), now a fact.
+
+### Risks and open questions
+
+- What the kit can't test (F-92): a real key at the prompt, the box painted, a successful resume and its toast, whether `/` typed as search opens Claude Code's command menu, the draft after a load. All in the walkthrough.
+- `Ctrl+X G` can be taken by a later Claude Code binding or the person's keybindings (F-95); `/groups add` stays as the fallback.
+
+### Exit criteria (P4)
+
+- [ ] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (resume success only up to the load, F-92)
+- [ ] Snapshots approved by owner
+- [x] R-PERF-1 and R-PERF-2 met
+- [ ] Owner walkthrough done; this entry signed off
