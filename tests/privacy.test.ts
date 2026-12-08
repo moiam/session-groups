@@ -15,6 +15,7 @@ import { fakeStore } from './fixtures/fake-store'
 import { addGroup, addRule, assign, setBack } from '../hooks/store/config'
 import { STORE_KEY, updateConfig } from '../hooks/store/store'
 import { assistantToolUse, attachment, jsonl, userText, userToolResult } from './fixtures/records'
+import { band, bandLines } from './fixtures/band'
 import { startPlugin } from './fixtures/plugin'
 import { CONFIG_ROOT, fixtureTree, PROJECTS, SCENARIOS, SENTINEL } from './fixtures/sessions'
 
@@ -75,7 +76,7 @@ test('S-5: wherever a range cuts a line, no nested content is read as a record',
     const entry: FsEntry | undefined = 'value' in listed ? listed.value[0] : undefined
     if (!entry) throw new Error('no entry')
     const r = await readSessionFile(fakeEngine(tree).$, PROJECTS, '-cut', entry)
-    expect([at, r]).toEqual([at, { session: { id: 'cut', folder: where.cwd, branch: 'cut', title: 'cut', lastActiveMs: 1 } }])
+    expect([at, r]).toEqual([at, { session: { id: 'cut', project: '-cut', folder: where.cwd, branch: 'cut', title: 'cut', lastActiveMs: 1 } }])
     cuts += 1
   }
   expect(cuts).toBeGreaterThan(5)
@@ -109,6 +110,21 @@ test('S-5: the text of every /groups command, run over every sample, holds no se
   ]) {
     texts.push(await p.run(args))
   }
-  expect(texts.filter((t) => t.startsWith('● ')).length).toBe(2) // both overviews listed the sessions
   expect(texts.filter((t) => t.includes(SENTINEL))).toEqual([])
+})
+
+test('S-5: what the list draws over every sample holds no sentinel', async ($, on) => {
+  const first = SCENARIOS[0]
+  if (!first) throw new Error('no scenarios')
+  const p = await startPlugin($, on, { tree: fixtureTree(), sessionId: first.id })
+  // One group holds every chat, and it opens with the list: every row is drawn.
+  await p.run('new All')
+  await p.run('rule All name *')
+  await p.run('')
+  const ui = await $.ui.mount(band(200))
+  const shown = bandLines(await ui.drawn(), true).join('\n')
+  await ui.unmount()
+  const titles = SCENARIOS.flatMap((s) => (s.expected ? [s.expected.title] : []))
+  expect(titles.filter((t) => !shown.includes(t))).toEqual([])
+  expect(shown.includes(SENTINEL)).toBe(false)
 })

@@ -60,6 +60,18 @@ export function decodeProjectFolder(name: string): string {
   return name.replace(/-/g, '/')
 }
 
+/**
+ * The project a session's transcript is saved under: the name of the folder
+ * that holds the file, as `Session.project` names it. `undefined` for an
+ * empty path (a session that keeps no transcript).
+ */
+export function projectOfTranscript(transcriptPath: string): string | undefined {
+  const parts = transcriptPath.split('/').filter((p) => p !== '')
+  parts.pop()
+
+  return parts.pop()
+}
+
 /** The metadata in `lines`, or why the session is skipped. */
 export function summarize(lines: readonly string[], isWhole: boolean, id: string, projectFolder: string, mtimeMs: number): SessionRead {
   let folder: string | undefined
@@ -93,6 +105,7 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
 
   const session: Session = {
     id,
+    project: projectFolder,
     folder: folder ?? decodeProjectFolder(projectFolder),
     title: customTitle ?? aiTitle ?? id.slice(0, 8),
     lastActiveMs: mtimeMs,

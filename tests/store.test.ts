@@ -40,7 +40,7 @@ function withGroups(...names: string[]): StoredConfig {
   return names.reduce((c, n) => ok(addGroup(c, n)), emptyConfig())
 }
 
-const session = (id: string, over: Partial<Session> = {}): Session => ({ id, folder: '/synthetic/work/api', branch: 'main', title: id, lastActiveMs: 1, ...over })
+const session = (id: string, over: Partial<Session> = {}): Session => ({ id, project: '-p', folder: '/synthetic/work/api', branch: 'main', title: id, lastActiveMs: 1, ...over })
 
 test('R-GRP-1: a group has a name of 1 to 40 characters, no tabs or newlines, unique ignoring case', () => {
   const c = withGroups('Backend')

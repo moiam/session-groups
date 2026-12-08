@@ -44,6 +44,8 @@ export const NOTES = { dir: '-synthetic-work-notes-v2', cwd: '/synthetic/work/no
 /** What the reader returns for a session (R-SES-2). `branch` absent = none. */
 export interface ExpectedSession {
   id: string
+  /** The scenario's project folder: filled in by `scenario()`. */
+  project: string
   folder: string
   folderIsGuess?: true
   branch?: string
@@ -88,10 +90,12 @@ function bulk(where: Where, bytes: number): JsonRecord[] {
   return out
 }
 
-function scenario(s: Omit<Scenario, 'text'> & { records: JsonRecord[]; text?: string }): Scenario {
-  const { records, text, ...rest } = s
+function scenario(s: Omit<Scenario, 'text' | 'expected'> & { records: JsonRecord[]; text?: string; expected?: Omit<ExpectedSession, 'project'> }): Scenario {
+  const { records, text, expected, ...rest } = s
+  const out: Scenario = { ...rest, text: text ?? jsonl(records) }
+  if (expected) out.expected = { ...expected, project: rest.project }
 
-  return { ...rest, text: text ?? jsonl(records) }
+  return out
 }
 
 // --- R-SES-2: every field from its source --------------------------------

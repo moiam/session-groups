@@ -1,6 +1,6 @@
 # P4: Experience (the grouped list)
 
-**Status:** ⚪ Not started · **Branch:** `phase/P4-experience`
+**Status:** 🔵 In progress (started 2026-12-08) · **Branch:** `phase/P4-experience`
 
 ## Goal
 What the user sees: the `/groups` list in the band above the prompt, keyboard-driven from the moment it opens, with headers, collapse, search in the prompt box, Enter-to-resume and a way back. No session titles are changed (D-33).

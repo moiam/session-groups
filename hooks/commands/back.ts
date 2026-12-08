@@ -1,0 +1,65 @@
+// `/groups back` (R-PNL-11, D-22): returns to the chat left from the list.
+//
+// A command can't swap the conversation its own hook is answering
+// (`session.load` rejects from `command.run`), but a load started once the
+// hook has returned resumes (F-57). So the command answers first, and the
+// load runs a moment later; how it went is told in a toast.
+
+import type { EngineInterface } from 'claude-code'
+
+import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
+import { resumeCommand } from '../sessions/resume'
+import { setBack } from '../store/config'
+import { readConfig, updateConfig } from '../store/store'
+
+/** How long the load waits for the command's hook to have returned (F-57: 300 ms worked 2/2). */
+export const BACK_DELAY_MS = 300
+
+const q = (text: string) => `«${text}»`
+
+export const BACK_BUSY_TEXT = 'Could not go back now: Claude Code waits while Claude responds or a dialog is open. Run /groups back again then.'
+
+/** The text `/groups back` shows; the load itself starts after the hook returns. */
+export async function goBack($: EngineInterface): Promise<string> {
+  const { config } = await readConfig($)
+  const backId = config.back?.sessionId
+  if (backId === undefined) return 'Nothing to go back to yet: resume a chat from the /groups list first, and /groups back returns here.'
+  const currentId = await $.session.id()
+  if (backId === currentId) return 'This is the chat /groups back returns to.'
+
+  const dir = await claudeConfigDir($)
+  const sessions = dir === undefined ? [] : await readSessions($, dir)
+  const target = sessions.find((s) => s.id === backId)
+  let project: string | undefined
+  try {
+    project = projectOfTranscript((await $.session.info()).transcriptPath)
+  } catch {
+    project = undefined
+  }
+  // R-PNL-7: another project's chat can't be loaded here.
+  if (target && project !== undefined && target.project !== project) return `${q(target.title)} is in another folder. To go back to it, run: ${resumeCommand(target)}`
+
+  const title = target ? q(target.title) : 'the chat you left'
+  const from = sessions.find((s) => s.id === currentId)
+  const load = async () => {
+    await $.clock.sleep(BACK_DELAY_MS)
+    try {
+      const result = await $.session.load({ id: backId })
+      if (result.skip !== undefined) {
+        $.ui.toast(`Not back: ${result.skip}`)
+
+        return
+      }
+    } catch {
+      $.ui.toast(BACK_BUSY_TEXT)
+
+      return
+    }
+    // The way back now leads to the chat just left, so back goes to and fro.
+    await updateConfig($, (c) => setBack(c, currentId))
+    $.ui.toast(`Back in ${title}. /groups back returns to ${from ? q(from.title) : 'the chat you left'}.`)
+  }
+  void load().catch(() => $.ui.toast(BACK_BUSY_TEXT))
+
+  return `Going back to ${title}…`
+}

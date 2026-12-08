@@ -1,18 +1,14 @@
-// `/groups` run: one parsed command in, the text to show out (SPEC §4.6).
-// Text only in P3; the grouped list in the band above the prompt is P4.
+// `/groups <subcommand>` run: one parsed command in, the text to show out
+// (SPEC §4.6). `/groups` alone opens the list (hooks/ui/, wired in register.tsx).
 // Store errors become one-line messages with an example (R-CMD-1).
 
 import type { EngineInterface } from 'claude-code'
 
 import type { Group, StoredConfig } from '../../types'
-import { bucketSessions } from '../rules/match'
-import { claudeConfigDir, readSessions } from '../sessions/read'
 import { addGroup, addRule, assign, deleteGroupById, findGroup, MAX_NAME_LENGTH, MAX_PATTERN_LENGTH, moveGroup, recolorGroup, samePattern, removeRule, renameGroup, unassign, type Change, type ConfigError } from '../store/config'
 import { readConfig, updateConfig, type StoreError } from '../store/store'
+import { goBack } from './back'
 import { EXAMPLES, parseCommand, type Command } from './parse'
-
-/** Titles shown per group in the text overview. */
-const OVERVIEW_TITLES = 5
 
 const q = (name: string) => `«${name}»`
 
@@ -77,27 +73,6 @@ function ruleLines(group: Group): string {
   return `${q(group.name)}: ${group.rules.map((r, i) => `${i + 1}. ${r.kind} ${r.pattern}`).join('  ')}`
 }
 
-async function overview($: EngineInterface): Promise<string> {
-  const { config } = await readConfig($)
-  if (config.groups.length === 0) {
-    return `No groups yet. Create one with ${EXAMPLES.new}, then add rules (${EXAMPLES.rule}) or put this chat in it (${EXAMPLES.add}).`
-  }
-  const dir = await claudeConfigDir($)
-  const sessions = dir === undefined ? [] : await readSessions($, dir)
-  const home = await $.env.get('HOME')
-  const current = await $.session.id()
-  const lines: string[] = []
-  for (const bucket of bucketSessions(sessions, config.groups, config.assignments, home)) {
-    const head = bucket.group ? `● ${bucket.group.name} (${bucket.group.color})` : '  Ungrouped'
-    lines.push(`${head}: ${bucket.sessions.length} chat${bucket.sessions.length === 1 ? '' : 's'}`)
-    // Fewer than 4 leading spaces: markdown never takes a row for a code block (F-91).
-    for (const s of bucket.sessions.slice(0, OVERVIEW_TITLES)) lines.push(`${s.id === current ? ' ◆' : '  '} ${s.title}${s.branch ? ` · ${s.branch}` : ''}`)
-    if (bucket.sessions.length > OVERVIEW_TITLES) lines.push(`   … ${bucket.sessions.length - OVERVIEW_TITLES} more`)
-  }
-
-  return lines.join('\n')
-}
-
 /** Asks before deleting (SPEC §4.6); a dismissed or failed ask deletes nothing. */
 async function confirmDelete($: EngineInterface, group: Group, config: StoredConfig): Promise<boolean> {
   const assigned = Object.values(config.assignments).filter((id) => id === group.id).length
@@ -117,7 +92,8 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
 
   switch (command.kind) {
     case 'overview':
-      return overview($)
+      // register.tsx opens the list for /groups alone; this text is never shown there.
+      return 'The /groups list opens above the prompt.'
     case 'new':
       return change($, command, (c) => addGroup(c, command.name, command.color), (c) => {
         const g = c.groups[c.groups.length - 1]
@@ -154,7 +130,7 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
       return change($, command, (c) => unassign(c, id), () => 'This chat is back with the rules.')
     }
     case 'back':
-      return 'Nothing to go back to yet: /groups back returns to the chat you left from the grouped list, which comes in a later version.'
+      return goBack($)
     case 'color':
       return change($, command, (c) => recolorGroup(c, command.group, command.color), (c) => `${q(findGroup(c, command.group)?.name ?? command.group)} is now ${command.color}.`)
     case 'rename':

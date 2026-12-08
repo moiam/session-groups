@@ -1,13 +1,14 @@
 // Starts the plugin under `claude plugin test` with everything beneath it
 // answered from memory: the synthetic config folder (fake-fs), the store and
-// the environment (the kit's `mock`), the session ID, and the delete dialog.
+// the environment and the clock (the kit's `mock`), the session (its ID,
+// folder, transcript and loads), the prompt box, and the delete dialog.
 // Then `/groups <args>` runs through the engine as a person's would.
 
 import type { CommandSpec, On } from 'claude-code'
-import { mock, type Engine } from 'claude-code/testing'
+import { mock, type Engine, type MockClock } from 'claude-code/testing'
 
 import { serveFakeFs, type FakeFs, type FakeTree } from './fake-fs'
-import { CONFIG_ROOT } from './sessions'
+import { API, CONFIG_ROOT, PROJECTS } from './sessions'
 
 export const HOME = '/synthetic/home'
 
@@ -23,6 +24,11 @@ export interface Started {
   /** Every toast the plugin showed. */
   toasts: string[]
   fs: FakeFs
+  clock: MockClock
+  /** Every `$.session.load` the plugin asked for, by id. */
+  loads: string[]
+  /** The prompt box as the plugin last left it ($.prompt.fill). */
+  box: { text: string; cursor: number }
 }
 
 export interface StartOptions {
@@ -34,14 +40,40 @@ export interface StartOptions {
   answer?: () => string | undefined | Promise<string | undefined>
   /** Refuse the registration of /groups, as for a name already taken. */
   refuseRegistration?: boolean
+  /** Where the chat stands (`$.session.cwd()`); its transcript is under the matching project. */
+  cwd?: { dir: string; cwd: string }
+  /** How `$.session.load` is refused: rejects as under a turn (the default), or skips with a reason (F-92). */
+  load?: 'rejects' | { skip: string }
+  /** The clock's time at the start. */
+  now?: number
 }
 
 export async function startPlugin($: Engine, on: On, options: StartOptions): Promise<Started> {
-  const started: Omit<Started, 'run' | 'fs'> = { answers: [], registered: [], asked: [], toasts: [] }
+  const started: Omit<Started, 'run' | 'fs' | 'clock'> = { answers: [], registered: [], asked: [], toasts: [], loads: [], box: { text: '', cursor: 0 } }
   mock.store(on, options.store ?? {})
   mock.env(on, { HOME, CLAUDE_CONFIG_DIR: CONFIG_ROOT })
+  const clock = mock.clock(on, { now: options.now ?? Date.UTC(2026, 10, 21, 12) })
   const fs = serveFakeFs(on, options.tree)
-  on('session.id', () => ({ value: options.sessionId ?? 'chat-current' }))
+  const where = options.cwd ?? API
+  const sessionId = options.sessionId ?? 'chat-current'
+  on('session.id', () => ({ value: sessionId }))
+  on('session.cwd', () => ({ value: where.cwd }))
+  on('session.info', () => ({ value: { transcriptPath: `${PROJECTS}/${where.dir}/${sessionId}.jsonl`, platform: 'darwin' } }) as never)
+  // A load can't succeed under the kit: a hook may answer only the { id }
+  // next() gave, and nothing beneath answers it (F-92). So every load here is
+  // recorded and then refused, by a throw (as under a turn) or a { skip }.
+  on('session.load', (_, e) => {
+    started.loads.push(e.id ?? '')
+    const how = options.load ?? 'rejects'
+    if (how === 'rejects') throw new Error('session.load: a turn is running')
+
+    return { skip: how.skip }
+  })
+  on('prompt.fill', (_, e) => {
+    started.box = { text: e.text, cursor: e.text.length }
+
+    return { isFilled: true }
+  })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('command.register', (_, e) => {
     if (options.refuseRegistration) return { deny: `/${e.name} is taken` }
@@ -73,5 +105,5 @@ export async function startPlugin($: Engine, on: On, options: StartOptions): Pro
     return (answer.text ?? '').replace(/\\(.)/g, '$1')
   }
 
-  return { ...started, run, fs }
+  return Object.assign(started, { run, fs, clock })
 }

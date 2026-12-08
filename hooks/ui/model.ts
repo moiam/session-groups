@@ -1,0 +1,435 @@
+// The /groups list as plain data (SPEC §4.5, R-PNL-2 to R-PNL-5, R-PNL-9 to
+// R-PNL-11, R-CLR-1 to R-CLR-3). Pure: what the list holds and where the
+// cursor goes, from plain values in to plain values out. list.ts holds the
+// state and talks to the engine; draw.tsx turns lines into elements.
+//
+// The list draws only the rows that fit the band (a window that follows the
+// cursor), so the band never scrolls a tree of its own and the tree stays small
+// with any number of sessions (R-PERF-1, R-PERF-2).
+
+import type { Assignments, Group, Session } from '../../types'
+import { bucketSessions, groupOf } from '../rules/match'
+
+export type MarkerStyle = 'symbols' | 'emoji'
+
+/** What the list is built from: read once when it opens (list.ts). */
+export interface ListData {
+  /** Newest first (R-PNL-3). */
+  sessions: readonly Session[]
+  groups: readonly Group[]
+  assignments: Assignments
+  home: string | undefined
+  /** The chat the list was opened in. */
+  currentId: string
+  /** Its project (Session.project); `undefined` when unknown. */
+  currentProject: string | undefined
+  /** Where the session stands. */
+  currentFolder: string
+  /** The chat `/groups back` returns to, if any (R-PNL-11). */
+  backId: string | undefined
+  /** Milliseconds since the epoch, for relative times. */
+  now: number
+  markerStyle: MarkerStyle
+}
+
+/** A line under the search field, until the next key. */
+export interface Notice {
+  text: string
+  tone: 'info' | 'warning'
+}
+
+/** What changes while the list is open. Collapse state is never stored (R-PNL-5, D-37). */
+export interface ListState {
+  /** Buckets shown open while the search is empty: a group's ID, or UNGROUPED. */
+  expanded: ReadonlySet<string>
+  /** The prompt box's draft (R-PNL-9). */
+  search: string
+  /** Where the caret stands in `search`. */
+  caret: number
+  /** The key of the item under the cursor. */
+  cursor: string | undefined
+  /** The first body line shown (the window over the list). */
+  top: number
+  notice: Notice | undefined
+}
+
+export const UNGROUPED = 'ungrouped'
+export const BACK_KEY = 'back'
+
+export type Item =
+  | { kind: 'back'; key: typeof BACK_KEY; sessionId: string; session: Session | undefined }
+  | { kind: 'group'; key: string; bucket: string; group: Group | undefined; count: number; isExpanded: boolean }
+  | {
+      kind: 'chat'
+      key: string
+      bucket: string
+      group: Group | undefined
+      session: Session
+      /** 1–9, then 0 for the 10th, while the search is empty (R-PNL-4, D-26). */
+      number: number | undefined
+      isCurrent: boolean
+      /** Saved under another project: resumed with a command, not in place (R-PNL-7). */
+      isElsewhere: boolean
+    }
+
+export type BodyLine = { kind: 'item'; item: Item } | { kind: 'blank'; key: string } | { kind: 'no-match' } | { kind: 'no-groups' }
+
+export interface View {
+  /** Every line of the list body, before the window. */
+  body: BodyLine[]
+  /** The items the cursor can stop on, in order. */
+  items: Item[]
+}
+
+// --- Building ------------------------------------------------------------------
+
+const groupKey = (bucket: string) => `group:${bucket}`
+const chatKey = (id: string) => `chat:${id}`
+
+/** Whether `s` is saved under another project than the current chat (R-PNL-7). */
+export function isElsewhere(s: Session, data: ListData): boolean {
+  return data.currentProject !== undefined ? s.project !== data.currentProject : s.folder !== data.currentFolder
+}
+
+/** The search as matched: one line, ignoring case and the spaces around it (R-PNL-9). */
+export function searchTerm(search: string): string {
+  return search.replace(/\s+/g, ' ').trim().toLowerCase()
+}
+
+/** Whether a session matches the search by title, group name, folder or branch (R-PNL-9). */
+export function matches(term: string, s: Session, group: Group | undefined): boolean {
+  if (term === '') return true
+
+  return [s.title, group?.name ?? '', s.folder, s.branch ?? ''].some((field) => field.toLowerCase().includes(term))
+}
+
+/** The list's body and its items, for the data and state given. */
+export function buildView(data: ListData, state: ListState): View {
+  const body: BodyLine[] = []
+  const items: Item[] = []
+  const push = (item: Item) => {
+    body.push({ kind: 'item', item })
+    items.push(item)
+  }
+  const term = searchTerm(state.search)
+
+  // R-PNL-11: the first row goes back, while the search is empty.
+  if (term === '' && data.backId !== undefined && data.backId !== data.currentId) {
+    const backId = data.backId
+    push({ kind: 'back', key: BACK_KEY, sessionId: backId, session: data.sessions.find((s) => s.id === backId) })
+  }
+
+  // R-PNL-10: no groups, one line on how to make some.
+  if (data.groups.length === 0) {
+    body.push({ kind: 'no-groups' })
+
+    return { body, items }
+  }
+
+  let shown = 0
+  for (const bucket of bucketSessions(data.sessions, data.groups, data.assignments, data.home)) {
+    const id = bucket.group?.id ?? UNGROUPED
+    const sessions = bucket.sessions.filter((s) => matches(term, s, bucket.group))
+    // While searching, only groups with a match are listed, open (R-PNL-9).
+    if (term !== '' && sessions.length === 0) continue
+    const isExpanded = term !== '' || state.expanded.has(id)
+    // R-CLR-3: a blank line before each group.
+    body.push({ kind: 'blank', key: `blank:${id}` })
+    push({ kind: 'group', key: groupKey(id), bucket: id, group: bucket.group, count: sessions.length, isExpanded })
+    shown += 1
+    if (!isExpanded) continue
+    sessions.forEach((session, i) => {
+      push({
+        kind: 'chat',
+        key: chatKey(session.id),
+        bucket: id,
+        group: bucket.group,
+        session,
+        number: term === '' && i < 10 ? (i + 1) % 10 : undefined,
+        isCurrent: session.id === data.currentId,
+        isElsewhere: isElsewhere(session, data),
+      })
+    })
+  }
+  if (term !== '' && shown === 0) body.push({ kind: 'no-match' })
+
+  return { body, items }
+}
+
+/**
+ * The state the list opens in (R-PNL-5, D-27): only the group holding the
+ * current chat is open, and the cursor is on that chat.
+ */
+export function initialState(data: ListData): ListState {
+  const current = data.sessions.find((s) => s.id === data.currentId)
+  const expanded = new Set<string>()
+  if (current) expanded.add(groupOf(current, data.groups, data.assignments, data.home)?.id ?? UNGROUPED)
+  const state: ListState = { expanded, search: '', caret: 0, cursor: undefined, top: 0, notice: undefined }
+  const view = buildView(data, state)
+  const onCurrent = view.items.find((i) => i.key === chatKey(data.currentId))
+
+  return { ...state, cursor: (onCurrent ?? view.items[0])?.key }
+}
+
+// --- Moving --------------------------------------------------------------------
+
+function indexOf(view: View, key: string | undefined): number {
+  return view.items.findIndex((i) => i.key === key)
+}
+
+/** The item under the cursor, or the first one when the cursor's item is gone. */
+export function cursorItem(view: View, state: ListState): Item | undefined {
+  return view.items[indexOf(view, state.cursor)] ?? view.items[0]
+}
+
+/** `↑`/`↓` (and page keys): the cursor moves `by` items, stopping at the ends (R-PNL-4). */
+export function moveCursor(view: View, state: ListState, by: number): ListState {
+  if (view.items.length === 0) return state
+  const at = Math.max(0, indexOf(view, state.cursor))
+  const to = Math.min(view.items.length - 1, Math.max(0, at + by))
+
+  return { ...state, cursor: view.items[to]?.key }
+}
+
+/** `Tab` (`Shift+Tab` back): the cursor jumps to the next group's header, round to the first (R-PNL-4). */
+export function jumpGroup(view: View, state: ListState, direction: 1 | -1): ListState {
+  const headers = view.items.filter((i) => i.kind === 'group')
+  if (headers.length === 0) return state
+  const at = Math.max(0, indexOf(view, state.cursor))
+  const ordered = direction === 1 ? headers : [...headers].reverse()
+  const next = ordered.find((h) => (direction === 1 ? indexOf(view, h.key) > at : indexOf(view, h.key) < at)) ?? ordered[0]
+
+  return { ...state, cursor: next?.key }
+}
+
+function withBucket(state: ListState, bucket: string, isOpen: boolean): ListState {
+  const expanded = new Set(state.expanded)
+  if (isOpen) expanded.add(bucket)
+  else expanded.delete(bucket)
+
+  return { ...state, expanded }
+}
+
+/** `←`: closes the cursor's group; from a chat, the cursor goes to its header (R-PNL-4). */
+export function collapse(view: View, state: ListState): ListState {
+  const item = cursorItem(view, state)
+  if (!item || item.kind === 'back') return state
+
+  return { ...withBucket(state, item.bucket, false), cursor: groupKey(item.bucket) }
+}
+
+/** `→`: opens the group under the cursor (R-PNL-4). */
+export function expand(view: View, state: ListState): ListState {
+  const item = cursorItem(view, state)
+
+  return item?.kind === 'group' ? withBucket(state, item.bucket, true) : state
+}
+
+/** `Enter` on a header opens or closes its group (R-PNL-4). */
+export function toggle(state: ListState, item: Item & { kind: 'group' }): ListState {
+  return withBucket(state, item.bucket, !item.isExpanded)
+}
+
+/**
+ * The chat a digit picks: the n-th of the cursor's group, `0` the 10th
+ * (R-PNL-4, D-26). Only in an open group, while the search is empty.
+ */
+export function pickByNumber(view: View, state: ListState, digit: number): (Item & { kind: 'chat' }) | undefined {
+  const item = cursorItem(view, state)
+  if (!item || item.kind === 'back') return undefined
+
+  return view.items.find((i): i is Item & { kind: 'chat' } => i.kind === 'chat' && i.bucket === item.bucket && i.number === digit)
+}
+
+/** After the search changed: the cursor goes to the first chat that matches, else the first item. */
+export function cursorToFirstMatch(view: View, state: ListState): ListState {
+  const first = view.items.find((i) => i.kind === 'chat') ?? view.items[0]
+
+  return { ...state, cursor: first?.key, top: 0 }
+}
+
+// --- The window ----------------------------------------------------------------
+
+/** The body line index of the cursor's item, or 0. */
+function cursorLine(view: View, state: ListState): number {
+  const at = view.body.findIndex((l) => l.kind === 'item' && l.item.key === state.cursor)
+
+  return at < 0 ? 0 : at
+}
+
+export interface Window {
+  /** The first body line shown. */
+  top: number
+  /** How many body lines are shown. */
+  rows: number
+  /** Lines hidden above and below. */
+  above: number
+  below: number
+}
+
+/**
+ * The window over the body that keeps the cursor in view, moving the least
+ * from `state.top`. `rows` is the room the band leaves for the body.
+ */
+export function windowOver(view: View, state: ListState, rows: number): Window {
+  const total = view.body.length
+  const room = Math.max(1, rows)
+  if (total <= room) return { top: 0, rows: total, above: 0, below: 0 }
+  // One line goes to the "more" count.
+  const shown = Math.max(1, room - 1)
+  let top = Math.min(Math.max(0, state.top), total - shown)
+  let line = cursorLine(view, state)
+  // A group's blank line comes with its header when scrolling up to it.
+  if (line > 0 && view.body[line - 1]?.kind === 'blank') line -= 1
+  if (line < top) top = line
+  const cursorAt = cursorLine(view, state)
+  if (cursorAt >= top + shown) top = cursorAt - shown + 1
+
+  return { top, rows: shown, above: top, below: total - top - shown }
+}
+
+// --- Text ----------------------------------------------------------------------
+
+/** "now", "5m ago", "3h ago", "2d ago", "3w ago", "4mo ago", "2y ago" (R-PNL-3). */
+export function relativeTime(thenMs: number, nowMs: number): string {
+  const s = Math.max(0, Math.floor((nowMs - thenMs) / 1000))
+  if (s < 60) return 'now'
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  const d = Math.floor(h / 24)
+  if (d < 7) return `${d}d ago`
+  if (d < 30) return `${Math.floor(d / 7)}w ago`
+  if (d < 365) return `${Math.floor(d / 30)}mo ago`
+
+  return `${Math.floor(d / 365)}y ago`
+}
+
+/** A folder as shown: the home folder as `~`. */
+export function shortFolder(folder: string, home: string | undefined): string {
+  if (home === undefined || home === '') return folder
+  const h = home.replace(/\/+$/, '')
+  if (folder === h) return '~'
+
+  return folder.startsWith(`${h}/`) ? `~${folder.slice(h.length)}` : folder
+}
+
+// --- Keys and search (pure decisions; list.ts carries them out) -----------------
+
+/** What the band last said that the keys depend on. */
+export interface Band {
+  maxRows: number
+  /** A model turn is running (R-PNL-8). */
+  isWorking: boolean
+}
+
+/** What a key at the prompt does while the list is open. */
+export type KeyOutcome =
+  /** Claude Code's editor takes it: it edits the search (R-PNL-9). */
+  | { kind: 'pass' }
+  /** The list takes it; the state to show. */
+  | { kind: 'state'; state: ListState }
+  /** `Esc`: close and clear the search. */
+  | { kind: 'close' }
+  /** Resume this chat, or say why not (resumePlan). */
+  | { kind: 'resume'; id: string; session: Session | undefined }
+
+/** Rows `PageUp`/`PageDown` move: about a window's worth. */
+export function pageSize(band: Band): number {
+  return Math.max(1, band.maxRows - 7)
+}
+
+function activate(state: ListState, item: Item | undefined): KeyOutcome {
+  if (!item) return { kind: 'state', state }
+  if (item.kind === 'group') return { kind: 'state', state: toggle(state, item) }
+  if (item.kind === 'back') return { kind: 'resume', id: item.sessionId, session: item.session }
+
+  return { kind: 'resume', id: item.session.id, session: item.session }
+}
+
+/**
+ * What a key does (R-PNL-4, R-PNL-9, D-26): `↑↓` move, `Enter` opens a group
+ * or resumes, `←→` fold while the search is empty (else they move the caret),
+ * `Tab` jumps to the next group, digits pick in the cursor's group while the
+ * search is empty, `Esc` closes. Any other key, and any key with Ctrl or
+ * Meta, is Claude Code's: it edits the search.
+ */
+export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
+  if (key.ctrl || key.meta) return { kind: 'pass' }
+  const view = buildView(data, state)
+  const isSearching = state.search !== ''
+  const moved = (s: ListState): KeyOutcome => ({ kind: 'state', state: { ...s, notice: undefined } })
+
+  switch (key.key) {
+    case 'up':
+      return moved(moveCursor(view, state, -1))
+    case 'down':
+      return moved(moveCursor(view, state, 1))
+    case 'pageup':
+      return moved(moveCursor(view, state, -pageSize(band)))
+    case 'pagedown':
+      return moved(moveCursor(view, state, pageSize(band)))
+    case 'tab':
+      return moved(jumpGroup(view, state, key.shift ? -1 : 1))
+    case 'escape':
+      return { kind: 'close' }
+    case 'return': {
+      const out = activate(state, cursorItem(view, state))
+
+      return out.kind === 'state' ? moved(out.state) : out
+    }
+    case 'left':
+      return isSearching ? { kind: 'pass' } : moved(collapse(view, state))
+    case 'right':
+      return isSearching ? { kind: 'pass' } : moved(expand(view, state))
+  }
+  if (!isSearching && /^[0-9]$/.test(key.key)) {
+    const item = pickByNumber(view, state, Number(key.key))
+
+    return item ? activate(state, item) : { kind: 'state', state }
+  }
+
+  return { kind: 'pass' }
+}
+
+/**
+ * The state once the prompt box holds `text` with the caret at `caret`
+ * (R-PNL-9). A changed search puts the cursor on the first match; back to
+ * empty, on the current chat when it shows.
+ */
+export function withSearch(data: ListData, state: ListState, text: string, caret: number): ListState {
+  if (text === state.search) return { ...state, caret }
+  let next: ListState = { ...state, search: text, caret, notice: undefined }
+  const view = buildView(data, next)
+  next = cursorToFirstMatch(view, next)
+  const current = chatKey(data.currentId)
+  if (text === '' && view.items.some((i) => i.key === current)) next = { ...next, cursor: current }
+
+  return next
+}
+
+export const BUSY_TEXT = 'Claude is still responding: resuming waits until the turn ends. Press Enter again then.'
+export const LOAD_FAILED_TEXT = 'Claude Code did not resume that chat now (it waits while Claude responds or a dialog is open). Try again in a moment.'
+
+/** What resuming a chat comes to (R-PNL-6 to R-PNL-8). */
+export type ResumePlan =
+  /** The chat you are in: the list just closes. */
+  | { kind: 'close' }
+  /** A line in the list instead: another project's command, or busy. */
+  | { kind: 'notice'; notice: Notice }
+  /** `$.session.load` it in place. */
+  | { kind: 'load'; id: string }
+
+/** The quotes around a title or a group name in notices. */
+export const quote = (text: string) => `«${text}»`
+
+export function resumePlan(data: ListData, id: string, session: Session | undefined, band: Band, command: (s: Session) => string): ResumePlan {
+  if (id === data.currentId) return { kind: 'close' }
+  // R-PNL-7: $.session.load refuses another project's chat (F-64).
+  if (session && isElsewhere(session, data)) return { kind: 'notice', notice: { tone: 'info', text: `${quote(session.title)} is in another folder. To resume it, run: ${command(session)}` } }
+  // R-PNL-8: never a silent failure while Claude responds.
+  if (band.isWorking) return { kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } }
+
+  return { kind: 'load', id }
+}
