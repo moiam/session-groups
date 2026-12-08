@@ -16,7 +16,7 @@ async function registerCommand($: EngineInterface): Promise<void> {
       isTerminalOnly: true,
     })
   } catch {
-    $.ui.toast('Session Groups could not add /groups: another command has that name.')
+    $.ui.toast('Session Groups could not add the /groups command.')
   }
 }
 

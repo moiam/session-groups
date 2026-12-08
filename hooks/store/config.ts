@@ -215,6 +215,17 @@ export function deleteGroup(config: StoredConfig, name: string): Change {
   return { config: { ...withGroups(config, config.groups.filter((g) => g.id !== group.id)), assignments } }
 }
 
+/**
+ * Deletes the group with ID `id`, whatever it is called now: a delete the
+ * person confirmed acts on the group they were asked about, even if another
+ * session renamed it or gave its old name to a new group meanwhile.
+ */
+export function deleteGroupById(config: StoredConfig, id: string): Change {
+  const group = config.groups.find((g) => g.id === id)
+
+  return group ? deleteGroup(config, group.name) : { error: 'no-such-group' }
+}
+
 export function addRule(config: StoredConfig, name: string, kind: RuleKind, pattern: string): Change {
   const clean = pattern.trim()
 

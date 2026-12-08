@@ -16,6 +16,8 @@ export interface FakeStore {
   beforeSet?: () => void
   /** `set` calls to reject, as when the store's lock isn't free in time. */
   failSets: number
+  /** Versioned `get` calls to reject: a versioned read may write, so it can meet the lock (types). */
+  failVersionedGets: number
 }
 
 export function fakeStore(entries: Readonly<Record<string, unknown>> = {}): FakeStore {
@@ -30,12 +32,16 @@ export function fakeStore(entries: Readonly<Record<string, unknown>> = {}): Fake
   }
   for (const [k, v] of Object.entries(entries)) put(k, v)
 
-  const store: FakeStore = { $: undefined as unknown as EngineInterface, data, writes: [], failSets: 0 }
+  const store: FakeStore = { $: undefined as unknown as EngineInterface, data, writes: [], failSets: 0, failVersionedGets: 0 }
   const fake = {
     store: {
       get: async (key: string, options?: { isVersioned: true }) => {
         const value = copy(data.get(key))
         if (!options?.isVersioned) return value
+        if (store.failVersionedGets > 0) {
+          store.failVersionedGets -= 1
+          throw new Error('store lock not free in time')
+        }
         const version = versions.get(key) ?? 0
 
         return data.has(key) ? { value, version } : { version }

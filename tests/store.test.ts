@@ -215,6 +215,12 @@ test('a store that stays locked or contended gives up with "busy", writing nothi
   locked.failSets = 99
   expect(await updateConfig(locked.$, (c) => addGroup(c, 'A'))).toEqual({ error: 'busy' })
   expect(locked.writes).toEqual([])
+  // A versioned read that meets the lock is tried again, not given up on (review).
+  const readLocked = fakeStore()
+  readLocked.failVersionedGets = 2
+  expect('config' in (await updateConfig(readLocked.$, (c) => addGroup(c, 'A')))).toBe(true)
+  readLocked.failVersionedGets = 99
+  expect(await updateConfig(readLocked.$, (c) => addGroup(c, 'B'))).toEqual({ error: 'busy' })
   // A lock that frees up after a try is fine.
   const once = fakeStore()
   once.failSets = 1

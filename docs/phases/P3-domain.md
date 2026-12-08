@@ -41,7 +41,7 @@ S-1 to S-6; S-9.
 - **Claude Code 2.1.339:** the owner's CLI updated during P3 (types, facts and CI are on 2.1.337). Reload the types (`claude --plugin-dir .`) and raise the CI pin together, on purpose (F-77), at a phase start.
 
 ## Notes for next session
-- P3 is done but for the owner's sign-off of audit entry A-004. After sign-off: mark P3 done in WORKFLOW.md, push `phase/P3-domain` (ask first), and start P4 from its brief.
+- S-9 review done and its 7 findings fixed (A-004). P3 is done but for the owner's sign-off of audit entry A-004. After sign-off: mark P3 done in WORKFLOW.md, push `phase/P3-domain` (ask first), and start P4 from its brief.
 - The owner's test groups (Backend, "Proyectos personales") stay in the real store; they're useful for trying P4.
 - Command tests go through `tests/fixtures/plugin.ts` (`startPlugin`), which answers everything beneath the plugin: `$.fs`, store, env, `session.id`, registration, toasts and the AskUserQuestion dialog. New engine calls in the plugin need an answer added there (F-81, F-89).
 - Command text is markdown (F-91): any new output goes through `runGroups`, which `register.tsx` escapes; text shown elsewhere (the P4 list, toasts) has its own rules, so check them.

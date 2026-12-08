@@ -3,9 +3,12 @@
 
 import { expect, test } from 'claude-code/testing'
 
-import { claudeConfigDir, decodeProjectFolder, HEAD_BYTES, readSessionFile, readSessions, summarize, TAIL_BYTES } from '../hooks/sessions/read'
+import type { FsEntry } from 'claude-code'
+
+import { claudeConfigDir, decodeProjectFolder, HEAD_BYTES, MAX_HEAD_BYTES, readSessionFile, readSessions, summarize, TAIL_BYTES } from '../hooks/sessions/read'
 import { METADATA_KEYS, pickTopLevel } from '../hooks/sessions/scan'
-import { fakeEngine } from './fixtures/fake-fs'
+import { byteLength, fakeEngine, listTree, type FakeNode } from './fixtures/fake-fs'
+import { assistantText, attachment, customTitle, jsonl, userText } from './fixtures/records'
 import { CONFIG_ROOT, fixtureTree, HEAD_BYTES as FIXTURE_HEAD, NOTES, PROJECTS, SCENARIOS, SENTINEL, TAIL_BYTES as FIXTURE_TAIL } from './fixtures/sessions'
 
 const expectedSessions = SCENARIOS.flatMap((s) => (s.expected ? [s.expected] : [])).sort((a, b) => b.lastActiveMs - a.lastActiveMs)
@@ -109,8 +112,9 @@ test('R-PERF-3: large files are read in two ranges, a head and a tail, never who
   await readSessions($, CONFIG_ROOT)
   for (const s of SCENARIOS.filter((x) => x.rules.includes('R-PERF-3'))) {
     const reads = log.reads.filter((r) => r.path.endsWith(`/${s.id}.jsonl`))
-    expect(reads.map((r) => [r.offset === 0 ? 'head' : 'tail', r.length])).toEqual([['head', HEAD_BYTES], ['tail', TAIL_BYTES]])
-    expect(reads.reduce((sum, r) => sum + r.bytes, 0)).toBe(HEAD_BYTES + TAIL_BYTES)
+    // The tail starts one byte early, so a line starting at the cut is kept whole.
+    expect(reads.map((r) => [r.offset === 0 ? 'head' : 'tail', r.length]).sort()).toEqual([['head', HEAD_BYTES], ['tail', TAIL_BYTES + 1]])
+    expect(reads.reduce((sum, r) => sum + r.bytes, 0)).toBe(HEAD_BYTES + TAIL_BYTES + 1)
   }
   // Every read, small files included, asks for a bounded range.
   for (const r of log.reads) expect(typeof r.length).toBe('number')
@@ -123,4 +127,43 @@ test('the scanner reads escaped strings, spacing and repeated keys as JSON.parse
   expect(pickTopLevel('{"cwd":{"nested":true},"type":"user"}')).toEqual({ type: 'user' })
   expect(pickTopLevel('{"text":"brace } and quote \\" inside","type":"user"}')).toEqual({ type: 'user' })
   expect(pickTopLevel('{}')).toEqual({})
+})
+
+/** Reads one synthetic file the way readSessions does. */
+async function readOne(text: string) {
+  const path = `${PROJECTS}/-big/big.jsonl`
+  const tree = new Map<string, FakeNode>([[path, { kind: 'file', text, mtimeMs: 1 }]])
+  const listed = listTree(tree, `${PROJECTS}/-big`)
+  const entry: FsEntry | undefined = 'value' in listed ? listed.value[0] : undefined
+  if (!entry) throw new Error('no entry')
+  const engine = fakeEngine(tree)
+
+  return { read: await readSessionFile(engine.$, PROJECTS, '-big', entry), log: engine.log }
+}
+
+test('R-PERF-3: a first record longer than the head still gives the folder and branch (review)', async () => {
+  const where = { sessionId: 'big', cwd: '/synthetic/work/big', gitBranch: 'big' }
+  const longFirst = { ...attachment({ sessionId: 'big' }), padding: 'x'.repeat(100 * 1024) }
+  // The rest holds no record with a folder, so only the head can give it.
+  const snapshot = { type: 'file-history-snapshot', messageId: 'big', snapshot: { padding: 'y'.repeat(2048) } }
+  const text = jsonl([longFirst, userText(where), ...Array.from({ length: 400 }, () => snapshot)])
+  expect(byteLength(text)).toBeGreaterThan(HEAD_BYTES + TAIL_BYTES + 100 * 1024)
+  const { read, log } = await readOne(text)
+  expect(read).toEqual({ session: { id: 'big', folder: '/synthetic/work/big', branch: 'big', title: 'big', lastActiveMs: 1 } })
+  // It read further only as far as it needed, and never past MAX_HEAD_BYTES.
+  expect(log.reads.every((r) => (r.length ?? 0) <= Math.max(MAX_HEAD_BYTES, TAIL_BYTES + 1))).toBe(true)
+})
+
+test('R-PERF-3: a title record that starts exactly where the tail starts is kept (review)', async () => {
+  const where = { sessionId: 'big', cwd: '/synthetic/work/big', gitBranch: 'big' }
+  const head = jsonl([userText(where), ...Array.from({ length: 200 }, () => assistantText(where, 'y'.repeat(2048)))])
+  const title = jsonl([customTitle('big', 'Kept at the cut')])
+  // Filler after the title, sized so the title line starts TAIL_BYTES from the end.
+  const fill = (n: number) => jsonl([{ ...assistantText(where), padding: 'z'.repeat(n) }])
+  const base = byteLength(fill(0))
+  const filler = fill(TAIL_BYTES - byteLength(title) - base)
+  const text = head + title + filler
+  expect(byteLength(text) - TAIL_BYTES).toBe(byteLength(head))
+  const { read } = await readOne(text)
+  expect(read).toEqual({ session: { id: 'big', folder: '/synthetic/work/big', branch: 'big', title: 'Kept at the cut', lastActiveMs: 1 } })
 })

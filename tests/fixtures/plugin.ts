@@ -31,7 +31,7 @@ export interface StartOptions {
   sessionId?: string
   store?: Readonly<Record<string, unknown>>
   /** The label picked in the delete dialog; `undefined` dismisses it. */
-  answer?: () => string | undefined
+  answer?: () => string | undefined | Promise<string | undefined>
   /** Refuse the registration of /groups, as for a name already taken. */
   refuseRegistration?: boolean
 }
@@ -54,11 +54,11 @@ export async function startPlugin($: Engine, on: On, options: StartOptions): Pro
 
     return { value: undefined }
   })
-  on('tool.call', { tool: 'AskUserQuestion' }, (_, e) => {
+  on('tool.call', { tool: 'AskUserQuestion' }, async (_, e) => {
     const questions = (e as unknown as { questions: Array<{ question: string }> }).questions
     const question = questions[0]?.question ?? ''
     started.asked.push(question)
-    const label = options.answer?.()
+    const label = await options.answer?.()
     if (label === undefined) return { deny: 'dismissed' }
 
     return { result: { questions, answers: { [question]: label } } } as never

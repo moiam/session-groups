@@ -269,7 +269,7 @@ Build the plugin's domain with text output only: read session metadata, match se
 | S-5 privacy | 4 static rules and 6 tests pass; sentinel never in output, store or command text |
 | S-6 format drift | 6 tests pass |
 | Deliberate breaks | Every task's checks broken on purpose and caught; one miss (`unassign` on another chat) closed by a stronger test |
-| S-9 `/code-review` of the branch | See below |
+| S-9 `/code-review` (medium) of the branch | 7 findings, all fixed in one commit, each with a test that fails when the fix is undone: 3 important (a rule pattern with a word opening an unclosed quote was refused; delete acted on the group name, not the confirmed group, after a long dialog; a first record longer than the head lost the folder, and a line starting exactly at the tail cut was dropped) and 4 minor (a versioned store read that met the lock gave up at once; `$` patterns in an example; overview rows that markdown could read as code; a toast that blamed a name clash). The reviewer's apostrophe example (`Bob's*`) already worked; the real case was a word starting with a quote |
 
 ### Steering loop
 An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id` and the dialog in task 7). Guide added: `tests/fixtures/README.md` points every plugin test to `startPlugin`, which answers them all.

@@ -15,6 +15,11 @@ import { pickTopLevel } from './scan'
 export const HEAD_BYTES = 64 * 1024
 /** Bytes read from the end of a large file: its last title records are there (F-65, F-80). */
 export const TAIL_BYTES = 256 * 1024
+/**
+ * Most bytes read from the start when the first records are too long to hold
+ * a folder in the first HEAD_BYTES (a large first record, F-80).
+ */
+export const MAX_HEAD_BYTES = 1024 * 1024
 
 /** Files read at the same time. */
 const PARALLEL_READS = 16
@@ -103,16 +108,40 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
  * small, else its first HEAD_BYTES and last TAIL_BYTES. A line cut at a range's
  * edge is dropped; one cut at the file's end is malformed and skipped later.
  */
+/** The whole lines in the first `length` bytes; the last one, cut, is dropped. */
+async function readHead($: EngineInterface, path: string, length: number): Promise<string[]> {
+  const lines = (await $.fs.read(path, { offset: 0, length })).split('\n')
+  lines.pop()
+
+  return lines
+}
+
+function hasFolder(line: string): boolean {
+  const r = pickTopLevel(line)
+
+  return r !== undefined && typeof r.type === 'string' && PLACE_TYPES.has(r.type) && typeof r.cwd === 'string' && r.cwd !== ''
+}
+
 async function readLines($: EngineInterface, path: string, size: number): Promise<{ lines: string[]; isWhole: boolean }> {
   if (size <= HEAD_BYTES + TAIL_BYTES) {
     const text = await $.fs.read(path, { offset: 0, length: HEAD_BYTES + TAIL_BYTES })
 
     return { lines: text.split('\n'), isWhole: true }
   }
-  const head = (await $.fs.read(path, { offset: 0, length: HEAD_BYTES })).split('\n')
-  const tail = (await $.fs.read(path, { offset: size - TAIL_BYTES, length: TAIL_BYTES })).split('\n')
-  head.pop()
+  // The tail starts one byte early and its first piece, cut or empty, is
+  // dropped: a line that starts exactly at the cut is kept whole.
+  const tailStart = size - TAIL_BYTES - 1
+  const tail = (await $.fs.read(path, { offset: tailStart, length: TAIL_BYTES + 1 })).split('\n')
   tail.shift()
+  // The head grows, up to MAX_HEAD_BYTES and never into the tail, while it
+  // holds no whole record with a folder: a first record can be very long.
+  const limit = Math.min(MAX_HEAD_BYTES, tailStart)
+  let length = Math.min(HEAD_BYTES, limit)
+  let head = await readHead($, path, length)
+  while (!head.some(hasFolder) && length < limit) {
+    length = Math.min(length * 4, limit)
+    head = await readHead($, path, length)
+  }
 
   return { lines: [...head, ...tail], isWhole: false }
 }

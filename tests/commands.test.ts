@@ -45,7 +45,12 @@ test('names with spaces go in quotes; a pattern is the rest of the line', () => 
   expect(parseCommand('rule Proyectos personales name *Kotar*')).toEqual({
     error: 'The group name "Proyectos personales" has spaces, so it goes in quotes. Example: /groups rule "Proyectos personales" name *Kotar*',
   })
-  expect(tokenize(`new "Mobile app"  'x y' z`)).toEqual({ tokens: [{ text: 'new', start: 0 }, { text: 'Mobile app', start: 4 }, { text: 'x y', start: 18 }, { text: 'z', start: 24 }] })
+  expect(tokenize(`new "Mobile app"  'x y' z`)).toEqual({ tokens: [{ text: 'new', start: 0, end: 3 }, { text: 'Mobile app', start: 4, end: 16 }, { text: 'x y', start: 18, end: 23 }, { text: 'z', start: 24, end: 25 }] })
+  // Quotes inside a pattern are part of it, even one that opens a word and never closes (review).
+  for (const pattern of ["Bob's*", "it 's", '"Fix it', "o'neil 'x"]) {
+    expect(parseCommand(`rule Backend name ${pattern}`)).toEqual({ command: { kind: 'rule', group: 'Backend', ruleKind: 'name', pattern } })
+  }
+  expect(parseCommand("new Bob's")).toEqual({ command: { kind: 'new', name: "Bob's" } })
   expect(parseCommand('new "Mobile app" GREEN')).toEqual({ command: { kind: 'new', name: 'Mobile app', color: 'green' } })
   expect(parseCommand('new Backend')).toEqual({ command: { kind: 'new', name: 'Backend' } })
   expect(parseCommand('rule "Mobile app" name Fix the  login*')).toEqual({ command: { kind: 'rule', group: 'Mobile app', ruleKind: 'name', pattern: 'Fix the  login*' } })
@@ -65,7 +70,7 @@ test('/groups is registered for the terminal, and its text never goes to the mod
 
 test('F-67: if Claude Code refuses the name /groups, the plugin says so instead of failing', async ($, on) => {
   const p = await startPlugin($, on, { tree, refuseRegistration: true })
-  expect(p.toasts).toEqual(['Session Groups could not add /groups: another command has that name.'])
+  expect(p.toasts).toEqual(['Session Groups could not add the /groups command.'])
 })
 
 test('new, color, rename, move: groups as SPEC §4.6 describes', async ($, on) => {
@@ -130,7 +135,8 @@ test('/groups with no arguments lists the groups and their chats as text, Ungrou
   const text = await p.run('')
   const lines = text.split('\n')
   expect(lines[0]).toBe('● API (default): 3 chats')
-  expect(lines).toContain('    ◆ Payments API · main')
+  expect(lines).toContain(' ◆ Payments API · main')
+  expect(lines.every((l) => !l.startsWith('    '))).toBe(true)
   expect(lines).toContain('● Perf (orange): 2 chats')
   expect(lines.filter((l) => l.startsWith('  Ungrouped'))).toEqual(['  Ungrouped: 5 chats'])
   expect(lines.findIndex((l) => l.startsWith('  Ungrouped'))).toBeGreaterThan(lines.findIndex((l) => l.startsWith('● Perf')))
@@ -145,4 +151,32 @@ test('the text escapes markdown, so patterns, names and titles show as typed (fo
   // What reaches the renderer has no markdown character left unescaped.
   const raw = p.answers.map((a) => a.text ?? '').join('\n')
   expect(raw.replace(/\\./g, '')).not.toMatch(/[\\`*_[\]<>~|#]/)
+})
+
+test('delete removes the group that was confirmed, even if another chat renamed it or reused its name meanwhile (review)', async ($, on) => {
+  let during: () => Promise<void> = async () => undefined
+  const p = await startPlugin($, on, { tree, answer: async () => (await during(), 'Delete') })
+  await p.run('new Work')
+  await p.run('rule Work branch main')
+  // While the dialog is open, another chat renames Work and makes a new Work.
+  during = async () => {
+    await p.run('rename Work Old')
+    await p.run('new Work green')
+  }
+  expect(await p.run('delete Work')).toBe('Deleted «Old», its rules and its chats assigned by hand. No chat was deleted.')
+  expect(await p.run('rules')).toBe('«Work»: no rules (chats join it only by hand)')
+  // And if another chat deleted it first (its own dialog answered at once), this one says so.
+  let inner = true
+  during = async () => {
+    if (!inner) return
+    inner = false
+    await p.run('delete Work')
+  }
+  expect(await p.run('delete Work')).toBe('«Work» was already deleted in another chat. Nothing else was changed.')
+})
+
+test('a group name with $ patterns shows as is in an example (review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  await p.run("new \"Costs $'\"")
+  expect(await p.run('add Nope')).toContain(`Example: /groups add "Costs $'"`)
 })

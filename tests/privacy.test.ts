@@ -61,7 +61,7 @@ test('S-5: wherever a range cuts a line, no nested content is read as a record',
   const where = { sessionId: 'cut', cwd: '/synthetic/work/cut', gitBranch: 'cut' }
   const triple = jsonl([userToolResult(where), attachment(where), assistantToolUse(where)])
   const body = jsonl([userText(where)]) + triple.repeat(Math.ceil((1.5 * (HEAD_BYTES + TAIL_BYTES)) / triple.length))
-  const tailStart = body.length - TAIL_BYTES
+  const tailStart = body.length - TAIL_BYTES - 1 // the reader starts its tail one byte early
   const path = `${PROJECTS}/-cut/cut.jsonl`
 
   let cuts = 0
@@ -69,7 +69,7 @@ test('S-5: wherever a range cuts a line, no nested content is read as a record',
     if (body[at] !== '{' || body[at - 1] === '\n') continue // only nested objects
     const pad = at - tailStart // bytes to add at the end so the tail starts at `at`
     const text = `${body}{"type":"pad","p":"${'p'.repeat(pad - 22)}"}\n`
-    expect(text.length - TAIL_BYTES).toBe(at)
+    expect(text.length - TAIL_BYTES - 1).toBe(at)
     const tree = new Map<string, FakeNode>([[path, { kind: 'file', text, mtimeMs: 1 }]])
     const listed = listTree(tree, `${PROJECTS}/-cut`)
     const entry: FsEntry | undefined = 'value' in listed ? listed.value[0] : undefined

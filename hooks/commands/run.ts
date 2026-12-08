@@ -7,8 +7,8 @@ import type { EngineInterface } from 'claude-code'
 import type { Group, StoredConfig } from '../../types'
 import { bucketSessions } from '../rules/match'
 import { claudeConfigDir, readSessions } from '../sessions/read'
-import { addGroup, addRule, assign, deleteGroup, findGroup, MAX_NAME_LENGTH, MAX_PATTERN_LENGTH, moveGroup, recolorGroup, removeRule, renameGroup, unassign, type Change, type ConfigError } from '../store/config'
-import { loadConfig, updateConfig, type StoreError } from '../store/store'
+import { addGroup, addRule, assign, deleteGroupById, findGroup, MAX_NAME_LENGTH, MAX_PATTERN_LENGTH, moveGroup, recolorGroup, removeRule, renameGroup, unassign, type Change, type ConfigError } from '../store/config'
+import { readConfig, updateConfig, type StoreError } from '../store/store'
 import { EXAMPLES, parseCommand, type Command } from './parse'
 
 /** Titles shown per group in the text overview. */
@@ -29,7 +29,7 @@ export function errorText(error: ConfigError | StoreError, config: StoredConfig,
     case 'no-such-group':
       return config.groups.length === 0
         ? `No group named "${group}": there are no groups yet. Example: ${EXAMPLES.new}`
-        : `No group named "${group}" (${groupNames(config)}). Example: ${example.replace('Backend', /\s/.test(firstGroup) ? `"${firstGroup}"` : firstGroup)}`
+        : `No group named "${group}" (${groupNames(config)}). Example: ${example.replace('Backend', () => (/\s/.test(firstGroup) ? `"${firstGroup}"` : firstGroup))}`
     case 'name-empty':
       return `The group name is empty. Example: ${EXAMPLES.new}`
     case 'name-too-long':
@@ -53,7 +53,7 @@ export function errorText(error: ConfigError | StoreError, config: StoredConfig,
     case 'newer-store':
       return 'Your groups were saved by a newer version of Session Groups; update the plugin to change them. Nothing was changed.'
     case 'busy':
-      return 'Other sessions kept changing your groups at the same moment; nothing was changed. Try the command again.'
+      return 'Your groups were busy in another session; nothing was changed. Try the command again.'
   }
 }
 
@@ -61,7 +61,7 @@ async function change($: EngineInterface, command: Command, f: (c: StoredConfig)
   const result = await updateConfig($, f)
   if ('config' in result) return done(result.config)
 
-  return errorText(result.error, (await loadConfig($)).config, command)
+  return errorText(result.error, (await readConfig($)).config, command)
 }
 
 function ruleLines(group: Group): string {
@@ -71,7 +71,7 @@ function ruleLines(group: Group): string {
 }
 
 async function overview($: EngineInterface): Promise<string> {
-  const { config } = await loadConfig($)
+  const { config } = await readConfig($)
   if (config.groups.length === 0) {
     return `No groups yet. Create one with ${EXAMPLES.new}, then add rules (${EXAMPLES.rule}) or put this chat in it (${EXAMPLES.add}).`
   }
@@ -83,8 +83,9 @@ async function overview($: EngineInterface): Promise<string> {
   for (const bucket of bucketSessions(sessions, config.groups, config.assignments, home)) {
     const head = bucket.group ? `● ${bucket.group.name} (${bucket.group.color})` : '  Ungrouped'
     lines.push(`${head}: ${bucket.sessions.length} chat${bucket.sessions.length === 1 ? '' : 's'}`)
-    for (const s of bucket.sessions.slice(0, OVERVIEW_TITLES)) lines.push(`    ${s.id === current ? '◆' : ' '} ${s.title}${s.branch ? ` · ${s.branch}` : ''}`)
-    if (bucket.sessions.length > OVERVIEW_TITLES) lines.push(`      … ${bucket.sessions.length - OVERVIEW_TITLES} more`)
+    // Fewer than 4 leading spaces: markdown never takes a row for a code block (F-91).
+    for (const s of bucket.sessions.slice(0, OVERVIEW_TITLES)) lines.push(`${s.id === current ? ' ◆' : '  '} ${s.title}${s.branch ? ` · ${s.branch}` : ''}`)
+    if (bucket.sessions.length > OVERVIEW_TITLES) lines.push(`   … ${bucket.sessions.length - OVERVIEW_TITLES} more`)
   }
 
   return lines.join('\n')
@@ -125,7 +126,7 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
         return g ? `Added to ${q(g.name)}: ${g.rules.length}. ${command.ruleKind} ${command.pattern.trim()}` : ''
       })
     case 'rules': {
-      const { config } = await loadConfig($)
+      const { config } = await readConfig($)
       if (command.group === undefined) return config.groups.length === 0 ? `No groups yet. Example: ${EXAMPLES.new}` : config.groups.map(ruleLines).join('\n')
       const g = findGroup(config, command.group)
 
@@ -140,7 +141,7 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
     }
     case 'unassign': {
       const id = await $.session.id()
-      const { config } = await loadConfig($)
+      const { config } = await readConfig($)
       if (!Object.hasOwn(config.assignments, id)) return 'This chat was not assigned by hand: its rules decide its group.'
 
       return change($, command, (c) => unassign(c, id), () => 'This chat is back with the rules.')
@@ -154,12 +155,21 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
     case 'move':
       return change($, command, (c) => moveGroup(c, command.group, command.direction), (c) => `Order now: ${c.groups.map((g) => g.name).join(', ')}.`)
     case 'delete': {
-      const { config } = await loadConfig($)
+      const { config } = await readConfig($)
       const group = findGroup(config, command.group)
       if (!group) return errorText('no-such-group', config, command)
       if (!(await confirmDelete($, group, config))) return `Not deleted: ${q(group.name)} stays as it was.`
+      // The dialog can stay open a long time: delete the group that was confirmed, by ID.
+      let name = group.name
+      const result = await updateConfig($, (c) => {
+        name = c.groups.find((g) => g.id === group.id)?.name ?? name
 
-      return change($, command, (c) => deleteGroup(c, group.name), () => `Deleted ${q(group.name)}, its rules and its chats assigned by hand. No chat was deleted.`)
+        return deleteGroupById(c, group.id)
+      })
+      if ('config' in result) return `Deleted ${q(name)}, its rules and its chats assigned by hand. No chat was deleted.`
+      if (result.error === 'no-such-group') return `${q(group.name)} was already deleted in another chat. Nothing else was changed.`
+
+      return errorText(result.error, (await readConfig($)).config, command)
     }
   }
 }

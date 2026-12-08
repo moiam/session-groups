@@ -19,12 +19,23 @@ const ATTEMPTS = 5
 export type StoreError =
   /** Written by a newer version of the plugin: not overwritten. */
   | 'newer-store'
-  /** Other sessions kept writing, or the store's lock wasn't free. */
+  /** Other sessions kept writing, or the store's lock was never free. */
   | 'busy'
 
 export type Loaded = Parsed & { version: number }
 
-/** The stored config, checked (parseConfig); an empty one when nothing is stored. */
+/**
+ * The stored config, checked (parseConfig), for reading only: a plain read,
+ * which takes no lock. An empty one when nothing is stored.
+ */
+export async function readConfig($: EngineInterface): Promise<Parsed> {
+  return parseConfig(await $.store.get(STORE_KEY))
+}
+
+/**
+ * The stored config with its version, to write back with `ifVersion`. A
+ * versioned read may write, so it can reject on the store's lock (types).
+ */
 export async function loadConfig($: EngineInterface): Promise<Loaded> {
   const read = await $.store.get(STORE_KEY, { isVersioned: true })
 
@@ -45,7 +56,7 @@ export async function updateConfig(
     try {
       loaded = await loadConfig($)
     } catch {
-      return { error: 'busy' }
+      continue // the lock wasn't free in time: try again
     }
     if (loaded.isNewer) return { error: 'newer-store' }
     const result = change(loaded.config)

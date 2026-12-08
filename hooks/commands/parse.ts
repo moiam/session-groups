@@ -48,13 +48,19 @@ interface Token {
   text: string
   /** Where the token starts in the arguments, quote included. */
   start: number
+  /** Where it ends, closing quote included. */
+  end: number
 }
 
-/** Splits on spaces, keeping "quoted" or 'quoted' text as one token. */
-export function tokenize(args: string): { tokens: Token[] } | { error: string } {
+/**
+ * Splits on spaces, keeping "quoted" or 'quoted' text as one token. A quote
+ * opens only at the start of a word (`Bob's` is one word). Stops after
+ * `limit` tokens, leaving the rest unread.
+ */
+export function tokenize(args: string, limit = Infinity): { tokens: Token[] } | { error: string } {
   const tokens: Token[] = []
   let i = 0
-  while (i < args.length) {
+  while (i < args.length && tokens.length < limit) {
     const c = args[i] ?? ''
     if (/\s/.test(c)) {
       i += 1
@@ -63,13 +69,13 @@ export function tokenize(args: string): { tokens: Token[] } | { error: string } 
     if (c === '"' || c === "'") {
       const end = args.indexOf(c, i + 1)
       if (end < 0) return { error: `Missing closing ${c} after ${args.slice(i, i + 20)}` }
-      tokens.push({ text: args.slice(i + 1, end), start: i })
+      tokens.push({ text: args.slice(i + 1, end), start: i, end: end + 1 })
       i = end + 1
       continue
     }
     let end = i
     while (end < args.length && !/\s/.test(args[end] ?? '')) end += 1
-    tokens.push({ text: args.slice(i, end), start: i })
+    tokens.push({ text: args.slice(i, end), start: i, end })
     i = end
   }
 
@@ -93,11 +99,13 @@ function count(tokens: Token[], min: number, max: number, missing: string, examp
 
 /** The command `/groups <args>` asks for, or a one-line error with an example (R-CMD-1). */
 export function parseCommand(args: string): Parsed {
-  const split = tokenize(args)
-  if ('error' in split) return fail(split.error, EXAMPLES.newQuoted)
+  const lead = tokenize(args, 1)
+  const sub = 'tokens' in lead ? (lead.tokens[0]?.text.toLowerCase() ?? '') : ''
+  // A rule's pattern is the rest of the line as typed: only the words before it are split.
+  const split = tokenize(args, sub === 'rule' ? 3 : Infinity)
+  if ('error' in split) return fail(split.error, sub === 'rule' ? EXAMPLES.rule : EXAMPLES.newQuoted)
   const [first, ...rest] = split.tokens
   if (!first) return { command: { kind: 'overview' } }
-  const sub = first.text.toLowerCase()
   const t = (n: number) => rest[n]?.text ?? ''
 
   switch (sub) {
@@ -115,20 +123,21 @@ export function parseCommand(args: string): Parsed {
       const kind = t(1).toLowerCase()
       if (!(RULE_KINDS as readonly string[]).includes(kind)) {
         // `rule My group name x`: a kind further on means the name has spaces and lacks quotes.
-        const at = rest.findIndex((tok, i) => i > 1 && (RULE_KINDS as readonly string[]).includes(tok.text.toLowerCase()))
+        const all = tokenize(args)
+        const words = 'tokens' in all ? all.tokens.slice(1) : rest
+        const at = words.findIndex((tok, i) => i > 1 && (RULE_KINDS as readonly string[]).includes(tok.text.toLowerCase()))
         if (at > 1) {
-          const name = rest.slice(0, at).map((tok) => tok.text).join(' ')
-          const example = `/groups rule "${name}" ${args.slice(rest[at]?.start ?? args.length).trim()}`
+          const name = words.slice(0, at).map((tok) => tok.text).join(' ')
+          const example = `/groups rule "${name}" ${args.slice(words[at]?.start ?? args.length).trim()}`
 
           return fail(`The group name "${name}" has spaces, so it goes in quotes`, example)
         }
 
         return fail(`Unknown rule kind "${t(1)}": use ${RULE_KINDS.join(', ')}`, EXAMPLES.rule)
       }
-      const at = rest[2]
-      if (!at) return fail('Missing the pattern', EXAMPLES.rule)
       // The pattern is the rest of the line as typed; quotes around all of it are dropped.
-      let pattern = args.slice(at.start).trim()
+      let pattern = args.slice(rest[1]?.end ?? args.length).trim()
+      if (pattern === '') return fail('Missing the pattern', EXAMPLES.rule)
       const q = pattern[0]
       if ((q === '"' || q === "'") && pattern.length > 1 && pattern.endsWith(q) && pattern.indexOf(q, 1) === pattern.length - 1) pattern = pattern.slice(1, -1)
 
