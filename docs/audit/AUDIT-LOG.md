@@ -348,7 +348,7 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | D-41 | `Ctrl+X X` opens a group picker on the chat under the cursor                         | Owner (Claude proposed `Ctrl+X G`) | `Ctrl+X G` worked in a real session; owner chose `Ctrl+X X`, fallback `G` if it clashes |
 | —    | `HEAD` is no branch; chats without a title read "Untitled" (SPEC v0.3.6)            | Owner                | From the owner's first look at the list    |
 | D-42 | Mark several chats (`Ctrl+X M`, `Shift+↑↓`); move them, take them out of their groups, or make a new group for them | Owner (chose among Claude's options) | Chats are never deleted (rule 5, no API); "copy" is a move |
-| D-43 | Space (search empty) opens an actions menu: M mark, X group, N new group | Owner (chose Claude's recommendation) | A notice after a lone `Ctrl+X` isn't possible (F-97) |
+| D-43 | Space (search empty) shows an actions bar that stays: M mark, X group, N new group | Owner (chose Claude's recommendation) | A notice after a lone `Ctrl+X` isn't possible (F-97) |
 | —    | SPEC v0.3.5: `/groups` alone opens the list; the text overview is gone              | Brief (task 1)       | Follows from SPEC v0.3 §4.6               |
 | —    | Pink → `magentaBright`, purple → `magenta` in the terminal                           | Claude, to confirm   | No fact maps them; owner checks by eye     |
 

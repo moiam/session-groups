@@ -56,7 +56,7 @@ export interface ListState {
   marked?: ReadonlySet<string>
   /** The group picker, while it is open (task 5, D-41, D-42). */
   picker?: Picker
-  /** The actions menu Space opened, waiting for its key (D-43). */
+  /** The actions bar Space opened (D-43): it stays until Esc or Space, or a search starts. */
   menu?: true
 }
 
@@ -435,7 +435,13 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
  */
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (state.picker) return pickerKey(data, state, state.picker, key)
-  if (state.menu) return menuKey(data, { ...state, menu: undefined }, key, band)
+  if (state.menu) return menuKey(data, state, key, band)
+
+  return baseKey(data, state, key, band)
+}
+
+/** A key with neither the picker nor the actions bar taking it. */
+function baseKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   const view = buildView(data, state)
   const marked = markedOf(state)
   if (key.key === ASSIGN_KEY) return openPicker(data, state)
@@ -523,13 +529,15 @@ export const NO_TARGET_TEXT = 'Move to a chat, or mark some, first.'
 export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n' } as const
 
 /**
- * The key after Space (D-43), like Claude Code's "press again" notices: M marks
- * or unmarks, X opens the picker, N names a new group (for the marked chats,
- * the one under the cursor, or none); Esc or Space close it. Any other key
- * closes it and does what it always does.
+ * A key while the actions bar is shown (D-43). It stays, so its letters can
+ * be used one after another: M marks or unmarks, X opens the picker, N names
+ * a new group (for the marked chats, the one under the cursor, or none);
+ * moving, folding, Enter and the picker keep it. Esc or Space hide it. Any
+ * other key does what it always does: a typed character starts a search,
+ * and the search hides the bar (withSearch), as Space then types.
  */
 function menuKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
-  if (key.key === 'escape' || isSpace(key)) return { kind: 'state', state }
+  if (key.key === 'escape' || (isSpace(key) && !key.ctrl && !key.meta)) return { kind: 'state', state: { ...state, menu: undefined } }
   const letter = key.ctrl || key.meta ? '' : key.key.toLowerCase()
   switch (letter) {
     case MENU_KEYS.mark:
@@ -545,7 +553,7 @@ function menuKey(data: ListData, state: ListState, key: { key: string; shift?: t
     }
   }
 
-  return reduceKey(data, state, key, band)
+  return baseKey(data, state, key, band)
 }
 
 function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
@@ -632,7 +640,8 @@ export function withSearch(data: ListData, state: ListState, text: string, caret
   // While a new group is named, the box holds its name, not the search (D-42).
   if (state.picker?.naming) return { ...state, notice: undefined, picker: { ...state.picker, naming: { ...state.picker.naming, name: text, caret } } }
   if (text === state.search) return { ...state, caret }
-  let next: ListState = { ...state, search: text, caret, notice: undefined }
+  // A search hides the actions bar: Space types while searching (D-43).
+  let next: ListState = { ...state, search: text, caret, notice: undefined, menu: text === '' ? state.menu : undefined }
   const view = buildView(data, next)
   next = cursorToFirstMatch(view, next)
   const current = chatKey(data.currentId)

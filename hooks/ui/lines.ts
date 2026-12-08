@@ -161,6 +161,8 @@ function hint(state: ListState): string {
   if (state.picker?.naming) return count === 0 ? 'Type its name · Enter make it · Esc cancel' : `Type its name · Enter make it and put ${them} there · Esc ${state.picker.direct ? 'cancel' : 'back'}`
   if (state.picker) return `↑↓ move · Enter or 1–9 put ${them} there · Esc cancel`
   const marked = markedOf(state).size
+  // The actions bar names its own keys; Esc hides it first (D-43).
+  if (state.menu) return marked > 0 ? `${marked} marked · ↑↓ move · Shift+↑↓ mark · Esc hide actions` : '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc hide actions'
   if (state.search === '') {
     return marked > 0
       ? `${marked} marked · Space actions · Shift+↑↓ mark · Esc unmark`
@@ -174,8 +176,9 @@ function hint(state: ListState): string {
 }
 
 /**
- * The actions menu's line (D-43), at the foot of the band like Claude Code's
- * "press again" notices: each letter in the search color, then what it does.
+ * The actions bar (D-43), at the foot of the band like Claude Code's
+ * "press again" notices, shown until hidden: each letter in the search color,
+ * then what it does.
  */
 function menuLine(data: ListData, state: ListState): Block {
   const item = cursorItem(buildView(data, state), state)
@@ -185,7 +188,7 @@ function menuLine(data: ListData, state: ListState): Block {
   const segments: Segment[] = [{ text: '┄ Space · ', dim: true }]
   segments.push(key(MENU_KEYS.mark), { text: isMarked ? ' unmark  ' : ' mark  ' })
   segments.push(key(MENU_KEYS.group), { text: marked > 1 ? ` group ${marked} chats  ` : ' group  ' })
-  segments.push(key(MENU_KEYS.create), { text: ' new group  ' }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' cancel', dim: true })
+  segments.push(key(MENU_KEYS.create), { text: ' new group  ' }, { text: 'Space', color: SEARCH_COLOR, bold: true }, { text: ' or ', dim: true }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' hide', dim: true })
 
   return { kind: 'line', key: 'menu', segments }
 }
