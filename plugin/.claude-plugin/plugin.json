@@ -1,7 +1,7 @@
 {
   "name": "session-groups",
   "displayName": "Session Groups",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Organize your Claude Code chats into color-coded groups. /groups opens a keyboard-driven list above the prompt to search and resume any chat. Reads session metadata only, never message text; runs entirely on your machine.",
   "author": {
     "name": "moiam",

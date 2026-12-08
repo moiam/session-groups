@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-08
+
+First release, for Anthropic's plugin directory. Claude Code in the terminal only; tested on Claude Code 2.1.339.
+
+### Highlights
+- Named, color-coded groups of chats across all projects, filled from rules (folder, branch, title) that also apply to past chats, or by hand.
+- `/groups` opens a keyboard-driven list in the band above the prompt: open and close groups, search titles, groups, folders and branches, resume a chat of this project with Enter, and see the command for a chat elsewhere. `/groups back` returns to the chat left.
+- From the list: mark several chats, move them into a group or out of one, make a group, and color, rename or delete groups (Space shows the actions).
+- `/groups` commands to manage groups and rules; the `marker_style` option (`symbols` or `emoji`).
+- Reads session metadata only, never message text; stores only groups, rules and session IDs in Claude Code's plugin storage; no network.
+
+The sections below record how 0.1.0 was built, phase by phase.
+
 ### Added
 - P0: specification, build workflow, harness, decision log, platform facts, phase briefs, audit trail, authorship statement.
 - P1: platform facts F-39 to F-68 from the throwaway spike (keyboard-driven list in the band above the prompt, search in the prompt box, resume and way back, `/color` palette, session-file title records); decisions D-20 to D-33; audit entry A-002.
