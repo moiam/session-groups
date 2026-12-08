@@ -10,7 +10,7 @@ How Session Groups goes from idea to directory submission. Each phase has a **br
 | P1 | Spike: verify the platform | [P1](phases/P1-spike.md) | ✅ Closed 2026-12-06 |
 | P2 | Skeleton and sensors | [P2](phases/P2-skeleton.md) | ✅ Closed 2026-12-07 |
 | P3 | Domain: sessions, rules, store | [P3](phases/P3-domain.md) | ✅ Closed 2026-12-08 |
-| P4 | Experience: panel and labels | [P4](phases/P4-experience.md) | ⚪ Not started |
+| P4 | Experience: panel and labels | [P4](phases/P4-experience.md) | ✅ Closed 2026-12-08 |
 | P5 | Hardening and submission | [P5](phases/P5-submission.md) | ⚪ Not started |
 
 Legend: ⚪ not started · 🔵 in progress · 🟡 awaiting sign-off · ✅ closed · ⛔ blocked

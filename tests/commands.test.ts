@@ -118,30 +118,6 @@ test('delete asks first; only "Delete" deletes, Cancel or a dismissed dialog kee
   expect(p.fs.reads.length).toBe(0)
 })
 
-test('back is recognised and says when it will work (P4)', async ($, on) => {
-  const p = await startPlugin($, on, { tree })
-  expect(await p.run('back')).toContain('Nothing to go back to yet')
-})
-
-test('/groups with no arguments lists the groups and their chats as text, Ungrouped last', async ($, on) => {
-  const full = SCENARIOS.find((s) => s.expected?.title === 'Payments API')
-  if (!full) throw new Error('no scenario')
-  const p = await startPlugin($, on, { tree, sessionId: full.id })
-  expect(await p.run('')).toContain('No groups yet. Create one with /groups new Backend blue')
-  await p.run('new API')
-  await p.run('rule API branch main')
-  await p.run('new Perf orange')
-  await p.run('rule Perf branch perf')
-  const text = await p.run('')
-  const lines = text.split('\n')
-  expect(lines[0]).toBe('● API (default): 3 chats')
-  expect(lines).toContain(' ◆ Payments API · main')
-  expect(lines.every((l) => !l.startsWith('    '))).toBe(true)
-  expect(lines).toContain('● Perf (orange): 2 chats')
-  expect(lines.filter((l) => l.startsWith('  Ungrouped'))).toEqual(['  Ungrouped: 5 chats'])
-  expect(lines.findIndex((l) => l.startsWith('  Ungrouped'))).toBeGreaterThan(lines.findIndex((l) => l.startsWith('● Perf')))
-})
-
 test('the text escapes markdown, so patterns, names and titles show as typed (found in the walkthrough)', async ($, on) => {
   expect(plainText('rule *Kotar* ~/work/* [x](y) `z` <b> a_b # | \\')).toBe('rule \\*Kotar\\* \\~/work/\\* \\[x\\](y) \\`z\\` \\<b\\> a\\_b \\# \\| \\\\')
   const p = await startPlugin($, on, { tree })

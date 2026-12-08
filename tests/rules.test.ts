@@ -9,7 +9,7 @@ import type { Assignments, Group, Rule, Session } from '../types'
 const HOME = '/synthetic/home'
 
 function session(id: string, over: Partial<Session> = {}): Session {
-  return { id, folder: `${HOME}/work/api`, branch: 'main', title: `Chat ${id}`, lastActiveMs: 1, ...over }
+  return { id, project: '-p', folder: `${HOME}/work/api`, branch: 'main', title: `Chat ${id}`, lastActiveMs: 1, ...over }
 }
 
 function group(id: string, rules: Rule[], over: Partial<Group> = {}): Group {

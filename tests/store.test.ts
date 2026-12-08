@@ -10,6 +10,11 @@ import {
   addGroup,
   addRule,
   assign,
+  addGroupWith,
+  recolorGroupById,
+  renameGroupById,
+  assignAll,
+  assignById,
   deleteGroup,
   emptyConfig,
   MAX_NAME_LENGTH,
@@ -40,7 +45,7 @@ function withGroups(...names: string[]): StoredConfig {
   return names.reduce((c, n) => ok(addGroup(c, n)), emptyConfig())
 }
 
-const session = (id: string, over: Partial<Session> = {}): Session => ({ id, folder: '/synthetic/work/api', branch: 'main', title: id, lastActiveMs: 1, ...over })
+const session = (id: string, over: Partial<Session> = {}): Session => ({ id, project: '-p', folder: '/synthetic/work/api', branch: 'main', title: id, lastActiveMs: 1, ...over })
 
 test('R-GRP-1: a group has a name of 1 to 40 characters, no tabs or newlines, unique ignoring case', () => {
   const c = withGroups('Backend')
@@ -129,6 +134,31 @@ test('R-RULE-8: manual assignments are stored by session ID; unassign removes on
   expect(errorOf(assign(c, 'chat-2', 'Nope'))).toBe('no-such-group')
   expect(ok(unassign(c, 'chat-1')).assignments).toEqual({})
   expect(ok(unassign(c, 'never-assigned')).assignments).toEqual(c.assignments)
+  // From the list's picker, by group ID, whatever the group is called now.
+  expect(ok(assignById(c, 'chat-3', 'g1')).assignments).toEqual({ 'chat-1': 'g2', 'chat-3': 'g1' })
+  expect(errorOf(assignById(c, 'chat-3', 'g9'))).toBe('no-such-group')
+})
+
+test('D-45: a group is renamed or recolored by ID, whatever it is called now', () => {
+  const c = withGroups('A', 'B')
+  expect(ok(renameGroupById(c, 'g2', ' Clientes ')).groups.map((g) => g.name)).toEqual(['A', 'Clientes'])
+  expect(errorOf(renameGroupById(c, 'g2', 'a'))).toBe('name-taken')
+  expect(ok(renameGroupById(c, 'g2', 'b')).groups.map((g) => g.name)).toEqual(['A', 'b'])
+  expect(ok(recolorGroupById(c, 'g1', 'green')).groups.map((g) => g.color)).toEqual(['green', 'default'])
+  expect(errorOf(recolorGroupById(c, 'g9', 'red'))).toBe('no-such-group')
+})
+
+test('R-PNL-12, D-42: several chats move in one change, or none; a new group can be made with them in it', () => {
+  const c = withGroups('A', 'B')
+  const moved = ok(assignAll(c, ['x', 'y', 'z'], 'g2'))
+  expect(moved.assignments).toEqual({ x: 'g2', y: 'g2', z: 'g2' })
+  expect(ok(assignAll(moved, ['x', 'y', 'never'], undefined)).assignments).toEqual({ z: 'g2' })
+  expect(errorOf(assignAll(c, ['x'], 'g9'))).toBe('no-such-group')
+  const made = ok(addGroupWith(c, '  Clientes ', ['x', 'y']))
+  expect(made.groups.map((g) => [g.id, g.name, g.color])).toEqual([['g1', 'A', 'default'], ['g2', 'B', 'default'], ['g3', 'Clientes', 'default']])
+  expect(made.assignments).toEqual({ x: 'g3', y: 'g3' })
+  expect(errorOf(addGroupWith(c, 'a', ['x']))).toBe('name-taken')
+  expect(errorOf(addGroupWith(c, '   ', ['x']))).toBe('name-empty')
 })
 
 test('rules are kept in their order and removed by index', () => {

@@ -214,7 +214,7 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 | S-4 `sh scripts/check-boundaries.sh`      | Passes; every rule broken on purpose and caught, plus 12 bypasses found by S-9                                                                                                |
 | Pre-commit hook                           | Refused a staged `any`; refused a commit with unstaged changes                                                                                                                |
 | CI                                        | Green on `ubuntu-latest` (run 47810331190)                                                                                                                                    |
-| S-9 `/code-review` (medium) of the branch | 9 findings: 4 important (S-4 bypasses), 5 minor (scope, JSON parsing, staged vs working tree, D-19 prose edited, end-of-session notes). All fixed in `d2a25c9` and this entry |
+| S-9 `/code-review` of the branch | 7 findings. 6 fixed in one commit, each with a test that fails when its fix is undone (checked): 1 important (a store refusal that closed the new-group name or a rename left the name in the prompt box, so the next key turned it into the search) and 5 minor (a digit with no chat to pick was swallowed, so a search couldn't start with one; `/groups back` without the chat's project tried a load another project's chat can't take, and blamed a busy Claude; the toast promised a way back the store hadn't saved; a 5-row band with a notice and the bar drew 8 rows; with `HOME=/` every folder read as `~`). 1 not a defect: keys on a row's styled runs; the engine is not React and keeps no keys on nested `Text` (the drawn tree shows none), so there is nothing to warn about |
 
 ### Risks and open questions
 
@@ -308,3 +308,91 @@ An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id
 - [x] S-5 and S-6 pass
 - [x] Owner walkthrough done
 - [ ] This entry approved by the owner
+
+## A-005 · 2026-12-08 · P4 experience: the /groups list
+
+|                  |                                                                    |
+| ---------------- | ------------------------------------------------------------------ |
+| **Phase**        | P4 (and the P3 changes made after A-004 was signed)                |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)                      |
+| **Source**       | Session 2026-12-08; branch `phase/P4-experience`                   |
+| **Sign-off**     | **Approved by owner 2026-12-08** (in the session chat), owner      |
+
+### Scope
+
+Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to assign a chat from inside it (task 5), and sensors S-7 (approved snapshots) and S-8 (performance). The owner walkthrough (task 9) was done on 2026-12-08: everything worked. The snapshot approvals, the S-9 review and this sign-off are still to come.
+
+### Changes after A-004 was signed (P3, on `main`)
+
+- D-39: a rule the group already has is refused (R-RULE-9, SPEC v0.3.4), `c05559d`.
+- Checks pinned to Claude Code 2.1.339, types and CI aligned, `ec25ca0`.
+- D-40: comparisons with other products dropped from the project's description; history rewritten and the repository recreated, `9257d7b`.
+- P3 merged into `main` as `2abb7fb` (signed, not pushed).
+
+### Findings and evidence
+
+| #   | Finding                                                                                                                           | Evidence (how to repeat)                          |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 1   | The test kit can't raise a prompt key or a box edit, and can't fake a successful `session.load`; decisions moved to pure functions | F-92; `tests/list.test.tsx`                       |
+| 2   | `validate` refuses `$` passed to a method in any imported file; plain functions pass                                              | F-93; the list rewritten as module functions      |
+| 3   | `validate` warns a `ui.key` hook on the prompt "may take Enter"; the README must say so (P5)                                       | F-94                                              |
+| 4   | An unbound `Ctrl+X` chord ending in a letter reaches `ui.key` whole                                                                | F-95; types doc; walkthrough to confirm           |
+| 5   | Grouping 1,000 sessions took ~10 ms and ran twice per key; done once per open list now                                            | S-8 (`tests/performance.test.ts`)                  |
+| 6   | S-4's private-path check reads the synthetic `/synthetic/home/…` as a home path; snapshots store it as `<HOME>`                     | `sh scripts/check-boundaries.sh` before `b0e8288` |
+| 7   | Chats started outside a git repository record `gitBranch: "HEAD"`, even after moving into one                                    | F-96                                              |
+
+### Decisions
+
+| ID   | Decision                                                                           | Owner                | Notes                                      |
+| ---- | ---------------------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
+| D-41 | `Ctrl+X X` opens a group picker on the chat under the cursor                         | Owner (Claude proposed `Ctrl+X G`) | `Ctrl+X G` worked in a real session; owner chose `Ctrl+X X`, fallback `G` if it clashes |
+| —    | `HEAD` is no branch; chats without a title read "Untitled" (SPEC v0.3.6)            | Owner                | From the owner's first look at the list    |
+| D-42 | Mark several chats (`Ctrl+X M`, `Shift+↑↓`); move them, take them out of their groups, or make a new group for them | Owner (chose among Claude's options) | Chats are never deleted (rule 5, no API); "copy" is a move |
+| D-43 | Space (search empty) shows an actions bar that stays: M mark, X group, N new group | Owner (chose Claude's recommendation) | A notice after a lone `Ctrl+X` isn't possible (F-97) |
+| D-44 | D deletes from the list: a group after D again, or chats out of their groups | Owner (Claude proposed the per-target meaning) | Chats never deleted; Ungrouped can't be. Chats part superseded by D-45 |
+| D-45 | The bar has a chat level (M, X, N) and a group level (C color, R rename, D delete) | Owner (Claude drew it up; owner added R) | Out-of-group only in X's picker; Ungrouped has none |
+| —    | SPEC v0.3.5: `/groups` alone opens the list; the text overview is gone              | Brief (task 1)       | Follows from SPEC v0.3 §4.6               |
+| —    | Pink → `magentaBright`, purple → `magenta` in the terminal                           | Claude, to confirm   | No fact maps them; owner checks by eye     |
+
+### Disagreements and owner overrides
+
+- The owner chose `Ctrl+X X` over Claude's `Ctrl+X G`, knowing it is Claude Code's close-pane chord; `G` is the fallback (D-41).
+- The owner asked to delete chats from the list; Claude explained it can't (rule 5, no API) and the owner chose "out of the group" instead (D-42).
+- The owner found the `Ctrl+X` chords hard and asked for a notice after `Ctrl+X`, as Claude Code shows after `Ctrl+C`; Claude explained a plugin can't see a lone `Ctrl+X` (F-97), and the owner chose a Space menu instead (D-43).
+- After the walkthrough the owner split the bar into a chat level and a group level, moving D to groups and adding C color and R rename (D-45).
+
+### Changes made
+
+- Branch `phase/P4-experience`, 13 commits, merged into `main`: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
+- Outside the repo: nothing.
+
+### Sensors run
+
+| Sensor                         | Result                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| S-1 `claude plugin validate .` | Passes with warnings (F-94 among them)                                                                |
+| S-2 `npx tsc -p .`             | Clean                                                                                                |
+| S-3 `claude plugin test .`     | 129 pass                                                                                             |
+| S-4 boundaries                 | Passes                                                                                               |
+| S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
+| S-6 format drift               | Passes                                                                                               |
+| S-7 approved output            | 20 snapshots match, all approved by the owner on 2026-12-08 |
+| S-8 performance                | Key p95 1–2 ms (budget 50 ms) over 1,000 sessions; `/groups` open 0.24 s (budget 1.5 s)              |
+| S-9 `/code-review`             | Not yet run: after the walkthrough fixes                                                             |
+
+### Steering loop
+
+No mistake repeated in this session. The two `validate` refusals of `$` passed to a method were one cause (F-93), now a fact.
+
+### Risks and open questions
+
+- Covered by the walkthrough, still untestable in the kit (F-92): a real key at the prompt, the box painted, a successful resume and its toast, whether `/` typed as search opens Claude Code's command menu, the draft after a load. All in the walkthrough.
+- `Ctrl+X X` is also Claude Code's close-pane chord (F-95): it may not arrive, or may close a pane; `Ctrl+X G` is the agreed fallback. Either can be taken by a later Claude Code binding or the person's keybindings (F-95); `/groups add` stays as the fallback.
+
+### Exit criteria (P4)
+
+- [x] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (resume success only up to the load, F-92)
+- [x] Snapshots approved by owner (20, 2026-12-08)
+- [x] R-PERF-1 and R-PERF-2 met
+- [x] Owner walkthrough done (2026-12-08: "está perfecto")
+- [x] This entry signed off (owner, 2026-12-08)

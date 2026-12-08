@@ -140,7 +140,7 @@ test('S-6: a renamed title record falls back to the ID; a moved cwd to the proje
   const s = SCENARIOS.find((x) => x.expected?.title === 'Payments API')
   if (!s?.expected) throw new Error('no full scenario')
   const renamed = summarize(drifted(s.text, mapRecord((r) => (r.type === 'custom-title' || r.type === 'ai-title' ? { ...r, type: 'title-v2' } : r))).split('\n'), true, s.id, s.project, s.mtimeMs)
-  expect(renamed).toEqual({ session: { ...s.expected, title: s.id.slice(0, 8) } })
+  expect(renamed).toEqual({ session: { ...s.expected, title: s.id.slice(0, 8), isUntitled: true } })
   const moved = summarize(drifted(s.text, mapRecord((r) => ('cwd' in r ? { ...r, cwd: { path: r.cwd ?? null } } : r))).split('\n'), true, s.id, s.project, s.mtimeMs)
   expect(moved).toEqual({ session: { ...s.expected, folder: s.project.replace(/-/g, '/'), folderIsGuess: true } })
 })

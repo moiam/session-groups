@@ -8,6 +8,12 @@
 export interface Session {
   /** The session ID, as `claude --resume` takes it. */
   id: string
+  /**
+   * Which project the session is saved under, as Claude Code names it (an
+   * opaque name; only hooks/sessions/ knows what it stands for).
+   * `$.session.load` resumes only sessions of the current project (F-64).
+   */
+  project: string
   /** The working folder: `cwd` of the first record that has one, else decoded from the project folder name. */
   folder: string
   /**
@@ -15,10 +21,12 @@ export interface Session {
    * folder name, lossily. Folder rules don't match a guess (R-RULE-6).
    */
   folderIsGuess?: true
-  /** `gitBranch` of the first record that has one; absent when none does. */
+  /** `gitBranch` of the first record that has one; absent when none does, or when it is `HEAD`: no branch name (F-96). */
   branch?: string
   /** The last custom title, else the last AI title, else the first 8 characters of the ID. */
   title: string
+  /** True when the chat has no title yet and `title` is its ID's start: the list shows "Untitled" (owner, 2026-12-08). */
+  isUntitled?: true
   /** The file's modification time, milliseconds since the epoch. */
   lastActiveMs: number
 }

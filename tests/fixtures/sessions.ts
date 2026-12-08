@@ -44,10 +44,13 @@ export const NOTES = { dir: '-synthetic-work-notes-v2', cwd: '/synthetic/work/no
 /** What the reader returns for a session (R-SES-2). `branch` absent = none. */
 export interface ExpectedSession {
   id: string
+  /** The scenario's project folder: filled in by `scenario()`. */
+  project: string
   folder: string
   folderIsGuess?: true
   branch?: string
   title: string
+  isUntitled?: true
   lastActiveMs: number
 }
 
@@ -88,10 +91,12 @@ function bulk(where: Where, bytes: number): JsonRecord[] {
   return out
 }
 
-function scenario(s: Omit<Scenario, 'text'> & { records: JsonRecord[]; text?: string }): Scenario {
-  const { records, text, ...rest } = s
+function scenario(s: Omit<Scenario, 'text' | 'expected'> & { records: JsonRecord[]; text?: string; expected?: Omit<ExpectedSession, 'project'> }): Scenario {
+  const { records, text, expected, ...rest } = s
+  const out: Scenario = { ...rest, text: text ?? jsonl(records) }
+  if (expected) out.expected = { ...expected, project: rest.project }
 
-  return { ...rest, text: text ?? jsonl(records) }
+  return out
 }
 
 // --- R-SES-2: every field from its source --------------------------------
@@ -154,13 +159,13 @@ export const SCENARIOS: readonly Scenario[] = [
     expected: { id: aiOnly, folder: API.cwd, branch: 'feature/login', title: 'Fix login redirect', lastActiveMs: mtime(19) },
   }),
   scenario({
-    name: 'no title record: the title falls back to the first 8 characters of the ID; a detached HEAD is kept as is',
+    name: 'no title record: the title falls back to the first 8 characters of the ID, marked untitled; HEAD is no branch (F-96)',
     rules: ['R-SES-2'],
     project: WEB.dir,
     id: untitled,
     mtimeMs: mtime(18),
     records: [...otherRecords(untitled), ...chat({ sessionId: untitled, cwd: WEB.cwd, gitBranch: 'HEAD' })],
-    expected: { id: untitled, folder: WEB.cwd, branch: 'HEAD', title: untitled.slice(0, 8), lastActiveMs: mtime(18) },
+    expected: { id: untitled, folder: WEB.cwd, title: untitled.slice(0, 8), isUntitled: true, lastActiveMs: mtime(18) },
   }),
   scenario({
     name: 'no cwd or gitBranch on any record: the folder is decoded from the project folder name, no branch',
@@ -183,7 +188,7 @@ export const SCENARIOS: readonly Scenario[] = [
       system({ sessionId: late, cwd: '/synthetic/work/elsewhere', gitBranch: 'dev' }),
       userText({ sessionId: late, cwd: '/synthetic/work/later', gitBranch: 'later' }),
     ],
-    expected: { id: late, folder: NOTES.cwd, branch: 'dev', title: late.slice(0, 8), lastActiveMs: mtime(16) },
+    expected: { id: late, folder: NOTES.cwd, branch: 'dev', title: late.slice(0, 8), isUntitled: true, lastActiveMs: mtime(16) },
   }),
   scenario({
     name: 'background agent session (isSidechain): skipped',

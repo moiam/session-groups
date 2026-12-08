@@ -217,6 +217,20 @@ export function deleteGroup(config: StoredConfig, name: string): Change {
   return { config: { ...withGroups(config, config.groups.filter((g) => g.id !== group.id)), assignments } }
 }
 
+/** Renames the group with ID `id`, whatever it is called now (the list, D-45). */
+export function renameGroupById(config: StoredConfig, id: string, newName: string): Change {
+  const group = config.groups.find((g) => g.id === id)
+
+  return group ? renameGroup(config, group.name, newName) : { error: 'no-such-group' }
+}
+
+/** Gives the group with ID `id` another color (the list, D-45). */
+export function recolorGroupById(config: StoredConfig, id: string, color: GroupColor): Change {
+  const group = config.groups.find((g) => g.id === id)
+
+  return group ? recolorGroup(config, group.name, color) : { error: 'no-such-group' }
+}
+
 /**
  * Deletes the group with ID `id`, whatever it is called now: a delete the
  * person confirmed acts on the group they were asked about, even if another
@@ -265,6 +279,37 @@ export function assign(config: StoredConfig, sessionId: string, name: string): C
   if (!group) return { error: 'no-such-group' }
 
   return { config: { ...config, assignments: { ...config.assignments, [sessionId]: group.id } } }
+}
+
+/** Puts one chat in the group with ID `groupId`, whatever it is called now (the list's picker, R-RULE-8). */
+export function assignById(config: StoredConfig, sessionId: string, groupId: string): Change {
+  const group = config.groups.find((g) => g.id === groupId)
+
+  return group ? assign(config, sessionId, group.name) : { error: 'no-such-group' }
+}
+
+/**
+ * Puts several chats in the group with ID `groupId` by hand, or (undefined)
+ * hands them all back to the rules: one change, so all move or none (D-42).
+ */
+export function assignAll(config: StoredConfig, sessionIds: readonly string[], groupId: string | undefined): Change {
+  let c = config
+  for (const id of sessionIds) {
+    const r = groupId === undefined ? unassign(c, id) : assignById(c, id, groupId)
+    if ('error' in r) return r
+    c = r.config
+  }
+
+  return { config: c }
+}
+
+/** Makes a group called `name` and puts these chats in it by hand: one change (D-42). */
+export function addGroupWith(config: StoredConfig, name: string, sessionIds: readonly string[]): Change {
+  const made = addGroup(config, name)
+  if ('error' in made) return made
+  const group = made.config.groups[made.config.groups.length - 1]
+
+  return group ? assignAll(made.config, sessionIds, group.id) : { error: 'no-such-group' }
 }
 
 /** Hands a chat back to the rules (R-RULE-8). Not assigned: nothing changes. */
