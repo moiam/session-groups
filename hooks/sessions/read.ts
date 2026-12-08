@@ -92,6 +92,7 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
     title: customTitle ?? aiTitle ?? id.slice(0, 8),
     lastActiveMs: mtimeMs,
   }
+  if (folder === undefined) session.folderIsGuess = true
   if (branch !== undefined) session.branch = branch
 
   return { session }

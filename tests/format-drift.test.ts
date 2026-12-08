@@ -87,7 +87,7 @@ function isSession(value: unknown): value is Session {
   const s = value as Record<string, unknown>
   return (
     typeof s.id === 'string' && typeof s.folder === 'string' && s.folder !== '' && typeof s.title === 'string' && s.title !== '' &&
-    typeof s.lastActiveMs === 'number' && (s.branch === undefined || (typeof s.branch === 'string' && s.branch !== ''))
+    typeof s.lastActiveMs === 'number' && (s.folderIsGuess === undefined || s.folderIsGuess === true) && (s.branch === undefined || (typeof s.branch === 'string' && s.branch !== ''))
   )
 }
 
@@ -142,7 +142,7 @@ test('S-6: a renamed title record falls back to the ID; a moved cwd to the proje
   const renamed = summarize(drifted(s.text, mapRecord((r) => (r.type === 'custom-title' || r.type === 'ai-title' ? { ...r, type: 'title-v2' } : r))).split('\n'), true, s.id, s.project, s.mtimeMs)
   expect(renamed).toEqual({ session: { ...s.expected, title: s.id.slice(0, 8) } })
   const moved = summarize(drifted(s.text, mapRecord((r) => ('cwd' in r ? { ...r, cwd: { path: r.cwd ?? null } } : r))).split('\n'), true, s.id, s.project, s.mtimeMs)
-  expect(moved).toEqual({ session: { ...s.expected, folder: s.project.replace(/-/g, '/') } })
+  expect(moved).toEqual({ session: { ...s.expected, folder: s.project.replace(/-/g, '/'), folderIsGuess: true } })
 })
 
 test('S-6: a whole config folder in a drifted format still lists, end to end', async () => {

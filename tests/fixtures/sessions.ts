@@ -45,6 +45,7 @@ export const NOTES = { dir: '-synthetic-work-notes-v2', cwd: '/synthetic/work/no
 export interface ExpectedSession {
   id: string
   folder: string
+  folderIsGuess?: true
   branch?: string
   title: string
   lastActiveMs: number
@@ -168,7 +169,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: noCwd,
     mtimeMs: mtime(17),
     records: [...chat({ sessionId: noCwd }), customTitle(noCwd, 'Notes without a folder')],
-    expected: { id: noCwd, folder: NOTES.decoded, title: 'Notes without a folder', lastActiveMs: mtime(17) },
+    expected: { id: noCwd, folder: NOTES.decoded, folderIsGuess: true, title: 'Notes without a folder', lastActiveMs: mtime(17) },
   }),
   scenario({
     name: 'cwd and gitBranch first appear on later records: the first record that has each wins',
