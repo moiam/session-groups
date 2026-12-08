@@ -4,7 +4,7 @@ Sort your Claude Code chats into **named, color-coded groups**, and find and res
 
 > **Claude Code in the terminal only.** Session Groups adds nothing to Claude in the browser, the desktop or mobile apps, or Cowork.
 
-![The /groups list: the Payments and Backend groups open, each chat with its title, branch and last activity](screenshots/list.png)
+![The /groups list: the Bug fixes and Backend groups open, each chat with its title, branch and last activity](screenshots/list.png)
 
 ## What it does
 
@@ -41,18 +41,18 @@ Three common ways to use it.
 /groups rule Backend folder ~/projects/api*
 ```
 
-**2. Group a piece of work across projects by branch.** A group made earlier comes first in the list and wins when two groups match the same chat:
+**2. Gather one kind of work from every project by branch.** All your bug fixes, whatever the project; put a name with spaces in quotes. A group made earlier comes first in the list and wins when two groups match the same chat, so a `fix/` chat in `~/projects/api` goes to Bug fixes, not Backend:
 
 ```text
-/groups new Payments orange
-/groups rule Payments branch feat/payments*
+/groups new "Bug fixes" red
+/groups rule "Bug fixes" branch fix/*
 ```
 
 ![Creating two groups and their rules](screenshots/commands.png)
 
 **3. Find a chat and go back to it.** Type `/groups`, then type part of a title, group, folder or branch. Press **Enter** on a chat of this project to resume it here. For a chat in another folder, Enter shows the command that resumes it there. `/groups back` returns to the chat you left.
 
-![Searching for "pay" shows only the matching chats](screenshots/search.png)
+![Searching for "fix" shows only the matching chats](screenshots/search.png)
 
 You can also put one chat in a group by hand, whatever its rules say: run `/groups add Backend` in that chat, or, in the list, press **Space** on the chat and then **X**.
 
