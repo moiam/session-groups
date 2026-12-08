@@ -18,7 +18,7 @@ Every design decision, who made it, and why. History is never edited: a changed 
 | D-07 | 2026-12-03 | POSIX `sh` scripts, no extra installs | Delegated | Superseded by D-14 |
 | D-08 | 2026-12-03 | Settings in a text file in `CLAUDE_PLUGIN_DATA` | Delegated | Superseded by D-14 |
 | D-09 | 2026-12-03 | One `/groups` command with subcommands | Delegated | Accepted (now registered by the module) |
-| D-10 | 2026-12-03 | Slug `session-groups`, display name "Session Groups" | Proposed | Confirm before P5 |
+| D-10 | 2026-12-03 | Slug `session-groups`, display name "Session Groups" | Owner | Accepted 2026-12-08 (Q-5) |
 | D-11 | 2026-12-03 | Local git repo `~/Documents/session-groups`; public GitHub repo `moiam/session-groups` | Owner | Accepted |
 | D-12 | 2026-12-03 | MIT license | Delegated | Accepted |
 | D-13 | 2026-12-03 | Build in phases, each closed by an owner-signed audit entry | Owner | Accepted |
@@ -102,5 +102,5 @@ Owner asked how to make authorship clear. Practices in [AUTHORS.md](../AUTHORS.m
 | Q-2 | ~~Directory acceptance of hooks-module plugins~~ Answered 2026-12-03 from the docs link the owner supplied: the directory lists mods (F-25) | Owner | Closed |
 | Q-3 | ~~Name for LICENSE, AUTHORS, `plugin.json`~~ Answered 2026-12-03: the GitHub name **moiam** | Owner | Closed |
 | Q-4 | ~~Set up commit signing (SSH key via GitHub)~~ Answered 2026-12-06: SSH signing key on GitHub, signing on for this repo (D-34) | Owner | Closed |
-| Q-5 | Final slug (D-10) | Owner | Before P5 |
+| Q-5 | ~~Final slug (D-10)~~ Answered 2026-12-08: `session-groups`, confirmed by the owner in the P5 chat; no reserved word or prefix (F-101) | Owner | Closed |
 | Q-6 | ~~Which surface for the grouped list~~ Answered 2026-12-06: the band above the prompt (`AbovePrompt`), keyboard-driven (D-23) | Owner | Closed |

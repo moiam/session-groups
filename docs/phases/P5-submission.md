@@ -10,7 +10,7 @@ A plugin ready for Anthropic's directory review, submitted.
 
 ## Tasks
 1. [ ] Re-check the directory's current guidance at claude.ai/directory/manage; record as facts. 2026-12-08: the public docs re-read and recorded as F-98 to F-110 (PLATFORM-FACTS §2h). Still open: the Software Directory Policy and Terms (F-110; the fetch was refused by the session's permission mode) and the portal page itself (owner's login)
-2. [ ] Q-5: owner confirms the slug (immutable after publishing)
+2. [x] Q-5: owner confirms the slug (immutable after publishing). Done 2026-12-08: `session-groups` (D-10 accepted)
 3. [ ] README: what it does, install, usage with screenshots, privacy (SPEC §6), limits (terminal only; titles become fixed once labeled; past sessions labeled on next use; Enter resumes only current-project sessions), uninstall and data removal, AI-assistance note (AUTHORS.md)
 4. [ ] CHANGELOG `0.1.0`; version bump in `plugin.json`
 5. [ ] Full sensor run + deliberate-break check for any sensor that never failed (HARNESS §4)

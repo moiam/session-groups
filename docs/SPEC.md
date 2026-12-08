@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft v0.3.10 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08; v0.3.7: marking and moving several chats, new group from the list, R-PNL-12, D-42; v0.3.8: Space actions menu, R-PNL-13, D-43; v0.3.9: delete from the list, R-PNL-14, D-44; v0.3.10: the bar's chat and group levels, color and rename from the list, R-PNL-15, D-45) |
-| **Plugin slug** | `session-groups` (proposed, D-10) |
+| **Plugin slug** | `session-groups` (confirmed 2026-12-08, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
 | **Distribution** | Anthropic plugin directory, claude.ai/directory/manage |
@@ -129,6 +129,8 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 - Title labels in `/resume` (former §4.7, R-LBL-*) were dropped by D-33.
 
 ## 5. Architecture
+
+The plugin is the repo's `plugin/` folder (D-46); paths below are relative to it.
 
 | Part | Path | Responsibility |
 |---|---|---|
