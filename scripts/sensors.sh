@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs sensors S-1 to S-4 in order and stops at the first that fails
+# Runs sensors S-1 to S-6 in order and stops at the first that fails
 # (HARNESS.md §2). Used by the pre-commit hook and by CI, so both check the
 # same thing. Run it yourself with: sh scripts/sensors.sh
 set -u
@@ -80,6 +80,36 @@ if [ "$skip_tsc" = yes ]; then
 else
   run S-2 npx tsc -p .
 fi
-run S-3 claude plugin test .
+# S-3 runs every test. Its output is kept: S-5 and S-6 are tests too, and
+# they must be shown to have run, not only to have passed.
+echo "── S-3: claude plugin test ."
+if ! S3_OUT=$(claude plugin test . 2>&1); then
+  printf '%s\n' "$S3_OUT"
+  echo "✘ S-3 failed. Fix it before committing; don't skip the check (CLAUDE.md rule 6)."
+  exit 1
+fi
+printf '%s\n' "$S3_OUT"
+
+# require_tests SENSOR MIN: at least MIN tests named "SENSOR: …" passed in S-3.
+# A deleted or renamed test would otherwise turn the sensor off unnoticed
+# (HARNESS.md §4, "silent sensors"). Raise MIN when you add such a test.
+require_tests() {
+  n=$(printf '%s\n' "$S3_OUT" | grep -cE "^\(pass\) $1: " || true)
+  if [ "$n" -lt "$2" ]; then
+    echo "✘ $1: S-3 shows $n passing tests named \"$1: …\"; at least $2 are required."
+    echo "  Why: $1 is made of those tests (HARNESS.md §2). Fewer means a test was deleted or renamed, or the"
+    echo "  output of claude plugin test changed so its \"(pass) <name>\" lines can't be counted."
+    echo "  Fix: restore the test (its name must start with \"$1: \"), or, if the output format changed, update"
+    echo "  require_tests in scripts/sensors.sh. Lower $2 only if the owner agrees a test should go."
+    exit 1
+  fi
+  echo "✔ $1: $n tests named \"$1: …\" passed in S-3"
+}
+
 run S-4 sh scripts/check-boundaries.sh
-echo "✔ S-1 to S-4 pass"
+echo "── S-5: privacy (static rules + tests/privacy.test.ts)"
+run S-5 sh scripts/check-privacy.sh
+require_tests S-5 6
+echo "── S-6: format drift (tests/format-drift.test.ts)"
+require_tests S-6 6
+echo "✔ S-1 to S-6 pass"

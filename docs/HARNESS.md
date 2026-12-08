@@ -31,14 +31,14 @@ Error messages from the project's own sensors are **written for the agent**: the
 | S-2 | `npx tsc -p .` | Computational | Types against Claude Code's API | Pre-commit, CI | P2 |
 | S-3 | `claude plugin test .` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
 | S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/` | Pre-commit, CI | P2 |
-| S-5 | Privacy test | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log | CI | P3 |
-| S-6 | Format-drift test | Computational | Session reader against samples of every record type it knows, plus unknown types and missing fields | CI | P3 |
+| S-5 | Privacy: `scripts/check-privacy.sh` + `tests/privacy.test.ts` | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log (tests named `S-5: …`); static rules: `hooks/sessions/` calls only `$.fs.list/read/stat` and `$.env.get`, imports only its own files and `types/`, only `scan.ts` parses JSON (a test can't spy on it, F-85); no `console` in `hooks/` | Pre-commit, CI | P3 |
+| S-6 | Format drift: `tests/format-drift.test.ts` | Computational | Session reader against samples of every record type it knows, plus unknown types, missing, retyped and renamed fields, reordered keys, CRLF, escapes and new nested fields (tests named `S-6: …`) | Pre-commit, CI | P3 |
 | S-7 | Approved-output tests | Computational | List output compared with approved snapshots that the owner reviewed | CI | P4 |
 | S-8 | Performance check | Computational | Prompt key answered within 50 ms p95 while the list is open; list opens < 1.5 s with 1,000 sessions | P4 gate, P5 | P4 |
 | S-9 | Review against the spec | Inferential | Claude Code `/code-review` on each phase branch, using SPEC.md and CLAUDE.md as the review criteria | Phase gate | P2 |
 | S-10 | Owner walkthrough | Human | The owner tries the feature in a real session and signs off | Phase gate | P1 |
 
-**Keep quality left:** S-1 to S-4 run before every commit (pre-commit hook, P2); S-5 to S-7 in CI; S-8 to S-10 at phase gates.
+**Keep quality left:** S-1 to S-6 run before every commit (pre-commit hook) and in CI, through `scripts/sensors.sh`; S-7 in CI; S-8 to S-10 at phase gates. `sensors.sh` also requires a minimum number of passing tests named `S-5: …` and `S-6: …`, so deleting one can't switch the sensor off unnoticed.
 
 ## 3. Behavior harness
 
@@ -66,3 +66,4 @@ Signs the harness itself is weak (the article's "silent sensors"): a sensor that
 | 2026-12-07 | S-1 fails on type errors `validate` reports; in CI it stands in for S-2 (D-36). Pre-commit hook and CI both run `scripts/sensors.sh` | `validate` type-checks but only warns (F-77); CI can't lay the API types tsc needs (F-69, F-78) |
 | 2026-12-07 | S-4 hardened after the S-9 review: S4-1 and S4-3 cover all code but `tests/` (not only `hooks/`, `types/`); S4-3 also catches `const { write } = $.fs` and bracket access; S4-4 also `import()` and `require()`; S4-6 also `any` as a generic argument or in a union (`Record<string, any>`, `A \| any`); S4-2 also `$['http']` and any `.fetch(`. S-1's type check parses the report as JSON and fails if it can't. The pre-commit hook refuses to run with unstaged changes | The review found each of these ways past the sensors; every one was then broken on purpose and caught |
 | 2026-12-07 | S-4 installed (`scripts/check-boundaries.sh`, rules S4-1 to S4-6). Beyond the brief's wording it also counts `$.fs.copy` as a write and any `http://`/`https://` URL in code as network use | Both are ways around the rule as first written; found while writing the deliberate-break check |
+| 2026-12-07 | S-5 and S-6 installed (P3). Both run in the pre-commit hook too, not only in CI as first planned; `sensors.sh` counts their passing tests by name. S-5 got a static part because the test runtime freezes `JSON` (F-85) | They are fast (well under a second), and a privacy check is worth having before every commit; counting by name guards against a silent sensor |

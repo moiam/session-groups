@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3 (P1 spike findings applied, 2026-12-06) |
+| **Status** | Draft v0.3.4 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -52,23 +52,24 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 ## 4. Behavior
 
 ### 4.1 Groups
-- **R-GRP-1** A group has a name (1–40 characters, no tabs or newlines, unique ignoring case), a color from the palette (R-CLR-1), a collapsed/expanded state, and a position.
+- **R-GRP-1** A group has a name (1–40 characters, no tabs or newlines, unique ignoring case), a color from the palette (R-CLR-1) and a position. Whether a group is collapsed is not a property of the group: it lives only while the list is open (R-PNL-5, D-37).
 - **R-GRP-2** Group position sets display order and rule priority.
 - **R-GRP-3** Deleting a group deletes its rules and its manual assignments. Sessions are never touched.
-- **R-GRP-4** A new group starts expanded and is placed last.
+- **R-GRP-4** A new group is placed last.
 
 ### 4.2 Rules
 - **R-RULE-1** Rule types: `folder` (the session's working folder), `branch` (its git branch), `name` (its title).
-- **R-RULE-2** Patterns are globs: `*` any run of characters, `?` one character. A leading `~` expands to the home folder. `folder` and `branch` match case-sensitively, `name` ignoring case.
+- **R-RULE-2** Patterns are globs: `*` any run of characters, `?` one character. A leading `~` in a **folder** pattern expands to the home folder; in branch and name patterns it is literal (owner, 2026-12-08). `folder` and `branch` match case-sensitively, `name` ignoring case.
 - **R-RULE-3** Matching: a manual assignment (R-RULE-8) first; then groups in position order, rules within a group in their order. **The first match wins.**
 - **R-RULE-4** A session with no manual assignment and matching no rule is **Ungrouped**, always shown last.
 - **R-RULE-5** Rule membership is computed each time it's needed, never stored per session, so rules apply to past sessions too. Only manual assignments are stored (R-RULE-8).
 - **R-RULE-6** A session with no folder or branch data can match only `name` rules or a manual assignment.
 - **R-RULE-7** To group one specific session, assign it by hand (R-RULE-8).
+- **R-RULE-9** A group never holds the same rule twice: adding a rule of the same kind with the same pattern (names ignoring case, a folder's trailing `/` ignored) is refused with a one-line error naming the rule it already has (D-39, owner, 2026-12-08). Duplicates stored before this rule stay until removed with `/groups unrule`.
 - **R-RULE-8** Manual assignment (D-32): `/groups add <group>` puts the current chat in a group; `/groups unassign` hands it back to the rules. Assignments are stored by session ID in `$.store` and win over rules. Assigning from inside the list is designed in P4: typed keys go to the search there (R-PNL-9), so it needs a key the search doesn't take.
 
 ### 4.3 Colors
-- **R-CLR-1** Palette: `/color`'s eight colors (F-62) in this order, so neighbouring groups differ most in hue: blue, orange, green, pink, cyan, yellow, purple, red. A new group takes the next one. Ungrouped has no color (dim).
+- **R-CLR-1** Colors: first `default`, a soft color that doesn't stand out, then `/color`'s eight colors (F-62) in this order, so neighbouring groups differ most in hue: blue, orange, green, pink, cyan, yellow, purple, red. A new group is `default` unless a color is given (D-38). Ungrouped has no color (dim), and a `default` group must still look different from it (P4).
 - **R-CLR-2** Drawn in Claude Code's symbol style by default: a `●` in the group's color (D-20, D-30). Terminal color names follow the terminal's theme; orange is Claude's theme key `claude` (F-61). Emoji only with `marker_style: emoji` (R-SET-1).
 - **R-CLR-3** Contrast (D-31): a blank line before each group, the group name bold in its color, and a `▎` in its color at the start of each chat row.
 
@@ -104,8 +105,8 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 ### 4.6 Management commands
 | Command | Rule |
 |---|---|
-| `/groups new <name> <color>` | R-GRP-1, R-GRP-4 |
-| `/groups rule <group> folder\|branch\|name <pattern>` | R-RULE-1, R-RULE-2 |
+| `/groups new <name> [<color>]` | R-GRP-1, R-GRP-4, R-CLR-1 (no color: `default`) |
+| `/groups rule <group> folder\|branch\|name <pattern>` | R-RULE-1, R-RULE-2, R-RULE-9 |
 | `/groups rules [<group>]` | Lists rules with their index |
 | `/groups unrule <group> <index>` | Removes one rule |
 | `/groups add <group>` | R-RULE-8: puts the current chat in the group |
@@ -117,6 +118,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 | `/groups delete <group>` | R-GRP-3 (asks for confirmation) |
 
 - **R-CMD-1** Invalid input gets a one-line error saying what was wrong and an example of correct use.
+- A group name with spaces goes in quotes, double or single (`/groups rule "Mobile app" name fix*`); a rule's pattern is the rest of the line. `delete` asks in Claude Code's own question dialog (`$.ui.ask`); only "Delete" deletes. Until the list exists (P4), `/groups` with no arguments prints the groups and their chats as text, and `/groups back` says it isn't available yet. Command text is shown to the person only, never sent to the model (owner, 2026-12-08).
 
 ### 4.7 Settings
 - **R-SET-1** `marker_style`: `symbols` (default) or `emoji` (D-20, D-30). Read from the module's options (U-8).

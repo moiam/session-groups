@@ -1,4 +1,4 @@
-# Runs sensors S-1 to S-4 (HARNESS.md §2) on every push and pull request,
+# Runs sensors S-1 to S-6 (HARNESS.md §2) on every push and pull request,
 # through the same script as the pre-commit hook.
 name: Sensors
 
@@ -21,6 +21,6 @@ jobs:
       - run: npm install
       # Pinned, so a Claude Code release can't change the checks unannounced.
       # Raise it on purpose, together with the local version (F-77).
-      - run: npm install -g @anthropic-ai/claude-code@2.1.337
+      - run: npm install -g @anthropic-ai/claude-code@2.1.339
       - run: claude --version
       - run: sh scripts/sensors.sh

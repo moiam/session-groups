@@ -1,5 +1,5 @@
 #!/bin/sh
-# Git pre-commit hook: runs sensors S-1 to S-4 before every commit.
+# Git pre-commit hook: runs sensors S-1 to S-6 before every commit.
 # Install once per clone: git config core.hooksPath scripts/git-hooks
 #
 # The sensors check the files on disk, so they only speak for the commit when
