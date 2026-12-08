@@ -13,6 +13,8 @@ import {
   ASSIGN_KEY,
   afterDelete,
   afterGroupEdit,
+  afterRefusal,
+  resumedText,
   CHAT_ONLY_TEXT,
   DELETE_KEY,
   GROUP_ONLY_TEXT,
@@ -146,9 +148,9 @@ test('R-PNL-4: digits pick a chat within the cursor’s group, 0 the tenth, only
   const s = initialState(d)
   expect(reduceKey(d, s, { key: '2' }, BAND)).toMatchObject({ kind: 'resume', id: 'b1' })
   expect(reduceKey(d, s, { key: '0' }, BAND)).toMatchObject({ kind: 'resume', id: 'b9' })
-  // On a closed group's header there is nothing to pick.
+  // On a closed group's header nothing has that number: the digit starts a search (S-9 review).
   const onWeb = press(d, s, 'tab')
-  expect(reduceKey(d, onWeb, { key: '1' }, BAND)).toEqual({ kind: 'state', state: onWeb })
+  expect(reduceKey(d, onWeb, { key: '1' }, BAND)).toEqual({ kind: 'pass' })
   // Open, the numbers count in that group.
   expect(reduceKey(d, press(d, onWeb, 'right'), { key: '2' }, BAND)).toMatchObject({ kind: 'resume', id: 'w2' })
   // With text in the search, a digit is typed.
@@ -526,6 +528,63 @@ test('R-PNL-15, D-45: R on a group takes its new name in the prompt box, filled 
   expect(reduceKey(d, typed, { key: 'return' }, BAND)).toEqual({ kind: 'rename', groupId: 'g2', name: 'Web y diseño' })
   expect(reduceKey(d, withSearch(d, typed, '  ', 2), { key: 'return' }, BAND)).toEqual({ kind: 'state', state: withSearch(d, typed, '  ', 2) })
   expect(reduceKey(d, typed, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...typed, groupEdit: undefined }, fill: '' })
+})
+
+// --- S-9 review (P4) ------------------------------------------------------------
+
+test('S-9 review: a store refusal that closes the new-group name or a rename gives the prompt box its search back; a refused name stays open', () => {
+  const d = data()
+  const notice = { tone: 'warning' as const, text: 'busy' }
+  const naming = { ...initialState(d), search: 'api', picker: { sessionIds: ['b1'], cursor: 3, naming: { name: 'Clients', caret: 7, search: 'api' } } }
+  expect(afterRefusal(naming, false, notice)).toEqual({ state: { ...naming, picker: undefined, groupEdit: undefined, notice }, fill: 'api' })
+  expect(afterRefusal(naming, true, notice)).toEqual({ state: { ...naming, notice } })
+  const renaming = { ...initialState(d), groupEdit: { kind: 'rename' as const, groupId: 'g2', name: 'Webb', caret: 4, search: '' } }
+  expect(afterRefusal(renaming, false, notice)).toEqual({ state: { ...renaming, groupEdit: undefined, picker: undefined, notice }, fill: '' })
+  // A picker or a color with no name in the box: nothing to give back.
+  const picking = { ...initialState(d), picker: { sessionIds: ['b1'], cursor: 0 } }
+  expect(afterRefusal(picking, false, notice)).toEqual({ state: { ...picking, picker: undefined, groupEdit: undefined, notice } })
+})
+
+test('S-9 review: the toast after a resume promises the way back only when it was saved', () => {
+  const from = SESSIONS[0]
+  expect(resumedText('Resumed «X».', from, true)).toBe('Resumed «X». /groups back returns to «Current chat».')
+  expect(resumedText('Resumed «X».', undefined, true)).toBe('Resumed «X». /groups back returns to the chat you left.')
+  expect(resumedText('Back in «X».', from, false)).toBe('Back in «X». The way back could not be saved (your groups were busy in another chat): /groups back may not return here.')
+})
+
+test('S-9 review: a band of 5 rows with a notice and the actions bar stays 5 rows, the cursor’s line still shown', () => {
+  const d = data()
+  const s = { ...press(d, initialState(d), 'down', 'down'), menu: true as const, notice: { tone: 'info' as const, text: 'A notice' } }
+  for (const maxRows of [5, 6, 7]) {
+    const out = plainLines(layout(d, s, maxRows).blocks)
+    expect([maxRows, out.length <= maxRows]).toEqual([maxRows, true])
+    expect(out).toContain('❯ ▎ 3   Backend chat 2 · main · 2h ago')
+  }
+  // With room, the notice and the bar are both kept.
+  const roomy = plainLines(layout(d, s, 12).blocks)
+  expect(roomy).toContain('A notice')
+  expect(roomy.at(-1)).toBe('┄ Space · M mark  X group  N new group  Space or Esc hide')
+  // The picker and the color picker fit too.
+  const picking = reduceAs(d, s, { key: 'x' })
+  expect(plainLines(layout(d, picking, 5).blocks).length).toBeLessThanOrEqual(5)
+  expect(plainLines(layout(d, { ...s, cursor: 'group:g1', groupEdit: { kind: 'color', groupId: 'g1', cursor: 8 } }, 5).blocks)).toContain('❯ 9 ● red')
+})
+
+test('S-9 review: with HOME at the root, folders are shown as they are, not as ~', () => {
+  expect(shortFolder('/work/api', '/')).toBe('/work/api')
+  expect(shortFolder('/work/api', '')).toBe('/work/api')
+  expect(shortFolder(`${HOME}/api`, `${HOME}/`)).toBe('~/api')
+})
+
+test('S-9 review: /groups back without the chat’s project compares folders, and shows another folder’s command', async ($, on) => {
+  const other = SCENARIOS.find((s) => s.expected && s.project === WEB.dir)
+  const here = SCENARIOS.find((s) => s.expected && s.project === API.dir)
+  if (!other?.expected || !here) throw new Error('no scenarios')
+  const store = { config: { version: 1, nextId: 1, groups: [], assignments: {}, back: { sessionId: other.id } } }
+  const p = await startPlugin($, on, { tree: fixtureTree(), sessionId: here.id, store, noTranscript: true })
+  expect(await p.run('back')).toBe(`«${other.expected.isUntitled ? 'Untitled' : other.expected.title}» is in another folder. To go back to it, run: cd '${WEB.cwd}' && claude --resume ${other.id}`)
+  await p.clock.advance(300)
+  expect(p.loads).toEqual([])
 })
 
 // --- R-CLR-1 to R-CLR-3, R-SET-1 ---------------------------------------------------

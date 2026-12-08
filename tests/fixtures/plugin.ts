@@ -46,6 +46,8 @@ export interface StartOptions {
   load?: 'rejects' | { skip: string }
   /** The clock's time at the start. */
   now?: number
+  /** `$.session.info()` gives no transcript path, so the chat's project is unknown. */
+  noTranscript?: true
 }
 
 export async function startPlugin($: Engine, on: On, options: StartOptions): Promise<Started> {
@@ -58,7 +60,7 @@ export async function startPlugin($: Engine, on: On, options: StartOptions): Pro
   const sessionId = options.sessionId ?? 'chat-current'
   on('session.id', () => ({ value: sessionId }))
   on('session.cwd', () => ({ value: where.cwd }))
-  on('session.info', () => ({ value: { transcriptPath: `${PROJECTS}/${where.dir}/${sessionId}.jsonl`, platform: 'darwin' } }) as never)
+  on('session.info', () => ({ value: { transcriptPath: options.noTranscript ? '' : `${PROJECTS}/${where.dir}/${sessionId}.jsonl`, platform: 'darwin' } }) as never)
   // A load can't succeed under the kit: a hook may answer only the { id }
   // next() gave, and nothing beneath answers it (F-92). So every load here is
   // recorded and then refused, by a throw (as under a turn) or a { skip }.

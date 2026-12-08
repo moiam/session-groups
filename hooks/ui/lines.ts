@@ -344,22 +344,27 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
   }
   blocks.push({ kind: 'search', key: 'search', segments: searchSegments(state) })
   room -= SEARCH_ROWS
-  if (state.notice) {
-    blocks.push({ kind: 'line', key: 'notice', segments: [{ text: state.notice.text, ...(state.notice.tone === 'warning' ? { color: 'warning' } : {}) }] })
+  // The actions bar, or a delete's question, takes the band's last row (D-43, D-44).
+  let menu = state.confirm ? confirmLine(data, state.confirm.groupId) : state.menu ? menuLine(data, state) : undefined
+  // The body keeps a row: in a short band the notice goes first, then the bar (S-9 review).
+  let notice = state.notice
+  if (notice && room - 1 - (menu ? 1 : 0) < 1) notice = undefined
+  if (menu && room - 1 < 1) menu = undefined
+  if (notice) {
+    blocks.push({ kind: 'line', key: 'notice', segments: [{ text: notice.text, ...(notice.tone === 'warning' ? { color: 'warning' } : {}) }] })
     room -= 1
   }
-
-  // The actions bar, or a delete's question, takes the band's last row (D-43, D-44).
-  const menu = state.confirm ? confirmLine(data, state.confirm.groupId) : state.menu ? menuLine(data, state) : undefined
   if (menu) room -= 1
+  room = Math.max(1, room)
 
   if (state.groupEdit) {
     // Like the picker: its title, then the lines that fit, the cursor's among them.
     const [title, ...rows] = groupEditBlocks(data, state.groupEdit)
     const at = state.groupEdit.kind === 'color' ? state.groupEdit.cursor : 0
-    const fit = Math.max(1, room - 1)
+    // In a one-row room the title gives way to the line being edited.
+    const fit = room > 1 ? room - 1 : 1
     const first = Math.min(Math.max(0, at - fit + 1), Math.max(0, rows.length - fit))
-    if (title) blocks.push(title)
+    if (title && room > 1) blocks.push(title)
     blocks.push(...rows.slice(first, first + fit))
 
     return { blocks, state }
@@ -368,16 +373,17 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
     // The picker stands in for the list body: its title, then the options
     // that fit, the one under the cursor always among them.
     const [title, ...options] = pickerBlocks(data, state.picker)
-    const fit = Math.max(1, room - 1)
+    const fit = room > 1 ? room - 1 : 1
     const first = Math.min(Math.max(0, state.picker.cursor - fit + 1), Math.max(0, options.length - fit))
-    if (title) blocks.push(title)
+    if (title && room > 1) blocks.push(title)
     blocks.push(...options.slice(first, first + fit))
 
     return { blocks, state }
   }
   const win = windowOver(view, state, room)
   for (const line of view.body.slice(win.top, win.top + win.rows)) blocks.push(bodyLine(line, view, state, data))
-  if (win.above > 0 || win.below > 0) {
+  // One row only: the cursor's line, without the "more" count.
+  if ((win.above > 0 || win.below > 0) && room > 1) {
     const parts = [win.above > 0 ? `↑ ${win.above} more` : '', win.below > 0 ? `↓ ${win.below} more` : ''].filter((p) => p !== '')
     blocks.push({ kind: 'line', key: 'more', segments: [{ text: `  ${parts.join(' · ')}`, dim: true }] })
   }

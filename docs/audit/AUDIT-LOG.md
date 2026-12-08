@@ -214,7 +214,7 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 | S-4 `sh scripts/check-boundaries.sh`      | Passes; every rule broken on purpose and caught, plus 12 bypasses found by S-9                                                                                                |
 | Pre-commit hook                           | Refused a staged `any`; refused a commit with unstaged changes                                                                                                                |
 | CI                                        | Green on `ubuntu-latest` (run 47810331190)                                                                                                                                    |
-| S-9 `/code-review` (medium) of the branch | 9 findings: 4 important (S-4 bypasses), 5 minor (scope, JSON parsing, staged vs working tree, D-19 prose edited, end-of-session notes). All fixed in `d2a25c9` and this entry |
+| S-9 `/code-review` of the branch | 7 findings. 6 fixed in one commit, each with a test that fails when its fix is undone (checked): 1 important (a store refusal that closed the new-group name or a rename left the name in the prompt box, so the next key turned it into the search) and 5 minor (a digit with no chat to pick was swallowed, so a search couldn't start with one; `/groups back` without the chat's project tried a load another project's chat can't take, and blamed a busy Claude; the toast promised a way back the store hadn't saved; a 5-row band with a notice and the bar drew 8 rows; with `HOME=/` every folder read as `~`). 1 not a defect: keys on a row's styled runs; the engine is not React and keeps no keys on nested `Text` (the drawn tree shows none), so there is nothing to warn about |
 
 ### Risks and open questions
 
@@ -363,7 +363,7 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 
 ### Changes made
 
-- Branch `phase/P4-experience`, 11 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
+- Branch `phase/P4-experience`, 12 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
 - Outside the repo: nothing.
 
 ### Sensors run
@@ -372,7 +372,7 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | S-1 `claude plugin validate .` | Passes with warnings (F-94 among them)                                                                |
 | S-2 `npx tsc -p .`             | Clean                                                                                                |
-| S-3 `claude plugin test .`     | 124 pass                                                                                             |
+| S-3 `claude plugin test .`     | 129 pass                                                                                             |
 | S-4 boundaries                 | Passes                                                                                               |
 | S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
 | S-6 format drift               | Passes                                                                                               |

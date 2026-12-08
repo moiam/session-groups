@@ -19,7 +19,7 @@ import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroup
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
-import { afterAssign, afterDelete, afterGroupEdit, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
+import { afterAssign, afterDelete, afterGroupEdit, afterRefusal, BUSY_TEXT, resumedText, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
 
@@ -106,8 +106,8 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   const from = data.sessions.find((s) => s.id === data.currentId)
   await closeList($)
   // The way back (R-PNL-11): the chat just left, for the back row and /groups back.
-  await updateConfig($, (c) => setBack(c, data.currentId))
-  $.ui.toast(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}. /groups back returns to ${from ? quote(shownTitle(from)) : 'the chat you left'}.`)
+  const saved = await updateConfig($, (c) => setBack(c, data.currentId))
+  $.ui.toast(resumedText(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}.`, from, !('error' in saved)))
 }
 
 /** What the picker says when a store change was refused (D-42). */
@@ -137,14 +137,17 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
   if (!open) return
   const result = await updateConfig($, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
   if (!open) return
+  const naming = open.state.picker?.naming
   if ('error' in result) {
-    // Naming stays open on a name it refused, to fix it; anything else closes the picker.
+    // Naming stays open on a name it refused, to fix it; anything else closes
+    // the picker, and the box gets the search back (S-9 review).
     const keepNaming = 'name' in target && result.error.startsWith('name-')
-    show($, { ...open.state, picker: keepNaming ? open.state.picker : undefined, notice: { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined) } })
+    const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined) })
+    show($, refused.state)
+    if (refused.fill !== undefined) await fillBox($, refused.fill)
 
     return
   }
-  const naming = open.state.picker?.naming
   const groupId = 'name' in target ? result.config.groups[result.config.groups.length - 1]?.id : target.groupId
   const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionIds, groupId)
   open = { data: next.data, state: next.state }
@@ -160,7 +163,9 @@ async function editFromList($: EngineInterface, change: { kind: 'recolor'; group
   const edit = open.state.groupEdit
   if ('error' in result) {
     const keep = change.kind === 'rename' && result.error.startsWith('name-')
-    show($, { ...open.state, groupEdit: keep ? edit : undefined, notice: { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined) } })
+    const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined) })
+    show($, refused.state)
+    if (refused.fill !== undefined) await fillBox($, refused.fill)
 
     return
   }

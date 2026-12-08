@@ -10,6 +10,7 @@ import type { EngineInterface } from 'claude-code'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
+import { resumedText } from '../ui/model'
 import { setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 
@@ -37,8 +38,10 @@ export async function goBack($: EngineInterface): Promise<string> {
   } catch {
     project = undefined
   }
-  // R-PNL-7: another project's chat can't be loaded here.
-  if (target && project !== undefined && target.project !== project) return `${q(shownTitle(target))} is in another folder. To go back to it, run: ${resumeCommand(target)}`
+  // R-PNL-7: another project's chat can't be loaded here. Without the
+  // project, compare folders, as the list does (isElsewhere, S-9 review).
+  const isElsewhere = target !== undefined && (project !== undefined ? target.project !== project : target.folder !== (await $.session.cwd()))
+  if (target && isElsewhere) return `${q(shownTitle(target))} is in another folder. To go back to it, run: ${resumeCommand(target)}`
 
   const title = target ? q(shownTitle(target)) : 'the chat you left'
   const from = sessions.find((s) => s.id === currentId)
@@ -57,8 +60,8 @@ export async function goBack($: EngineInterface): Promise<string> {
       return
     }
     // The way back now leads to the chat just left, so back goes to and fro.
-    await updateConfig($, (c) => setBack(c, currentId))
-    $.ui.toast(`Back in ${title}. /groups back returns to ${from ? q(shownTitle(from)) : 'the chat you left'}.`)
+    const saved = await updateConfig($, (c) => setBack(c, currentId))
+    $.ui.toast(resumedText(`Back in ${title}.`, from, !('error' in saved)))
   }
   void load().catch(() => $.ui.toast(BACK_BUSY_TEXT))
 

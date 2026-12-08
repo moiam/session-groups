@@ -17,5 +17,8 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - SPEC v0.3.10: the bar's chat and group levels; color and rename from the list (R-PNL-15, D-45). v0.3.9: delete from the list (R-PNL-14, D-44). v0.3.8: Space actions menu (R-PNL-13, D-43). v0.3.7: several chats at once, new group from the list (R-PNL-12, D-42). v0.3.6: `HEAD` is no branch; untitled chats read "Untitled". v0.3.5: `/groups` alone opens the list (no text overview). v0.3.4 (duplicate rules refused, R-RULE-9); v0.3.3: no stored collapse state (D-37), `~` expands only in folder patterns, `default` color first, `/groups` details (quotes, delete dialog, text overview until P4). D-03 superseded by D-32.
 - SPEC v0.3: the `/groups` list lives in the band above the prompt and works from the keyboard at once; the search is the prompt box's draft; chats can be assigned to a group by hand (`/groups add`); `/groups back` returns to the previous chat; colors are `/color`'s eight, ordered for contrast.
 
+### Fixed
+- P4 review (S-9): a refused new-group name or rename no longer leaves the name in the search; a digit with nothing to pick starts a search; `/groups back` without the chat's project compares folders; the resume toast says when the way back wasn't saved; a short band keeps its height; `HOME=/` no longer shows folders as `~`.
+
 ### Removed
 - Group labels in session titles (`/resume`) and the `label_titles` setting: the plugin never changes session titles (D-33).

@@ -404,8 +404,9 @@ export function relativeTime(thenMs: number, nowMs: number): string {
 
 /** A folder as shown: the home folder as `~`. */
 export function shortFolder(folder: string, home: string | undefined): string {
-  if (home === undefined || home === '') return folder
-  const h = home.replace(/\/+$/, '')
+  const h = (home ?? '').replace(/\/+$/, '')
+  // No home, or home is the root: every folder would read as ~ (S-9 review).
+  if (h === '') return folder
   if (folder === h) return '~'
 
   return folder.startsWith(`${h}/`) ? `~${folder.slice(h.length)}` : folder
@@ -521,7 +522,8 @@ function baseKey(data: ListData, state: ListState, key: { key: string; shift?: t
   if (!isSearching && /^[0-9]$/.test(key.key)) {
     const item = pickByNumber(view, state, Number(key.key))
 
-    return item ? activate(state, item) : { kind: 'state', state }
+    // No chat has that number here: the digit starts a search (S-9 review).
+    return item ? activate(state, item) : { kind: 'pass' }
   }
 
   return { kind: 'pass' }
@@ -804,6 +806,31 @@ export type ResumePlan =
 
 /** The quotes around a title or a group name in notices. */
 export const quote = (text: string) => `«${text}»`
+
+/**
+ * The list once the store refused a picker's or a rename's change (S-9
+ * review): a refused name stays open to fix; any other refusal closes the
+ * picker or the editor, and `fill` gives the prompt box its search back when
+ * it held a name meanwhile.
+ */
+export function afterRefusal(state: ListState, keepEditing: boolean, notice: Notice): { state: ListState; fill?: string } {
+  if (keepEditing) return { state: { ...state, notice } }
+  const search = state.groupEdit?.kind === 'rename' ? state.groupEdit.search : state.picker?.naming?.search
+  const closed: ListState = { ...state, picker: undefined, groupEdit: undefined, notice }
+
+  return search === undefined ? { state: closed } : { state: closed, fill: search }
+}
+
+/**
+ * The toast after a resume or a /groups back: where back leads now, or that
+ * the way back couldn't be saved (another chat held the store), never a
+ * promise it won't keep (S-9 review).
+ */
+export function resumedText(done: string, from: Session | undefined, isBackSaved: boolean): string {
+  if (!isBackSaved) return `${done} The way back could not be saved (your groups were busy in another chat): /groups back may not return here.`
+
+  return `${done} /groups back returns to ${from ? quote(shownTitle(from)) : 'the chat you left'}.`
+}
 
 export function resumePlan(data: ListData, id: string, session: Session | undefined, band: Band, command: (s: Session) => string): ResumePlan {
   if (id === data.currentId) return { kind: 'close' }

@@ -40,7 +40,7 @@ S-1 to S-8; S-9; S-10.
 - The README must say the list takes the prompt's keys, Enter included, while it is open (F-94, C-11): P5.
 
 ## Notes for next session
-- **State (2026-12-08):** tasks 1–4, 6, 8 done and tested (122 tests; S-1 to S-8 pass on every commit). Commits on `phase/P4-experience`: `947eceb` (list, keys, search, resume, way back, marker_style), `d49c9b7` (group picker, S-8), `b0e8288` (S-7 snapshots), and the session close. Nothing pushed; `main` (P3 merge `2abb7fb`) not pushed either.
+- **State (2026-12-08):** tasks 1–4, 6, 8 done and tested (129 tests; S-1 to S-8 pass on every commit). Commits on `phase/P4-experience`: `947eceb` (list, keys, search, resume, way back, marker_style), `d49c9b7` (group picker, S-8), `b0e8288` (S-7 snapshots), and the session close. Nothing pushed; `main` (P3 merge `2abb7fb`) not pushed either.
 - **Waiting on the owner:**
   1. Snapshots: the 11 approved on 2026-12-08 changed only in the hint line (`Ctrl+X M mark`); re-approve them, and review the nine new ones (untitled/no branch, marked chats, picker for marked chats, naming a new group, the Space bar, the delete question, the group bar, the color picker, renaming) in `tests/snapshots/list.ts`.
   2. ~~D-41~~ decided: `Ctrl+X X`; try that it arrives (and doesn't close an open pane). If not, back to `Ctrl+X G`.
@@ -50,4 +50,5 @@ S-1 to S-8; S-9; S-10.
 - **Known limits:** the kit can't fake a successful `session.load`, so the toast after a resume and setting the back pointer are only tested up to the load (F-92). The prompt draft after a load is untested.
 - **Walkthrough done 2026-12-08:** the owner reported everything works. `main` and `phase/P4-experience` pushed after it, as the owner asked.
 - **After the walkthrough (owner, 2026-12-08):** the bar split in two levels, with C color and R rename on a group (D-45); to try.
-- **Left to close P4:** try D-45; the owner approves the 20 pending snapshots; S-9 (`/code-review` of the branch) and its fixes; A-005 signed off; merge into `main`.
+- **S-9 done 2026-12-08:** 7 findings, 6 fixed with tests, 1 not a defect (A-005).
+- **Left to close P4:** try D-45; the owner approves the 20 pending snapshots; A-005 signed off; merge into `main`.
