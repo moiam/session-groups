@@ -149,7 +149,7 @@ test('R-PERF-3: a first record longer than the head still gives the folder and b
   const text = jsonl([longFirst, userText(where), ...Array.from({ length: 400 }, () => snapshot)])
   expect(byteLength(text)).toBeGreaterThan(HEAD_BYTES + TAIL_BYTES + 100 * 1024)
   const { read, log } = await readOne(text)
-  expect(read).toEqual({ session: { id: 'big', project: '-big', folder: '/synthetic/work/big', branch: 'big', title: 'big', lastActiveMs: 1 } })
+  expect(read).toEqual({ session: { id: 'big', project: '-big', folder: '/synthetic/work/big', branch: 'big', title: 'big', isUntitled: true, lastActiveMs: 1 } })
   // It read further only as far as it needed, and never past MAX_HEAD_BYTES.
   expect(log.reads.every((r) => (r.length ?? 0) <= Math.max(MAX_HEAD_BYTES, TAIL_BYTES + 1))).toBe(true)
 })

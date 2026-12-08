@@ -8,6 +8,7 @@
 // with any number of sessions (R-PERF-1, R-PERF-2).
 
 import type { Assignments, Group, Session } from '../../types'
+import { shownTitle } from '../sessions/title'
 import { bucketSessions, groupOf, type Bucket } from '../rules/match'
 
 export type MarkerStyle = 'symbols' | 'emoji'
@@ -62,8 +63,13 @@ export interface Picker {
   cursor: number
 }
 
-/** The key that opens the picker on the chat under the cursor: an unbound Ctrl+X chord reaches `ui.key` spelled whole (UiKeyInput doc). */
-export const ASSIGN_KEY = 'ctrl+x g'
+/**
+ * The key that opens the picker on the chat under the cursor (D-41): the owner's
+ * choice, `Ctrl+X X`. An unbound Ctrl+X chord reaches `ui.key` spelled whole
+ * (F-95); Claude Code also uses this one to close a pane, so if it clashes in
+ * the walkthrough, it goes back to `ctrl+x g`.
+ */
+export const ASSIGN_KEY = 'ctrl+x x'
 
 /** What the picker offers for a chat: each group, then the rules again when it is assigned by hand. */
 export type PickerOption = { kind: 'group'; group: Group } | { kind: 'rules' }
@@ -122,7 +128,7 @@ export function searchTerm(search: string): string {
 export function matches(term: string, s: Session, group: Group | undefined): boolean {
   if (term === '') return true
 
-  return [s.title, group?.name ?? '', s.folder, s.branch ?? ''].some((field) => field.toLowerCase().includes(term))
+  return [shownTitle(s), group?.name ?? '', s.folder, s.branch ?? ''].some((field) => field.toLowerCase().includes(term))
 }
 
 /**
@@ -505,7 +511,7 @@ export const quote = (text: string) => `«${text}»`
 export function resumePlan(data: ListData, id: string, session: Session | undefined, band: Band, command: (s: Session) => string): ResumePlan {
   if (id === data.currentId) return { kind: 'close' }
   // R-PNL-7: $.session.load refuses another project's chat (F-64).
-  if (session && isElsewhere(session, data)) return { kind: 'notice', notice: { tone: 'info', text: `${quote(session.title)} is in another folder. To resume it, run: ${command(session)}` } }
+  if (session && isElsewhere(session, data)) return { kind: 'notice', notice: { tone: 'info', text: `${quote(shownTitle(session))} is in another folder. To resume it, run: ${command(session)}` } }
   // R-PNL-8: never a silent failure while Claude responds.
   if (band.isWorking) return { kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } }
 

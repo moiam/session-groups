@@ -339,12 +339,14 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | 4   | An unbound `Ctrl+X` chord ending in a letter reaches `ui.key` whole                                                                | F-95; types doc; walkthrough to confirm           |
 | 5   | Grouping 1,000 sessions took ~10 ms and ran twice per key; done once per open list now                                            | S-8 (`tests/performance.test.ts`)                  |
 | 6   | S-4's private-path check reads the synthetic `/synthetic/home/…` as a home path; snapshots store it as `<HOME>`                     | `sh scripts/check-boundaries.sh` before `b0e8288` |
+| 7   | Chats started outside a git repository record `gitBranch: "HEAD"`, even after moving into one                                    | F-96                                              |
 
 ### Decisions
 
 | ID   | Decision                                                                           | Owner                | Notes                                      |
 | ---- | ---------------------------------------------------------------------------------- | -------------------- | ------------------------------------------ |
-| D-41 | `Ctrl+X G` opens a group picker on the chat under the cursor                         | Proposed by Claude   | Owner to try it in the walkthrough         |
+| D-41 | `Ctrl+X X` opens a group picker on the chat under the cursor                         | Owner (Claude proposed `Ctrl+X G`) | `Ctrl+X G` worked in a real session; owner chose `Ctrl+X X`, fallback `G` if it clashes |
+| —    | `HEAD` is no branch; chats without a title read "Untitled" (SPEC v0.3.6)            | Owner                | From the owner's first look at the list    |
 | —    | SPEC v0.3.5: `/groups` alone opens the list; the text overview is gone              | Brief (task 1)       | Follows from SPEC v0.3 §4.6               |
 | —    | Pink → `magentaBright`, purple → `magenta` in the terminal                           | Claude, to confirm   | No fact maps them; owner checks by eye     |
 
@@ -363,11 +365,11 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | ------------------------------ | ---------------------------------------------------------------------------------------------------- |
 | S-1 `claude plugin validate .` | Passes with warnings (F-94 among them)                                                                |
 | S-2 `npx tsc -p .`             | Clean                                                                                                |
-| S-3 `claude plugin test .`     | 113 pass                                                                                             |
+| S-3 `claude plugin test .`     | 114 pass                                                                                             |
 | S-4 boundaries                 | Passes                                                                                               |
 | S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
 | S-6 format drift               | Passes                                                                                               |
-| S-7 approved output            | 11 snapshots match; **all pending the owner**                                                        |
+| S-7 approved output            | 12 snapshots match; 11 approved by the owner 2026-12-08, 1 added after (untitled, no branch) pending |
 | S-8 performance                | Key p95 1–2 ms (budget 50 ms) over 1,000 sessions; `/groups` open 0.24 s (budget 1.5 s)              |
 | S-9 `/code-review`             | Not yet run: after the walkthrough fixes                                                             |
 
@@ -378,7 +380,7 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 ### Risks and open questions
 
 - What the kit can't test (F-92): a real key at the prompt, the box painted, a successful resume and its toast, whether `/` typed as search opens Claude Code's command menu, the draft after a load. All in the walkthrough.
-- `Ctrl+X G` can be taken by a later Claude Code binding or the person's keybindings (F-95); `/groups add` stays as the fallback.
+- `Ctrl+X X` is also Claude Code's close-pane chord (F-95): it may not arrive, or may close a pane; `Ctrl+X G` is the agreed fallback. Either can be taken by a later Claude Code binding or the person's keybindings (F-95); `/groups add` stays as the fallback.
 
 ### Exit criteria (P4)
 

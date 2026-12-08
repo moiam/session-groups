@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.5 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08) |
+| **Status** | Draft v0.3.6 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -81,8 +81,8 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
   |---|---|---|
   | Session ID | File name | (required) |
   | Folder | `cwd` of the first record that has one | Decoded project folder name |
-  | Branch | `gitBranch` of the first record that has one | none |
-  | Title | Last `custom-title` (`customTitle`), else last `ai-title` (`aiTitle`) (F-59) | First 8 characters of the ID |
+  | Branch | `gitBranch` of the first record that has one, unless it is `HEAD`: Claude Code's value outside a git repository (F-96) | none |
+  | Title | Last `custom-title` (`customTitle`), else last `ai-title` (`aiTitle`) (F-59) | First 8 characters of the ID (for `name` rules); the list and messages show **Untitled**, dimmed (owner, 2026-12-08) |
   | Last active | File modification time | (always present) |
 
 - **R-SES-3** MUST NOT read, keep, log or show message text, tool input or output, attachments, file snapshots, cost or account records. Lines are filtered by record type before parsing.

@@ -13,10 +13,10 @@ import { expect, test } from 'claude-code/testing'
 
 import { drawBlocks } from '../hooks/ui/draw'
 import { layout } from '../hooks/ui/lines'
-import { ASSIGN_KEY, initialState, reduceKey, resumePlan, withSearch, type ListData, type ListState } from '../hooks/ui/model'
+import { ASSIGN_KEY, initialState, UNGROUPED, reduceKey, resumePlan, withSearch, type ListData, type ListState } from '../hooks/ui/model'
 import { resumeCommand } from '../hooks/sessions/resume'
 import { band, bandLines } from './fixtures/band'
-import { data } from './fixtures/list-data'
+import { chat, data } from './fixtures/list-data'
 import { HOME } from './fixtures/plugin'
 import { SNAPSHOTS } from './snapshots/list'
 
@@ -42,6 +42,7 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
   const w1 = elsewhere.sessions.find((x) => x.id === 'w1')
   const plan = resumePlan(elsewhere, 'w1', w1, BAND, resumeCommand)
   const emoji = data({ markerStyle: 'emoji' })
+  const plain = data({ sessions: [...d.sessions, chat('u3', 'u3000000', 0.5, { branch: undefined, isUntitled: true }), chat('u4', 'Outside git', 3, { branch: undefined })].sort((x, y) => y.lastActiveMs - x.lastActiveMs) })
   const pick = reduceKey(d, press(d, opened, 'down'), { key: ASSIGN_KEY }, BAND)
 
   return [
@@ -54,7 +55,8 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
     { name: 'search with no results', data: d, state: withSearch(d, opened, 'zebra', 5), maxRows: 30 },
     { name: 'no groups yet', data: data({ groups: [] }), state: initialState(data({ groups: [] })), maxRows: 30 },
     { name: 'a short band scrolls with the cursor', data: d, state: press(d, opened, 'down', 'down', 'down', 'down', 'down', 'down', 'down'), maxRows: 12 },
-    { name: 'group picker (Ctrl+X G, D-41 Proposed)', data: d, state: pick.kind === 'state' ? pick.state : opened, maxRows: 30 },
+    { name: 'group picker (Ctrl+X X, D-41)', data: d, state: pick.kind === 'state' ? pick.state : opened, maxRows: 30 },
+    { name: 'untitled chats and chats outside git (no branch)', data: plain, state: { ...initialState(plain), expanded: new Set([UNGROUPED]), cursor: 'chat:u3' }, maxRows: 30 },
     { name: 'marker_style emoji', data: emoji, state: initialState(emoji), maxRows: 30 },
   ]
 }

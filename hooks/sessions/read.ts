@@ -24,6 +24,9 @@ export const MAX_HEAD_BYTES = 1024 * 1024
 /** Files read at the same time. */
 const PARALLEL_READS = 16
 
+/** What Claude Code records as `gitBranch` outside a git repository (and on a detached HEAD): no branch name to show or match (F-96). */
+const NO_BRANCH = 'HEAD'
+
 /** Records that carry `cwd`, `gitBranch` and `isSidechain` (F-80). */
 const PLACE_TYPES: ReadonlySet<string> = new Set(['user', 'assistant', 'system', 'attachment'])
 /** Records that make a session a conversation (R-SES-4). */
@@ -93,7 +96,7 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
       if (typeof r.aiTitle === 'string' && r.aiTitle.trim() !== '') aiTitle = r.aiTitle
     } else if (PLACE_TYPES.has(r.type)) {
       if (folder === undefined && typeof r.cwd === 'string' && r.cwd !== '') folder = r.cwd
-      if (branch === undefined && typeof r.gitBranch === 'string' && r.gitBranch !== '') branch = r.gitBranch
+      if (branch === undefined && typeof r.gitBranch === 'string' && r.gitBranch !== '' && r.gitBranch !== NO_BRANCH) branch = r.gitBranch
       if (r.isSidechain === true) isSidechain = true
       if (CONVERSATION_TYPES.has(r.type)) isConversation = true
     }
@@ -112,6 +115,7 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
   }
   if (folder === undefined) session.folderIsGuess = true
   if (branch !== undefined) session.branch = branch
+  if (customTitle === undefined && aiTitle === undefined) session.isUntitled = true
 
   return { session }
 }

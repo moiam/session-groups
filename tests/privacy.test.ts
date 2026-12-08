@@ -76,7 +76,7 @@ test('S-5: wherever a range cuts a line, no nested content is read as a record',
     const entry: FsEntry | undefined = 'value' in listed ? listed.value[0] : undefined
     if (!entry) throw new Error('no entry')
     const r = await readSessionFile(fakeEngine(tree).$, PROJECTS, '-cut', entry)
-    expect([at, r]).toEqual([at, { session: { id: 'cut', project: '-cut', folder: where.cwd, branch: 'cut', title: 'cut', lastActiveMs: 1 } }])
+    expect([at, r]).toEqual([at, { session: { id: 'cut', project: '-cut', folder: where.cwd, branch: 'cut', title: 'cut', isUntitled: true, lastActiveMs: 1 } }])
     cuts += 1
   }
   expect(cuts).toBeGreaterThan(5)
@@ -124,7 +124,7 @@ test('S-5: what the list draws over every sample holds no sentinel', async ($, o
   const ui = await $.ui.mount(band(200))
   const shown = bandLines(await ui.drawn(), true).join('\n')
   await ui.unmount()
-  const titles = SCENARIOS.flatMap((s) => (s.expected ? [s.expected.title] : []))
+  const titles = SCENARIOS.flatMap((s) => (s.expected ? [s.expected.isUntitled ? 'Untitled' : s.expected.title] : []))
   expect(titles.filter((t) => !shown.includes(t))).toEqual([])
   expect(shown.includes(SENTINEL)).toBe(false)
 })

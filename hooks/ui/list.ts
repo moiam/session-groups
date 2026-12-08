@@ -14,6 +14,7 @@ import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditIn
 import type { Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
+import { shownTitle } from '../sessions/title'
 import { assignById, setBack, unassign } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
@@ -109,7 +110,7 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   await closeList($)
   // The way back (R-PNL-11): the chat just left, for the back row and /groups back.
   await updateConfig($, (c) => setBack(c, data.currentId))
-  $.ui.toast(`Resumed ${quote(session?.title ?? id.slice(0, 8))}. /groups back returns to ${from ? quote(from.title) : 'the chat you left'}.`)
+  $.ui.toast(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}. /groups back returns to ${from ? quote(shownTitle(from)) : 'the chat you left'}.`)
 }
 
 /** Puts a chat in a group by hand, or hands it back to the rules, from the picker (R-RULE-8, task 5). */

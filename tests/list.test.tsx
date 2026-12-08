@@ -27,7 +27,7 @@ import {
 import { resumeCommand, shellQuote } from '../hooks/sessions/resume'
 import { PALETTE } from '../hooks/store/config'
 import { band, bandLines } from './fixtures/band'
-import { data, SESSIONS } from './fixtures/list-data'
+import { chat, data, SESSIONS } from './fixtures/list-data'
 import { HOME, startPlugin } from './fixtures/plugin'
 import { API, fixtureTree, SCENARIOS, WEB } from './fixtures/sessions'
 
@@ -206,6 +206,13 @@ test('R-PNL-9: the search filters by title, group name, folder and branch, ignor
   expect(shown).toContain('❯ ▎     Old idea · idea · 1mo ago'.replace('▎', ' '))
 })
 
+test('R-PNL-9: a chat with no title reads and is found as "Untitled", not by its ID; a chat outside git shows no branch (F-96)', () => {
+  const d = data({ sessions: [chat('n1', 'n1000000', 1, { isUntitled: true, branch: undefined }), ...SESSIONS] })
+  const s = withSearch(d, initialState(d), 'untitled', 8)
+  expect(lines(d, s).slice(6)).toEqual(['  ▾   Ungrouped  1', '❯       Untitled · 1h ago'])
+  expect(lines(d, withSearch(d, initialState(d), 'n1000', 5))).toContain('  No chat matches “n1000”.')
+})
+
 test('R-PNL-9: no match shows one line saying so; the search field shows the text and its caret', () => {
   const d = data()
   const s = withSearch(d, initialState(d), 'zebra', 2)
@@ -256,7 +263,7 @@ test('R-PNL-11: the first row goes back to the previous chat, and Enter on it re
 
 // --- R-RULE-8 from the list (task 5, D-41 Proposed) ------------------------------
 
-test('R-RULE-8: Ctrl+X G on a chat opens a group picker, on its group; ↑↓ move, Enter or a digit put it there, Esc cancels', () => {
+test('R-RULE-8: Ctrl+X X on a chat opens a group picker, on its group; ↑↓ move, Enter or a digit put it there, Esc cancels', () => {
   const d = data()
   const s = press(d, initialState(d), 'down') // Backend chat 1
   const opened = reduceKey(d, s, { key: ASSIGN_KEY }, BAND)
@@ -403,7 +410,7 @@ test('R-PNL-11, R-PNL-7: /groups back to a chat of another project shows its com
   if (!other?.expected || !here) throw new Error('no scenarios')
   const store = { config: { version: 1, nextId: 1, groups: [], assignments: {}, back: { sessionId: other.id } } }
   const p = await startPlugin($, on, { tree: fixtureTree(), sessionId: here.id, store })
-  expect(await p.run('back')).toBe(`«${other.expected.title}» is in another folder. To go back to it, run: cd '${WEB.cwd}' && claude --resume ${other.id}`)
+  expect(await p.run('back')).toBe(`«${other.expected.isUntitled ? 'Untitled' : other.expected.title}» is in another folder. To go back to it, run: cd '${WEB.cwd}' && claude --resume ${other.id}`)
   await p.clock.advance(300)
   expect(p.loads).toEqual([])
 })

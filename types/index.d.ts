@@ -21,10 +21,12 @@ export interface Session {
    * folder name, lossily. Folder rules don't match a guess (R-RULE-6).
    */
   folderIsGuess?: true
-  /** `gitBranch` of the first record that has one; absent when none does. */
+  /** `gitBranch` of the first record that has one; absent when none does, or when it is `HEAD`: no branch name (F-96). */
   branch?: string
   /** The last custom title, else the last AI title, else the first 8 characters of the ID. */
   title: string
+  /** True when the chat has no title yet and `title` is its ID's start: the list shows "Untitled" (owner, 2026-12-08). */
+  isUntitled?: true
   /** The file's modification time, milliseconds since the epoch. */
   lastActiveMs: number
 }

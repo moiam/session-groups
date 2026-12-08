@@ -14,10 +14,10 @@ export interface Snapshot {
 
 export const SNAPSHOTS: Record<string, Snapshot> = {
   "opened: the current chat’s group open, the rest closed": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -44,7 +44,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -71,10 +71,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "all closed": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -89,7 +89,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -104,10 +104,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "another folder’s chats (↗)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Loose notes",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -126,7 +126,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Loose notes",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -145,10 +145,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "Enter on another folder’s chat shows its command": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Loose notes",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -168,7 +168,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Loose notes",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -188,10 +188,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "back row": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -219,7 +219,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -247,10 +247,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "search": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear",
+      "↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear",
       "╭─",
       "│ ⌕ page ",
       "╰─",
@@ -260,7 +260,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨claude b⟩page⟨/⟩⟨claude b inv⟩ ⟨/⟩",
       "╰─",
@@ -270,10 +270,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "search with no results": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear",
+      "↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear",
       "╭─",
       "│ ⌕ zebra ",
       "╰─",
@@ -281,7 +281,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨claude b⟩zebra⟨/⟩⟨claude b inv⟩ ⟨/⟩",
       "╰─",
@@ -289,10 +289,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "no groups yet": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -300,7 +300,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -308,10 +308,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "a short band scrolls with the cursor": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -325,7 +325,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -338,8 +338,8 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
       "⟨dim⟩  ↑ 4 more · ↓ 10 more⟨/⟩",
     ],
   },
-  "group picker (Ctrl+X G, D-41 Proposed)": {
-    approved: 'pending',
+  "group picker (Ctrl+X X, D-41)": {
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter or 1–9 put it there · Esc cancel",
@@ -364,10 +364,10 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "marker_style emoji": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
-      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
       "╭─",
       "│ ⌕   Type to search titles, groups, folders and branches",
       "╰─",
@@ -394,7 +394,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
     styled: [
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
-      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close⟨/⟩",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
       "╭─",
       "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
@@ -418,6 +418,47 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
       "  ⟨dim⟩▸ ⟨/⟩🔴 ⟨red b⟩Empty⟨/⟩⟨dim⟩  0⟨/⟩",
       " ",
       "  ⟨dim⟩▸ ⟨/⟩  ⟨dim⟩Ungrouped⟨/⟩⟨dim⟩  2⟨/⟩",
+    ],
+  },
+  "untitled chats and chats outside git (no branch)": {
+    approved: 'pending',
+    plain: [
+      "Session Groups · ~/work/api · ◆ Current chat",
+      "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close",
+      "╭─",
+      "│ ⌕   Type to search titles, groups, folders and branches",
+      "╰─",
+      " ",
+      "  ▸ ● Backend  12",
+      " ",
+      "  ▸ ● Web  2",
+      " ",
+      "  ▸ ● Empty  0",
+      " ",
+      "  ▾   Ungrouped  4",
+      "❯   1   Untitled · 30m ago",
+      "    2   Outside git · 3h ago",
+      "    3   Loose notes · notes · 2d ago",
+      "    4   Old idea · idea · 1mo ago",
+    ],
+    styled: [
+      "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
+      "⟨dim⟩↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close⟨/⟩",
+      "╭─",
+      "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
+      "╰─",
+      " ",
+      "  ⟨dim⟩▸ ⟨/⟩⟨blue⟩● ⟨/⟩⟨blue b⟩Backend⟨/⟩⟨dim⟩  12⟨/⟩",
+      " ",
+      "  ⟨dim⟩▸ ⟨/⟩⟨subtle⟩● ⟨/⟩⟨b⟩Web⟨/⟩⟨dim⟩  2⟨/⟩",
+      " ",
+      "  ⟨dim⟩▸ ⟨/⟩⟨red⟩● ⟨/⟩⟨red b⟩Empty⟨/⟩⟨dim⟩  0⟨/⟩",
+      " ",
+      "  ⟨dim⟩▾ ⟨/⟩  ⟨dim⟩Ungrouped⟨/⟩⟨dim⟩  4⟨/⟩",
+      "⟨suggestion b⟩❯ ⟨/⟩  ⟨dim⟩1 ⟨/⟩  ⟨suggestion dim⟩Untitled⟨/⟩⟨dim⟩ · 30m ago⟨/⟩",
+      "    ⟨dim⟩2 ⟨/⟩  Outside git⟨dim⟩ · 3h ago⟨/⟩",
+      "    ⟨dim⟩3 ⟨/⟩  Loose notes⟨dim⟩ · notes⟨/⟩⟨dim⟩ · 2d ago⟨/⟩",
+      "    ⟨dim⟩4 ⟨/⟩  Old idea⟨dim⟩ · idea⟨/⟩⟨dim⟩ · 1mo ago⟨/⟩",
     ],
   },
 }

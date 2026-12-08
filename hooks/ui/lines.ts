@@ -6,6 +6,7 @@
 // lines leave, through the window in model.ts.
 
 import type { GroupColor } from '../../types'
+import { shownTitle } from '../sessions/title'
 import { buildView, cursorItem, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
@@ -95,7 +96,7 @@ function itemLine(item: Item, isCursor: boolean, data: ListData): Segment[] {
   switch (item.kind) {
     case 'back': {
       const out: Segment[] = [cursorSegment(isCursor), { text: '↩ Back to the previous session', ...pick }]
-      if (item.session) out.push({ text: ` · ${item.session.title}`, dim: true })
+      if (item.session) out.push({ text: ` · ${shownTitle(item.session)}`, dim: true })
 
       return out
     }
@@ -116,7 +117,7 @@ function itemLine(item: Item, isCursor: boolean, data: ListData): Segment[] {
         color === undefined ? { text: '  ' } : { text: '▎ ', color: TERMINAL_COLOR[color] },
         { text: item.number === undefined ? '  ' : `${item.number} `, dim: true },
         item.isCurrent ? { text: '◆ ', color: SEARCH_COLOR } : item.isElsewhere ? { text: '↗ ', dim: true } : { text: '  ' },
-        { text: s.title, ...pick },
+        s.isUntitled ? { text: shownTitle(s), dim: true, ...pick } : { text: s.title, ...pick },
       ]
       if (s.branch !== undefined) out.push({ text: ` · ${s.branch}`, dim: true })
       out.push({ text: ` · ${relativeTime(s.lastActiveMs, data.now)}`, dim: true })
@@ -166,15 +167,15 @@ function hint(state: ListState): string {
   if (state.picker) return '↑↓ move · Enter or 1–9 put it there · Esc cancel'
 
   return state.search === ''
-    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close'
-    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear'
+    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X X group · type to search · Esc close'
+    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X X group · Esc close and clear'
 }
 
 /** The group picker for one chat, in place of the list body (task 5, D-41 Proposed). */
 function pickerBlocks(data: ListData, picker: Picker): Block[] {
   const session = data.sessions.find((s) => s.id === picker.sessionId)
   const assigned = data.assignments[picker.sessionId]
-  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${quote(session?.title ?? picker.sessionId.slice(0, 8))} in a group, by hand:`, bold: true }] }]
+  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${quote(session ? shownTitle(session) : picker.sessionId.slice(0, 8))} in a group, by hand:`, bold: true }] }]
   pickerOptions(data, picker.sessionId).forEach((option, i) => {
     const isOn = i === picker.cursor
     const pick = isOn ? { color: CURSOR_COLOR } : {}
@@ -214,7 +215,7 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
       { text: 'Session Groups', bold: true },
       { text: ` · ${shortFolder(data.currentFolder, data.home)} · `, dim: true },
       { text: '◆ ', color: SEARCH_COLOR },
-      { text: current?.title ?? 'this chat' },
+      { text: current ? shownTitle(current) : 'this chat' },
     ],
   })
   let room = maxRows - 1
