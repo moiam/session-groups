@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs sensors S-1 to S-6 and S-8 in order and stops at the first that fails
+# Runs sensors S-1 to S-8 in order and stops at the first that fails
 # (HARNESS.md §2). Used by the pre-commit hook and by CI, so both check the
 # same thing. Run it yourself with: sh scripts/sensors.sh
 set -u
@@ -112,6 +112,8 @@ run S-5 sh scripts/check-privacy.sh
 require_tests S-5 7
 echo "── S-6: format drift (tests/format-drift.test.ts)"
 require_tests S-6 6
+echo "── S-7: approved output (tests/snapshots.test.tsx)"
+require_tests S-7 2
 echo "── S-8: performance (tests/performance.test.ts)"
 require_tests S-8 2
-echo "✔ S-1 to S-6 and S-8 pass"
+echo "✔ S-1 to S-8 pass"

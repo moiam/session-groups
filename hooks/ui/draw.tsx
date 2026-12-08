@@ -7,6 +7,9 @@ import type { EngineInterface, RenderInput } from 'claude-code'
 
 import type { Block, Segment } from './lines'
 
+/** The key of the list's outermost Box: one row Box per block inside it. */
+export const LIST_KEY = 'session-groups-list'
+
 function segmentProps(s: Segment): Record<string, string | boolean> {
   const props: Record<string, string | boolean> = {}
   if (s.color !== undefined) props.color = s.color
@@ -28,7 +31,7 @@ export function drawBlocks($: EngineInterface, e: RenderInput<'AbovePrompt'>, bl
   )
 
   return (
-    <Box flexDirection="column">
+    <Box key={LIST_KEY} flexDirection="column">
       {blocks.map((b) =>
         b.kind === 'search' ? (
           <Box key={b.key} borderStyle="round" borderColor="promptBorder" paddingX={1}>

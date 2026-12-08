@@ -4,6 +4,8 @@
 
 import type { RenderElement } from 'claude-code'
 
+import { LIST_KEY } from '../../hooks/ui/draw'
+
 /** The props of the band on a terminal, `maxRows` high. */
 export function band(maxRows = 30, over: { isWorking?: boolean; hasSurvey?: boolean; surface?: 'terminal' | 'desktop' } = {}) {
   return {
@@ -56,13 +58,25 @@ function textOf(node: Node, styled: boolean): string {
   return tag === '' ? inner : `⟨${tag}⟩${inner}⟨/⟩`
 }
 
+/** The list's outermost Box (keyed LIST_KEY in draw.tsx), wherever the engine nests it. */
+function findList(node: Node): Node | undefined {
+  if (propsOf(node).key === LIST_KEY) return node
+  for (const c of children(node)) {
+    const found = findList(c)
+    if (found !== undefined) return found
+  }
+
+  return undefined
+}
+
 /**
- * The band's rows as text: one line per row Box, the framed search field as
- * its three rows. `styled` marks each styled run as ⟨color b dim inv⟩text⟨/⟩.
+ * The list's rows as text: one line per row Box, the framed search field as
+ * its three rows; none when the band holds no list. `styled` marks each
+ * styled run as ⟨color b dim inv⟩text⟨/⟩.
  */
 export function bandLines(tree: RenderElement, styled = false): string[] {
   const out: string[] = []
-  for (const row of children(tree)) {
+  for (const row of children(findList(tree))) {
     const text = textOf(row, styled)
     if (propsOf(row).borderStyle !== undefined) out.push('╭─', `│ ${text}`, '╰─')
     else out.push(text)

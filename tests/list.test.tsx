@@ -26,49 +26,12 @@ import {
 } from '../hooks/ui/model'
 import { resumeCommand, shellQuote } from '../hooks/sessions/resume'
 import { PALETTE } from '../hooks/store/config'
-import type { Group, Session } from '../types'
 import { band, bandLines } from './fixtures/band'
+import { data, SESSIONS } from './fixtures/list-data'
 import { HOME, startPlugin } from './fixtures/plugin'
 import { API, fixtureTree, SCENARIOS, WEB } from './fixtures/sessions'
 
-// --- Synthetic list data ---------------------------------------------------------
-
-const NOW = Date.UTC(2026, 11, 8, 12)
-const HOUR = 3600 * 1000
-
-function chat(id: string, title: string, hoursAgo: number, over: Partial<Session> = {}): Session {
-  return { id, project: '-work-api', folder: `${HOME}/work/api`, branch: 'main', title, lastActiveMs: NOW - hoursAgo * HOUR, ...over }
-}
-
-const backend: Group = { id: 'g1', name: 'Backend', color: 'blue', rules: [{ kind: 'branch', pattern: 'main' }] }
-const web: Group = { id: 'g2', name: 'Web', color: 'default', rules: [{ kind: 'folder', pattern: '~/work/web*' }] }
-const empty: Group = { id: 'g3', name: 'Empty', color: 'red', rules: [] }
-
-/** Twelve Backend chats (numbers run 1–9, 0), two Web chats in another project, two Ungrouped. */
-const SESSIONS: Session[] = [
-  chat('cur', 'Current chat', 0),
-  ...Array.from({ length: 11 }, (_, i) => chat(`b${i + 1}`, `Backend chat ${i + 1}`, i + 1)),
-  chat('w1', 'Landing page', 2, { project: '-work-web', folder: `${HOME}/work/web`, branch: 'design' }),
-  chat('w2', 'Pricing table', 30, { project: '-work-web', folder: `${HOME}/work/web`, branch: undefined }),
-  chat('u1', 'Loose notes', 50, { branch: 'notes' }),
-  chat('u2', 'Old idea', 24 * 40, { branch: 'idea' }),
-]
-
-function data(over: Partial<ListData> = {}): ListData {
-  return {
-    sessions: SESSIONS,
-    groups: [backend, web, empty],
-    assignments: {},
-    home: HOME,
-    currentId: 'cur',
-    currentProject: '-work-api',
-    currentFolder: `${HOME}/work/api`,
-    backId: undefined,
-    now: NOW,
-    markerStyle: 'symbols',
-    ...over,
-  }
-}
+// --- Synthetic list data: tests/fixtures/list-data.ts ---------------------------
 
 const BAND: Band = { maxRows: 40, isWorking: false }
 
