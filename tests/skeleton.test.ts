@@ -1,7 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
-// P2 skeleton: the plugin loads and registers no command yet.
-test('the skeleton registers no command', async ($, on) => {
+// The plugin loads and registers exactly one command, /groups (P3). What the
+// command does is in tests/commands.test.ts.
+test('the plugin registers /groups and nothing else', async ($, on) => {
   const registered: string[] = []
   on('command.register', (_, e) => {
     registered.push(e.name)
@@ -13,5 +14,5 @@ test('the skeleton registers no command', async ($, on) => {
 
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
 
-  expect(registered).toEqual([])
+  expect(registered).toEqual(['groups'])
 })

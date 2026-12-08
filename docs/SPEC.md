@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.3 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, 2026-12-08) |
+| **Status** | Draft v0.3.3 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -117,6 +117,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 | `/groups delete <group>` | R-GRP-3 (asks for confirmation) |
 
 - **R-CMD-1** Invalid input gets a one-line error saying what was wrong and an example of correct use.
+- A group name with spaces goes in quotes, double or single (`/groups rule "Mobile app" name fix*`); a rule's pattern is the rest of the line. `delete` asks in Claude Code's own question dialog (`$.ui.ask`); only "Delete" deletes. Until the list exists (P4), `/groups` with no arguments prints the groups and their chats as text, and `/groups back` says it isn't available yet. Command text is shown to the person only, never sent to the model (owner, 2026-12-08).
 
 ### 4.7 Settings
 - **R-SET-1** `marker_style`: `symbols` (default) or `emoji` (D-20, D-30). Read from the module's options (U-8).

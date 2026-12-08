@@ -3,8 +3,8 @@
 // The static part is scripts/check-privacy.sh. scripts/sensors.sh requires the
 // tests named "S-5: …" to have run and passed.
 //
-// Checks what the reader returns and what the store keeps about sessions.
-// When the commands (P3 task 7) use them, their text joins the checks here.
+// Checks what the reader returns, what the store keeps about sessions, and
+// the text every /groups command shows.
 
 import type { FsEntry } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
@@ -15,6 +15,7 @@ import { fakeStore } from './fixtures/fake-store'
 import { addGroup, addRule, assign, setBack } from '../hooks/store/config'
 import { STORE_KEY, updateConfig } from '../hooks/store/store'
 import { assistantToolUse, attachment, jsonl, userText, userToolResult } from './fixtures/records'
+import { startPlugin } from './fixtures/plugin'
 import { CONFIG_ROOT, fixtureTree, PROJECTS, SCENARIOS, SENTINEL } from './fixtures/sessions'
 
 const leaks = (value: unknown) => JSON.stringify(value).includes(SENTINEL)
@@ -94,4 +95,20 @@ test('S-5: what the store keeps about every sample session holds no sentinel', a
   }
   expect(store.writes.length).toBeGreaterThan(sessions.length * 3)
   expect(leaks(store.data.get(STORE_KEY))).toBe(false)
+})
+
+test('S-5: the text of every /groups command, run over every sample, holds no sentinel', async ($, on) => {
+  const first = SCENARIOS[0]
+  if (!first) throw new Error('no scenarios')
+  const p = await startPlugin($, on, { tree: fixtureTree(), sessionId: first.id, answer: () => 'Cancel' })
+  const texts: string[] = []
+  for (const args of [
+    '', 'new All', 'rule All folder *', 'rule All name *', 'new Branches green', 'rule Branches branch *', 'add All', '',
+    'rules', 'rules All', 'unrule All 1', 'color All red', 'rename All Everything', 'move Branches up', 'back', 'unassign',
+    'delete Everything', 'nope', '',
+  ]) {
+    texts.push(await p.run(args))
+  }
+  expect(texts.filter((t) => t.startsWith('● ')).length).toBe(2) // both overviews listed the sessions
+  expect(texts.filter((t) => t.includes(SENTINEL))).toEqual([])
 })

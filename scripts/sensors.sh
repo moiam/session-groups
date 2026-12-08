@@ -109,7 +109,7 @@ require_tests() {
 run S-4 sh scripts/check-boundaries.sh
 echo "── S-5: privacy (static rules + tests/privacy.test.ts)"
 run S-5 sh scripts/check-privacy.sh
-require_tests S-5 5
+require_tests S-5 6
 echo "── S-6: format drift (tests/format-drift.test.ts)"
 require_tests S-6 6
 echo "✔ S-1 to S-6 pass"

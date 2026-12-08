@@ -15,7 +15,7 @@ All logic without UI: read session metadata safely, match sessions to groups, st
 4. [x] S-6 format-drift test over the fixtures. Done 2026-12-07: `tests/format-drift.test.ts` (tests named `S-6: …`): reordered keys, spacing, CRLF, `\u` escapes and new nested fields keep the result; removed, retyped (counts as missing, exactly) and renamed fields fall back, never fail or leak. Both sensors run in `scripts/sensors.sh` (pre-commit and CI), which requires at least 4 `S-5: …` and 6 `S-6: …` passing tests. Deliberate break: every S5 rule and both test files caught a break
 5. [x] `hooks/rules/`: pure matching (R-RULE-1 to R-RULE-8, manual assignments first). One test per rule ID, named after it. Done 2026-12-08: `hooks/rules/match.ts`, tests in `tests/rules.test.ts`. Owner confirmed R-RULE-2 as written: `*` crosses `/`, a pattern without `*` matches the whole folder only (`~/work/acme*` for its subfolders). For R-RULE-6 the reader now marks a folder guessed from the project folder name (`Session.folderIsGuess`), which folder rules skip. Domain types `Group`, `Rule`, `GroupColor`, `Assignments` in `types/index.d.ts`. Deliberate break: last-match-wins, case-sensitive names, a guessed folder matching, and rules importing `hooks/sessions/` (S4-4) were each caught
 6. [x] `hooks/store/`: groups, rules, manual assignments and the way-back pointer in `$.store` (SPEC §5; R-GRP-1 to R-GRP-4, R-RULE-8, R-PNL-11). Collapse state is never stored (R-PNL-5, D-37). `$.store` holds untyped JSON (F-79): the stored shapes are typed in `types/index.d.ts` and checked on every read, so a damaged or older store can't break the plugin Done 2026-12-08: `hooks/store/config.ts` (pure changes, error codes) and `store.ts` (versioned writes, 5 tries, `busy` / `newer-store`), one key `config` holding `{ version, nextId, groups, assignments, back }` (owner approved the design). Group IDs `g<n>` from a stored counter, never reused. Tests in `tests/store.test.ts` against a stand-in that keeps the engine's versioning (F-86); S-5 now also checks what the store keeps. Deliberate break: a stale write taken as written, delete keeping assignments, overwriting a newer store, a new group placed first were each caught
-7. [ ] `hooks/commands/`: `/groups` subcommand parsing and validation (§4.6, R-CMD-1); text output only, no panel yet
+7. [x] `hooks/commands/`: `/groups` subcommand parsing and validation (§4.6, R-CMD-1); text output only, no panel yet Done 2026-12-08: `hooks/commands/parse.ts` (pure, quotes, one-line errors with an example) and `run.ts`; `register.tsx` registers `/groups` (terminal only; text never sent to the model). Owner decisions: quotes for names with spaces, default color D-38, delete via `$.ui.ask`, `back` answered but not working until P4. Name clash (F-67): none among 71 commands under `-p` (F-87); final check in task 8. Tests in `tests/commands.test.ts` through the engine (`tests/fixtures/plugin.ts`); S-5 also covers command text. Deliberate break: text sent to the model, a two-line error, delete without asking, unassign on another chat (caught after strengthening the test)
 8. [ ] Owner walkthrough: create groups and rules with commands in a real session
 
 ## Out of scope
@@ -33,7 +33,8 @@ S-1 to S-6; S-9.
 - [ ] Owner walkthrough done; audit entry signed off
 
 ## Parked
-—
+- **`/groups back` jump:** the command is recognised and answers that it isn't available yet; returning to the previous chat needs the pointer set by resuming from the list (R-PNL-11), so it is built in P4.
+- **Claude Code 2.1.339:** the owner's CLI updated during P3 (types, facts and CI are on 2.1.337). Reload the types (`claude --plugin-dir .`) and raise the CI pin together, on purpose (F-77), at a phase start.
 
 ## Notes for next session
 —

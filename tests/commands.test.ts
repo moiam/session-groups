@@ -1,0 +1,132 @@
+// `/groups` commands (P3 task 7, SPEC §4.6): parsing, R-CMD-1 errors, and
+// each subcommand run through the engine against the synthetic samples.
+
+import { expect, test } from 'claude-code/testing'
+
+import { parseCommand, tokenize } from '../hooks/commands/parse'
+import { startPlugin } from './fixtures/plugin'
+import { fixtureTree, SCENARIOS } from './fixtures/sessions'
+
+const tree = fixtureTree()
+const oneLineWithExample = (text: string) => !text.includes('\n') && /\. Example: \/groups /.test(text)
+
+test('R-CMD-1: invalid input gets one line saying what was wrong and an example', () => {
+  const bad = [
+    'nope', 'new', 'new Mobile app', 'new A magenta', 'new "unclosed', "new 'unclosed",
+    'rule', 'rule Backend', 'rule Backend colour ~/x', 'rule Backend folder', 'rules a b',
+    'unrule', 'unrule Backend', 'unrule Backend x', 'unrule Backend 0', 'unrule Backend -1', 'unrule Backend 1.5',
+    'add', 'add a b', 'unassign now', 'back now', 'color', 'color Backend', 'color Backend teal',
+    'rename Backend', 'rename a b c', 'move Backend', 'move Backend left', 'delete', 'delete a b',
+  ]
+  for (const args of bad) {
+    const parsed = parseCommand(args)
+    expect([args, 'error' in parsed && oneLineWithExample(parsed.error)]).toEqual([args, true])
+  }
+})
+
+test('R-CMD-1: errors found against the stored groups are one line with an example too', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  await p.run('new Backend')
+  await p.run('new Web')
+  for (const args of [
+    'add Nope', 'new backend', `new ${'x'.repeat(41)}`, 'move Backend up', 'move Web down', 'unrule Backend 1',
+    'rename Web BACKEND', 'rule Nope name x', 'color Nope red', 'delete Nope', 'rules Nope',
+  ]) {
+    const text = await p.run(args)
+    expect([args, oneLineWithExample(text), text]).toEqual([args, true, text])
+  }
+  // An unknown group names the ones there are.
+  expect(await p.run('add Nope')).toContain('groups: Backend, Web')
+})
+
+test('names with spaces go in quotes; a pattern is the rest of the line', () => {
+  expect(tokenize(`new "Mobile app"  'x y' z`)).toEqual({ tokens: [{ text: 'new', start: 0 }, { text: 'Mobile app', start: 4 }, { text: 'x y', start: 18 }, { text: 'z', start: 24 }] })
+  expect(parseCommand('new "Mobile app" GREEN')).toEqual({ command: { kind: 'new', name: 'Mobile app', color: 'green' } })
+  expect(parseCommand('new Backend')).toEqual({ command: { kind: 'new', name: 'Backend' } })
+  expect(parseCommand('rule "Mobile app" name Fix the  login*')).toEqual({ command: { kind: 'rule', group: 'Mobile app', ruleKind: 'name', pattern: 'Fix the  login*' } })
+  expect(parseCommand('rule Web NAME "quoted pattern"')).toEqual({ command: { kind: 'rule', group: 'Web', ruleKind: 'name', pattern: 'quoted pattern' } })
+  expect(parseCommand('RULES')).toEqual({ command: { kind: 'rules' } })
+  expect(parseCommand('')).toEqual({ command: { kind: 'overview' } })
+  expect(parseCommand('   ')).toEqual({ command: { kind: 'overview' } })
+})
+
+test('/groups is registered for the terminal, and its text never goes to the model', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  expect(p.registered.map((c) => [c.name, c.isTerminalOnly])).toEqual([['groups', true]])
+  await p.run('new A')
+  await p.run('bad')
+  expect(p.answers.every((a) => a.isTextDisplayOnly === true)).toBe(true)
+})
+
+test('F-67: if Claude Code refuses the name /groups, the plugin says so instead of failing', async ($, on) => {
+  const p = await startPlugin($, on, { tree, refuseRegistration: true })
+  expect(p.toasts).toEqual(['Session Groups could not add /groups: another command has that name.'])
+})
+
+test('new, color, rename, move: groups as SPEC §4.6 describes', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  expect(await p.run('new Backend')).toContain('«Backend» (default)')
+  expect(await p.run('new "Mobile app" pink')).toContain('«Mobile app» (pink)')
+  expect(await p.run('color backend cyan')).toBe('«Backend» is now cyan.')
+  expect(await p.run('rename "Mobile app" Mobile')).toBe('Renamed to «Mobile»; its rules and chats stay.')
+  expect(await p.run('move Mobile up')).toBe('Order now: Mobile, Backend.')
+  expect(await p.run('rules')).toBe('«Mobile»: no rules (chats join it only by hand)\n«Backend»: no rules (chats join it only by hand)')
+})
+
+test('rule, rules, unrule: rules listed with their number and removed by it', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  await p.run('new Backend')
+  expect(await p.run('rule Backend folder ~/work/*')).toBe('Added to «Backend»: 1. folder ~/work/*')
+  expect(await p.run('rule backend name Fix the login*')).toBe('Added to «Backend»: 2. name Fix the login*')
+  expect(await p.run('rules Backend')).toBe('«Backend»: 1. folder ~/work/*  2. name Fix the login*')
+  expect(await p.run('unrule Backend 1')).toBe('Removed rule 1 from «Backend».')
+  expect(await p.run('rules')).toBe('«Backend»: 1. name Fix the login*')
+})
+
+test('add and unassign act on the current chat (R-RULE-8)', async ($, on) => {
+  const p = await startPlugin($, on, { tree, sessionId: 'chat-current' })
+  await p.run('new Backend')
+  expect(await p.run('unassign')).toBe('This chat was not assigned by hand: its rules decide its group.')
+  expect(await p.run('add backend')).toBe('This chat is now in «Backend», by hand. /groups unassign hands it back to the rules.')
+  expect(await p.run('rename Backend API')).toContain('Renamed')
+  expect(await p.run('unassign')).toBe('This chat is back with the rules.')
+  expect(await p.run('unassign')).toBe('This chat was not assigned by hand: its rules decide its group.')
+})
+
+test('delete asks first; only "Delete" deletes, Cancel or a dismissed dialog keeps the group (R-GRP-3)', async ($, on) => {
+  const answers = ['Cancel', undefined, 'Delete']
+  const p = await startPlugin($, on, { tree, answer: () => answers.shift() })
+  await p.run('new Backend')
+  await p.run('rule Backend branch main')
+  await p.run('add Backend')
+  expect(await p.run('delete Backend')).toBe('Not deleted: «Backend» stays as it was.')
+  expect(await p.run('delete Backend')).toBe('Not deleted: «Backend» stays as it was.')
+  expect(await p.run('delete backend')).toBe('Deleted «Backend», its rules and its chats assigned by hand. No chat was deleted.')
+  expect(p.asked[0]).toBe('Delete the group «Backend»? Its 1 rule and 1 chat assigned by hand go with it; no chat is deleted.')
+  expect(await p.run('rules')).toContain('No groups yet')
+  // Sessions are never touched: the plugin never wrote a file.
+  expect(p.fs.reads.length).toBe(0)
+})
+
+test('back is recognised and says when it will work (P4)', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  expect(await p.run('back')).toContain('Nothing to go back to yet')
+})
+
+test('/groups with no arguments lists the groups and their chats as text, Ungrouped last', async ($, on) => {
+  const full = SCENARIOS.find((s) => s.expected?.title === 'Payments API')
+  if (!full) throw new Error('no scenario')
+  const p = await startPlugin($, on, { tree, sessionId: full.id })
+  expect(await p.run('')).toContain('No groups yet. Create one with /groups new Backend blue')
+  await p.run('new API')
+  await p.run('rule API branch main')
+  await p.run('new Perf orange')
+  await p.run('rule Perf branch perf')
+  const text = await p.run('')
+  const lines = text.split('\n')
+  expect(lines[0]).toBe('● API (default): 3 chats')
+  expect(lines).toContain('    ◆ Payments API · main')
+  expect(lines).toContain('● Perf (orange): 2 chats')
+  expect(lines.filter((l) => l.startsWith('  Ungrouped'))).toEqual(['  Ungrouped: 5 chats'])
+  expect(lines.findIndex((l) => l.startsWith('  Ungrouped'))).toBeGreaterThan(lines.findIndex((l) => l.startsWith('● Perf')))
+})
