@@ -1,6 +1,6 @@
 # P4: Experience (the grouped list)
 
-**Status:** 🔵 In progress (started 2026-12-08) · **Branch:** `phase/P4-experience`
+**Status:** ✅ Closed 2026-12-08 (started 2026-12-08; A-005 signed off) · **Branch:** `phase/P4-experience`
 
 ## Goal
 What the user sees: the `/groups` list in the band above the prompt, keyboard-driven from the moment it opens, with headers, collapse, search in the prompt box, Enter-to-resume and a way back. No session titles are changed (D-33).
@@ -15,11 +15,11 @@ What the user sees: the `/groups` list in the band above the prompt, keyboard-dr
 4. [x] Way back: notice, back row, `/groups back` (R-PNL-11)
 5. [x] Manual assignment: `/groups add`, `/groups unassign` (R-RULE-8); design and owner-test a key to assign from inside the list. *`Ctrl+X X` opens a group picker (D-41, owner's choice); confirmed in the owner's walkthrough 2026-12-08*
 6. [x] `marker_style` setting (R-SET-1)
-7. [ ] S-7 approved-output tests: list snapshots with collapsed, expanded, empty, search, no results, ↗ rows, back row. **Owner reviews and approves each snapshot.** *The owner approved 11 snapshots on 2026-12-08; marking (D-42) then added `Ctrl+X M mark` to the hint line of nearly all, so by S-7's rule they are pending again. 20 now, all pending: the 11 (only the hint line changed), untitled chats and chats outside git, three for D-42, one for D-43's bar, one for D-44's question, three for D-45 (the group bar, the color picker, renaming)*
+7. [x] S-7 approved-output tests: list snapshots with collapsed, expanded, empty, search, no results, ↗ rows, back row. **Owner reviews and approves each snapshot.** *The owner approved 11 snapshots on 2026-12-08; marking (D-42) then added `Ctrl+X M mark` to the hint line of nearly all, so by S-7's rule they are pending again. 20 now, all approved by the owner on 2026-12-08: the 11 (only the hint line changed), untitled chats and chats outside git, three for D-42, one for D-43's bar, one for D-44's question, three for D-45 (the group bar, the color picker, renaming)*
 5b. [x] Several chats at once (owner, 2026-12-08, D-42, R-PNL-12): mark with `Ctrl+X M` / `Shift+↑↓`, move them or take them out of their groups with `Ctrl+X X`, make a new group from the picker. *Confirmed in the owner's walkthrough 2026-12-08*
 5c. [x] Actions menu on Space (owner, 2026-12-08, D-43, R-PNL-13): the owner found the chords hard; Space with the search empty shows M mark · X group · N new group, and the bar stays until Space or Esc (owner). *Confirmed in the owner's walkthrough 2026-12-08*
 5d. [x] Delete from the list (owner, 2026-12-08, D-44, R-PNL-14): D on a group asks, D again deletes it; D on chats takes them out of their groups. *Confirmed in the owner's walkthrough 2026-12-08*
-5e. [ ] The bar's two levels (owner, 2026-12-08, D-45, R-PNL-13 to R-PNL-15): chats M/X/N; a group's header C color, R rename, D delete; Ungrouped none. *Built and tested; to try*
+5e. [x] The bar's two levels (owner, 2026-12-08, D-45, R-PNL-13 to R-PNL-15): chats M/X/N; a group's header C color, R rename, D delete; Ungrouped none. *Built and tested; the owner accepted it with A-005*
 8. [x] S-8 performance: prompt-key p95 over 50 runs; list open time with 1,000 synthetic sessions
 9. [x] Owner walkthrough in a real session: open, move, search, resume, back, assign. *Done 2026-12-08: the owner tried every step, the Space bar, marking, the picker, new groups and deleting, and reported it all works*
 
@@ -30,10 +30,10 @@ README polish, submission.
 S-1 to S-8; S-9; S-10.
 
 ## Exit criteria
-- [ ] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test
-- [ ] Snapshots approved by owner
+- [x] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (R-PNL-6's successful load only up to the load, F-92)
+- [x] Snapshots approved by owner (all 20, 2026-12-08)
 - [x] R-PERF-1 and R-PERF-2 met (S-8 on the owner's machine: key p95 1–2 ms, open 0.24 s; recheck at the gate)
-- [ ] Owner walkthrough done (2026-12-08 ✓); audit entry signed off
+- [x] Owner walkthrough done (2026-12-08); audit entry A-005 signed off (2026-12-08)
 
 ## Parked
 - Untitled chats show the first 8 characters of their ID; `HEAD` (detached) shows as a branch. Revisit if the walkthrough finds them noisy.
@@ -51,4 +51,5 @@ S-1 to S-8; S-9; S-10.
 - **Walkthrough done 2026-12-08:** the owner reported everything works. `main` and `phase/P4-experience` pushed after it, as the owner asked.
 - **After the walkthrough (owner, 2026-12-08):** the bar split in two levels, with C color and R rename on a group (D-45); to try.
 - **S-9 done 2026-12-08:** 7 findings, 6 fixed with tests, 1 not a defect (A-005).
-- **Left to close P4:** try D-45; the owner approves the 20 pending snapshots; A-005 signed off; merge into `main`.
+- **Closed 2026-12-08:** the owner approved the 20 snapshots and signed A-005; P4 merged into `main`.
+- **Next session:** P5 (hardening and submission) starts from CLAUDE.md. Carried over: the README must say the list takes the prompt's keys, Enter included, while it is open (F-94, C-11).

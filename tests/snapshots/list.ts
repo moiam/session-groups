@@ -14,7 +14,7 @@ export interface Snapshot {
 
 export const SNAPSHOTS: Record<string, Snapshot> = {
   "opened: the current chat’s group open, the rest closed": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -71,7 +71,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "all closed": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -104,7 +104,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "another folder’s chats (↗)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Loose notes",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -145,7 +145,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "Enter on another folder’s chat shows its command": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Loose notes",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -188,7 +188,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "back row": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -247,7 +247,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "search": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Ctrl+X D delete group · Esc close and clear",
@@ -270,7 +270,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "search with no results": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Ctrl+X D delete group · Esc close and clear",
@@ -289,7 +289,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "no groups yet": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -308,7 +308,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "a short band scrolls with the cursor": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -339,7 +339,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "group picker (Ctrl+X X, D-41)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter or 1–9 put it there · Esc cancel",
@@ -366,7 +366,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "untitled chats and chats outside git (no branch)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",
@@ -407,7 +407,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "chats marked (Ctrl+X M, Shift+↑↓, D-42)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "3 marked · Space actions · Shift+↑↓ mark · Esc unmark",
@@ -464,7 +464,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "group picker for marked chats (D-42)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter or 1–9 put them there · Esc cancel",
@@ -491,7 +491,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "naming a new group (D-42)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type its name · Enter make it and put them there · Esc back",
@@ -518,7 +518,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "actions bar (Space, D-43), two chats marked": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "2 marked · ↑↓ move · Shift+↑↓ mark · Esc hide actions",
@@ -577,7 +577,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "deleting a group asks first (D, D-44)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "D again or Enter delete the group · Esc keep it · any other key keeps it too",
@@ -636,7 +636,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "actions bar on a group (Space, D-45)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc hide actions",
@@ -695,7 +695,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "a group’s color (C, D-45)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter or 1–9 choose · Esc cancel",
@@ -732,7 +732,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "renaming a group (R, D-45)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type the new name · Enter rename · Esc cancel",
@@ -753,7 +753,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "marker_style emoji": {
-    approved: 'pending',
+    approved: 'owner 2026-12-08',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Space actions · type to search · Esc close",

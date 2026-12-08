@@ -309,14 +309,14 @@ An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id
 - [x] Owner walkthrough done
 - [ ] This entry approved by the owner
 
-## A-005 · 2026-12-08 · P4 experience: the /groups list (draft)
+## A-005 · 2026-12-08 · P4 experience: the /groups list
 
 |                  |                                                                    |
 | ---------------- | ------------------------------------------------------------------ |
 | **Phase**        | P4 (and the P3 changes made after A-004 was signed)                |
 | **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)                      |
 | **Source**       | Session 2026-12-08; branch `phase/P4-experience`                   |
-| **Sign-off**     | **Pending**                                                        |
+| **Sign-off**     | **Approved by owner 2026-12-08** (in the session chat), owner      |
 
 ### Scope
 
@@ -363,7 +363,7 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 
 ### Changes made
 
-- Branch `phase/P4-experience`, 12 commits: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
+- Branch `phase/P4-experience`, 13 commits, merged into `main`: `hooks/ui/` (model, lines, draw, list), `hooks/commands/back.ts`, `hooks/sessions/resume.ts`, `hooks/sessions/read.ts` (project of a session), `hooks/store/config.ts` (`assignById`), `hooks/register.tsx`; tests (`list`, `snapshots`, `performance`, fixtures `band`, `list-data`); `scripts/sensors.sh` (S-7, S-8); docs: SPEC v0.3.5, DECISIONS (D-41), PLATFORM-FACTS (F-92 to F-95), HARNESS, CLAUDE.md, WORKFLOW, P4 brief, CHANGELOG, this entry.
 - Outside the repo: nothing.
 
 ### Sensors run
@@ -376,7 +376,7 @@ Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to
 | S-4 boundaries                 | Passes                                                                                               |
 | S-5 privacy                    | Passes; new test: nothing the list draws over every sample holds the sentinel                         |
 | S-6 format drift               | Passes                                                                                               |
-| S-7 approved output            | 20 snapshots match. The owner approved 11 on 2026-12-08; D-42 to D-45 then changed their hint line, so all 20 are pending |
+| S-7 approved output            | 20 snapshots match, all approved by the owner on 2026-12-08 |
 | S-8 performance                | Key p95 1–2 ms (budget 50 ms) over 1,000 sessions; `/groups` open 0.24 s (budget 1.5 s)              |
 | S-9 `/code-review`             | Not yet run: after the walkthrough fixes                                                             |
 
@@ -391,8 +391,8 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 
 ### Exit criteria (P4)
 
-- [ ] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (resume success only up to the load, F-92)
-- [ ] Snapshots approved by owner
+- [x] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (resume success only up to the load, F-92)
+- [x] Snapshots approved by owner (20, 2026-12-08)
 - [x] R-PERF-1 and R-PERF-2 met
 - [x] Owner walkthrough done (2026-12-08: "está perfecto")
-- [ ] This entry signed off
+- [x] This entry signed off (owner, 2026-12-08)
