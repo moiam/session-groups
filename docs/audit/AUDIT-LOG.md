@@ -85,67 +85,74 @@ Now enforced by CLAUDE.md rule 4, SPEC R-SES-1 to R-SES-5, and sensors S-4, S-5,
 
 ## A-002 · 2026-12-06 · P1 spike: platform verified, list design settled
 
-|                  |                                                                 |
-| ---------------- | --------------------------------------------------------------- |
-| **Phase**        | P1                                                              |
-| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.335 to 2.1.337)        |
+|                  |                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| **Phase**        | P1                                                                                           |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.335 to 2.1.337)                                     |
 | **Source**       | Spike sessions 2026-12-03, 2026-12-05 and 2026-12-06; findings file (counts and yes/no only) |
-| **Sign-off**     | **Approved by owner 2026-12-06** (in the session chat), owner   |
+| **Sign-off**     | **Approved by owner 2026-12-06** (in the session chat), owner                                |
 
 ### Scope
+
 Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept outside the repo), let the owner try each variant in a separate terminal, and turn what was learned into facts, decisions and SPEC v0.3.
 
 ### Findings and evidence
-| # | Finding | Evidence (how to repeat) |
-|---|---|---|
-| 1 | A pane takes keys only after a click and docks beside the transcript in fullscreen; a placed row has no keyboard focus | F-45, F-52 to F-54, F-66; owner walkthrough 2026-12-05 |
-| 2 | A list in the band above the prompt, driven by `ui.key` on `Prompt`, works from the keyboard at once, scrolls with the cursor and hands keys back on Esc | F-51, F-55; spike v3, owner test 2026-12-06 |
-| 3 | Space arrives as the named key `space` | F-56; owner saw spaces go to the chat in v3 |
-| 4 | The prompt box can serve as the search field with all of Claude Code's editing; the terminal box has no selection | F-58; spike v3.2, U-17 caret synced after 20 keys |
-| 5 | `$.session.load` resumes same-project chats from a key hook; refuses other projects' chats; refuses inside `command.run` but works once that hook has returned | F-57, F-64; U-5 and U-12 findings |
-| 6 | Session metadata for 36 sessions in 4 folders reads in 51–65 ms with partial reads and no permission prompt; the title is in the tail for 18 of 36 | F-65; U-4 findings |
-| 7 | `/resume` rows can't be drawn by a plugin and titles are plain text; the AI title arrives after the second prompt | F-59, F-60; U-9 findings; owner saw a `Documents · …` label |
-| 8 | `/color` accepts eight colors plus `default`; theme keys follow the person's theme | F-61, F-62 |
-| 9 | A `Button` without `key` skips the whole render, unseen by validate and `tsc` | F-63; spike v3.4 bug the owner reported |
-| 10 | Commands get their arguments as one string; modules get `userConfig` as `options` | F-67, F-68 |
+
+| #   | Finding                                                                                                                                                        | Evidence (how to repeat)                                    |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 1   | A pane takes keys only after a click and docks beside the transcript in fullscreen; a placed row has no keyboard focus                                         | F-45, F-52 to F-54, F-66; owner walkthrough 2026-12-05      |
+| 2   | A list in the band above the prompt, driven by `ui.key` on `Prompt`, works from the keyboard at once, scrolls with the cursor and hands keys back on Esc       | F-51, F-55; spike v3, owner test 2026-12-06                 |
+| 3   | Space arrives as the named key `space`                                                                                                                         | F-56; owner saw spaces go to the chat in v3                 |
+| 4   | The prompt box can serve as the search field with all of Claude Code's editing; the terminal box has no selection                                              | F-58; spike v3.2, U-17 caret synced after 20 keys           |
+| 5   | `$.session.load` resumes same-project chats from a key hook; refuses other projects' chats; refuses inside `command.run` but works once that hook has returned | F-57, F-64; U-5 and U-12 findings                           |
+| 6   | Session metadata for 36 sessions in 4 folders reads in 51–65 ms with partial reads and no permission prompt; the title is in the tail for 18 of 36             | F-65; U-4 findings                                          |
+| 7   | `/resume` rows can't be drawn by a plugin and titles are plain text; the AI title arrives after the second prompt                                              | F-59, F-60; U-9 findings; owner saw a `Documents · …` label |
+| 8   | `/color` accepts eight colors plus `default`; theme keys follow the person's theme                                                                             | F-61, F-62                                                  |
+| 9   | A `Button` without `key` skips the whole render, unseen by validate and `tsc`                                                                                  | F-63; spike v3.4 bug the owner reported                     |
+| 10  | Commands get their arguments as one string; modules get `userConfig` as `options`                                                                              | F-67, F-68                                                  |
 
 ### Decisions
-| ID | Decision | Owner | Notes |
-|---|---|---|---|
-| D-20 | Claude Code symbols by default, emoji as a setting | Owner | |
-| D-21 | List shows every session, all folders, "you are here" | Owner | |
-| D-22 | Way back after a resume: row, notice, `/groups back` | Owner (problem), Claude (solution) | Accepted after the spike |
-| D-23 / Q-6 | The list lives in the band above the prompt | Owner | |
-| D-24 | Label format in `/resume` | Proposed | Superseded by D-33 |
-| D-25 | Keyboard works the moment the list opens | Owner (requirement), Claude (approach) | Accepted after v3 |
-| D-26 | Number keys pick within the cursor's group | Owner | |
-| D-27 | Only the current chat's group starts expanded | Owner | |
-| D-28 | Search field framed like a search box; Space types | Owner | |
-| D-29 | Search editing equals the prompt box's | Owner (requirement), Claude (approach) | Accepted after v3.2 |
-| D-30 | Claude Code's symbols and palette over emoji | Owner | |
-| D-31 | Contrast between groups | Owner (requirement), Claude (approach) | Accepted after v3.5 |
-| D-32 | Chats can be assigned to a group by hand; rules otherwise | Owner | Supersedes a SPEC non-goal |
-| D-33 | No labels in `/resume`; titles never changed | Owner | Drops SPEC §4.7, `label_titles`, U-1–U-3, U-9 |
+
+| ID         | Decision                                                  | Owner                                  | Notes                                         |
+| ---------- | --------------------------------------------------------- | -------------------------------------- | --------------------------------------------- |
+| D-20       | Claude Code symbols by default, emoji as a setting        | Owner                                  |                                               |
+| D-21       | List shows every session, all folders, "you are here"     | Owner                                  |                                               |
+| D-22       | Way back after a resume: row, notice, `/groups back`      | Owner (problem), Claude (solution)     | Accepted after the spike                      |
+| D-23 / Q-6 | The list lives in the band above the prompt               | Owner                                  |                                               |
+| D-24       | Label format in `/resume`                                 | Proposed                               | Superseded by D-33                            |
+| D-25       | Keyboard works the moment the list opens                  | Owner (requirement), Claude (approach) | Accepted after v3                             |
+| D-26       | Number keys pick within the cursor's group                | Owner                                  |                                               |
+| D-27       | Only the current chat's group starts expanded             | Owner                                  |                                               |
+| D-28       | Search field framed like a search box; Space types        | Owner                                  |                                               |
+| D-29       | Search editing equals the prompt box's                    | Owner (requirement), Claude (approach) | Accepted after v3.2                           |
+| D-30       | Claude Code's symbols and palette over emoji              | Owner                                  |                                               |
+| D-31       | Contrast between groups                                   | Owner (requirement), Claude (approach) | Accepted after v3.5                           |
+| D-32       | Chats can be assigned to a group by hand; rules otherwise | Owner                                  | Supersedes a SPEC non-goal                    |
+| D-33       | No labels in `/resume`; titles never changed              | Owner                                  | Drops SPEC §4.7, `label_titles`, U-1–U-3, U-9 |
 
 ### Changes made
+
 - Branch `phase/P1-spike`: `docs/SPEC.md` (v0.3), `docs/DECISIONS.md`, `docs/PLATFORM-FACTS.md`, `docs/HARNESS.md` (S-7, S-8 wording), `docs/WORKFLOW.md`, phase briefs P1 to P4, `CHANGELOG.md`, this entry.
 - Spike code stayed outside the repo (`~/.claude/dev-mods/<session>/session-groups-spike/`), versions v1 to v3.5. Findings file holds counts and yes/no only; no titles or IDs entered the repo.
 - A spike label left on 2 local session titles; the spike removes it on their next resume or prompt with labels off, or the owner can `/rename` them.
 
 ### Sensors run
-| Sensor | Result |
-|---|---|
+
+| Sensor                           | Result                                                                                                 |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `claude plugin validate <spike>` | Passed (directory warnings only: README, LICENSE, icon; not applicable to a spike) after every version |
-| `tsc -p <spike>` | Clean from v3.1 |
-| S-10 owner walkthrough | Done for pane, band, keyboard list, search, resume, back, other-project rows, labels, contrast |
-| S-1 to S-9 on the repo | Not yet installed (P2) |
+| `tsc -p <spike>`                 | Clean from v3.1                                                                                        |
+| S-10 owner walkthrough           | Done for pane, band, keyboard list, search, resume, back, other-project rows, labels, contrast         |
+| S-1 to S-9 on the repo           | Not yet installed (P2)                                                                                 |
 
 ### Risks and open questions
+
 - R-4 and R-7 retired (no title changes). New R-10 (prompt-key/band API changes) and R-11 (one bad element skips the list).
 - All `U-*` answered or not needed. Parked for later phases: assign-from-list key (P4), UI smoke test (P2), title read window (P3), `/groups` name clash (P2).
 - Open: Q-4 (commit signing, before P2), Q-5 (slug, before P5).
 
 ### Exit criteria (P1)
+
 - [x] Every `U-*` is `VERIFIED`, or answered with a decision
 - [x] Owner has seen the spike pane and a labeled title in `/resume`
 - [x] This entry `Approved` by the owner
@@ -156,60 +163,68 @@ Answer every `U-*` question with a throwaway mod (`session-groups-spike`, kept o
 
 ## A-003 · 2026-12-07 · P2 skeleton and sensors
 
-|                  |                                                                 |
-| ---------------- | --------------------------------------------------------------- |
-| **Phase**        | P2                                                              |
-| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337)                   |
+|                  |                                                                                              |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| **Phase**        | P2                                                                                           |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337)                                                |
 | **Source**       | Session 2026-12-06 to 2026-12-07; branch `phase/P2-skeleton`; GitHub Actions run 47810331190 |
-| **Sign-off**     | **Approved by owner 2026-12-07** (in the session chat), owner   |
+| **Sign-off**     | **Approved by owner 2026-12-07** (in the session chat), owner                                |
 
 ### Scope
+
 Build an empty but valid plugin and install sensors S-1 to S-4 so every later change is checked from its first line; set up commit signing (Q-4).
 
 ### Findings and evidence
-| # | Finding | Evidence (how to repeat) |
-|---|---|---|
-| 1 | Claude Code lays its API types only when an interactive session loads the plugin from a folder it hot-reloads; `claude -p` and CI never do | F-69; owner ran `claude --plugin-dir ~/Documents/session-groups` |
-| 2 | `claude plugin validate` type-checks module and tests as strictly as our `tsc`, but reports type errors as warnings and passes | F-77; probe module in a copy of the repo |
-| 3 | In CI, Claude Code installs from npm and `validate`/`test` run with no login; a first interactive run stops at onboarding | F-78; empty-`HOME` runs and Actions run 47810331190 |
-| 4 | A `Button`'s address is its key, else label, else a one-string child; only a Button with none of these skips the render hook | F-74 refines F-63; `claude plugin test .` with each form |
-| 5 | In tests, a throwing plugin render hook fails `mount`; a throwing test hook is skipped | F-75 |
-| 6 | Test-kit details: events need an answer from the test; `keepsBeneath` vs `find`; no `console` type | F-76 |
-| 7 | Local `validate --profile directory` raises nothing for `package.json` or a lockfile; a root `CLAUDE.md` gets a warning | F-72, F-70 |
+
+| #   | Finding                                                                                                                                    | Evidence (how to repeat)                                         |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| 1   | Claude Code lays its API types only when an interactive session loads the plugin from a folder it hot-reloads; `claude -p` and CI never do | F-69; owner ran `claude --plugin-dir ~/Documents/session-groups` |
+| 2   | `claude plugin validate` type-checks module and tests as strictly as our `tsc`, but reports type errors as warnings and passes             | F-77; probe module in a copy of the repo                         |
+| 3   | In CI, Claude Code installs from npm and `validate`/`test` run with no login; a first interactive run stops at onboarding                  | F-78; empty-`HOME` runs and Actions run 47810331190              |
+| 4   | A `Button`'s address is its key, else label, else a one-string child; only a Button with none of these skips the render hook               | F-74 refines F-63; `claude plugin test .` with each form         |
+| 5   | In tests, a throwing plugin render hook fails `mount`; a throwing test hook is skipped                                                     | F-75                                                             |
+| 6   | Test-kit details: events need an answer from the test; `keepsBeneath` vs `find`; no `console` type                                         | F-76                                                             |
+| 7   | Local `validate --profile directory` raises nothing for `package.json` or a lockfile; a root `CLAUDE.md` gets a warning                    | F-72, F-70                                                       |
 
 ### Decisions
-| ID | Decision | Owner | Notes |
-|---|---|---|---|
-| D-34 / Q-4 | Commits and tags signed with the owner's SSH key; signing on for this repo | Owner | Owner set it up step by step. GitHub reports the pushed commits as `unknown_key` (not verified): the owner confirmed the key is registered as an authentication key only; it must also be added as a signing key. Open after sign-off |
-| D-35 | TypeScript pinned in `package.json`, no lockfile | Owner (chose Claude's recommendation) | |
-| D-36 | S-1 fails on validate's type errors; in CI it stands in for `tsc` | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
+
+| ID         | Decision                                                                   | Owner                                 | Notes                                                                                                                                                                                                                                 |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-34 / Q-4 | Commits and tags signed with the owner's SSH key; signing on for this repo | Owner                                 | Owner set it up step by step. GitHub reports the pushed commits as `unknown_key` (not verified): the owner confirmed the key is registered as an authentication key only; it must also be added as a signing key. Open after sign-off |
+| D-35       | TypeScript pinned in `package.json`, no lockfile                           | Owner (chose Claude's recommendation) |                                                                                                                                                                                                                                       |
+| D-36       | S-1 fails on validate's type errors; in CI it stands in for `tsc`          | Owner (chose Claude's proposal)       | Accepted 2026-12-07                                                                                                                                                                                                                   |
 
 ### Disagreements and owner overrides
+
 - The first P2 commit (`36ded3f`) has **no `Co-Authored-By: Claude` trailer** and an animal-themed summary, at the owner's request, although CLAUDE.md rule 8 asks for the trailer. Claude pointed out the conflict; the owner said it applies to that commit only. The rule stands; every later commit has the trailer.
 - The owner asked Claude to commit directly from task 3 on without showing each message first; pushes still need the owner's go-ahead (the owner approved the one push of this branch).
 
 ### Changes made
+
 - Branch `phase/P2-skeleton`: `.claude-plugin/plugin.json`, `hooks/` (empty module, domain folders with READMEs), `types/index.d.ts`, `tsconfig.json`, `package.json`, `.npmrc`, `tests/` (skeleton and terminal UI smoke tests), `scripts/check-boundaries.sh` (S-4), `scripts/sensors.sh`, `scripts/git-hooks/pre-commit`, `.github/workflows/sensors.yml`; docs: CLAUDE.md (setup, layout), DECISIONS (D-34 to D-36, Q-4), PLATFORM-FACTS (F-69 to F-78), HARNESS (changelog, S-1), AUTHORS, WORKFLOW, P2 brief, CHANGELOG, this entry.
 - Outside the repo, on the owner's machine (owner actions, guided): SSH key added on GitHub; repo-local git signing config; passphrase saved in the macOS keychain; a line in `~/.zshrc` loading the key at login; `core.hooksPath` set for this clone.
 
 ### Sensors run
-| Sensor | Result |
-|---|---|
-| S-1 `claude plugin validate .` | Passes with warnings: root `CLAUDE.md` (F-70), no icon (P5), no install line in README (P5); no type errors |
-| S-2 `npx tsc -p .` | Clean (TypeScript 7.0.2); skipped in CI by design (D-36) |
-| S-3 `claude plugin test .` | 3 pass |
-| S-4 `sh scripts/check-boundaries.sh` | Passes; every rule broken on purpose and caught, plus 12 bypasses found by S-9 |
-| Pre-commit hook | Refused a staged `any`; refused a commit with unstaged changes |
-| CI | Green on `ubuntu-latest` (run 47810331190) |
+
+| Sensor                                    | Result                                                                                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1 `claude plugin validate .`            | Passes with warnings: root `CLAUDE.md` (F-70), no icon (P5), no install line in README (P5); no type errors                                                                   |
+| S-2 `npx tsc -p .`                        | Clean (TypeScript 7.0.2); skipped in CI by design (D-36)                                                                                                                      |
+| S-3 `claude plugin test .`                | 3 pass                                                                                                                                                                        |
+| S-4 `sh scripts/check-boundaries.sh`      | Passes; every rule broken on purpose and caught, plus 12 bypasses found by S-9                                                                                                |
+| Pre-commit hook                           | Refused a staged `any`; refused a commit with unstaged changes                                                                                                                |
+| CI                                        | Green on `ubuntu-latest` (run 47810331190)                                                                                                                                    |
 | S-9 `/code-review` (medium) of the branch | 9 findings: 4 important (S-4 bypasses), 5 minor (scope, JSON parsing, staged vs working tree, D-19 prose edited, end-of-session notes). All fixed in `d2a25c9` and this entry |
 
 ### Risks and open questions
-- GitHub signature verification (`unknown_key`): the owner adds the key as a *Signing Key* on GitHub; the owner signed off P2 with this still open.
+
+- GitHub signature verification (`unknown_key`): the owner adds the key as a _Signing Key_ on GitHub; the owner signed off P2 with this still open.
 - Parked in the P2 brief: icon (P5), out-of-date README, `$.process` in S-4, plugin in a subfolder (before P5).
 - `/groups` name clash (F-67) can't be checked until a phase registers the command; carried to the phase that does.
 - S-4 is a text search: a destructuring split over several lines can still pass it; the S-9 review is the backstop.
 
 ### Exit criteria (P2)
+
 - [x] `claude plugin validate .`, `npx tsc -p .`, `claude plugin test .`, `sh scripts/check-boundaries.sh` all pass
 - [x] Deliberate-break check done for every S-4 rule
 - [x] Plugin loads in a real session with `claude --plugin-dir .` and does nothing visible
@@ -221,65 +236,74 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 
 ## A-004 · 2026-12-08 · P3 domain: sessions, rules, store, commands
 
-|                  |                                                                 |
-| ---------------- | --------------------------------------------------------------- |
-| **Phase**        | P3                                                              |
-| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337, then 2.1.339)     |
-| **Source**       | Sessions 2026-12-07 to 2026-12-08; branch `phase/P3-domain`     |
-| **Sign-off**     | **Pending**                                                     |
+|                  |                                                             |
+| ---------------- | ----------------------------------------------------------- |
+| **Phase**        | P3                                                          |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337, then 2.1.339) |
+| **Source**       | Sessions 2026-12-07 to 2026-12-08; branch `phase/P3-domain` |
+| **Sign-off**     | **Approved by owner 08/12/26**                              |
 
 ### Scope
+
 Build the plugin's domain with text output only: read session metadata, match sessions to groups by rules, keep groups in the store, and the `/groups` commands; add sensors S-5 (privacy) and S-6 (format drift); owner walkthrough in a real session.
 
 ### Findings and evidence
-| # | Finding | Evidence (how to repeat) |
-|---|---|---|
-| 1 | `$.store` is untyped JSON shared by every session; versions are one counter for the whole store, and a stale `ifVersion` write is refused | F-79, F-86; `tests/store.test.ts` |
-| 2 | Session files: 30 record types; folder and branch only on user/assistant/system/attachment records; titles in `ai-title`/`custom-title` | F-80; synthetic samples in `tests/fixtures/` (never copied from a real `~/.claude`) |
-| 3 | In tests nothing answers `$.fs`, `session.id` or the AskUserQuestion dialog; built-ins such as `JSON` are frozen | F-81, F-85, F-89 |
-| 4 | Plugin settings folder is the project's, not Claude Code's: the reader uses `CLAUDE_CONFIG_DIR` or `HOME` | F-84 |
-| 5 | No command contains "group" among the 71 `$.command.list()` gives; one `/groups` in the owner's suggestions | F-87; walkthrough |
-| 6 | `validate` counts a `command.run` hook as answering its own command only with literal names | F-88 |
-| 7 | `$.ui.ask` works from a command in a real session | F-89; walkthrough, `/groups delete Work` |
-| 8 | The store is a plain JSON file Claude's own tools can read; command text stays out of the model | F-90; walkthrough |
-| 9 | Command text is drawn as markdown and honours backslash escapes | F-91; walkthrough, `*Kotar*` before and after `9563ff6` |
+
+| #   | Finding                                                                                                                                   | Evidence (how to repeat)                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 1   | `$.store` is untyped JSON shared by every session; versions are one counter for the whole store, and a stale `ifVersion` write is refused | F-79, F-86; `tests/store.test.ts`                                                   |
+| 2   | Session files: 30 record types; folder and branch only on user/assistant/system/attachment records; titles in `ai-title`/`custom-title`   | F-80; synthetic samples in `tests/fixtures/` (never copied from a real `~/.claude`) |
+| 3   | In tests nothing answers `$.fs`, `session.id` or the AskUserQuestion dialog; built-ins such as `JSON` are frozen                          | F-81, F-85, F-89                                                                    |
+| 4   | Plugin settings folder is the project's, not Claude Code's: the reader uses `CLAUDE_CONFIG_DIR` or `HOME`                                 | F-84                                                                                |
+| 5   | No command contains "group" among the 71 `$.command.list()` gives; one `/groups` in the owner's suggestions                               | F-87; walkthrough                                                                   |
+| 6   | `validate` counts a `command.run` hook as answering its own command only with literal names                                               | F-88                                                                                |
+| 7   | `$.ui.ask` works from a command in a real session                                                                                         | F-89; walkthrough, `/groups delete Work`                                            |
+| 8   | The store is a plain JSON file Claude's own tools can read; command text stays out of the model                                           | F-90; walkthrough                                                                   |
+| 9   | Command text is drawn as markdown and honours backslash escapes                                                                           | F-91; walkthrough, `*Kotar*` before and after `9563ff6`                             |
 
 ### Decisions
-| ID | Decision | Owner | Notes |
-|---|---|---|---|
-| D-37 | The store keeps groups, rules, assignments and the way-back pointer; never collapse state | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
-| D-38 | New groups get a soft `default` color, first in the palette | Owner | Name and drawing proposed by Claude; drawing to confirm in P4 |
-| D-03 | Superseded by D-32 | Owner | |
-| — | R-RULE-2 as written; `~` expands only in folder patterns; quotes for names with spaces; delete asks with `$.ui.ask`; `back` parked for P4; one-level scanner and its limits (T2) | Owner | Recorded in SPEC v0.3.3 and the P3 brief |
+
+| ID   | Decision                                                                                                                                                                         | Owner                           | Notes                                                         |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------- |
+| D-37 | The store keeps groups, rules, assignments and the way-back pointer; never collapse state                                                                                        | Owner (chose Claude's proposal) | Accepted 2026-12-07                                           |
+| D-38 | New groups get a soft `default` color, first in the palette                                                                                                                      | Owner                           | Name and drawing proposed by Claude; drawing to confirm in P4 |
+| D-03 | Superseded by D-32                                                                                                                                                               | Owner                           |                                                               |
+| —    | R-RULE-2 as written; `~` expands only in folder patterns; quotes for names with spaces; delete asks with `$.ui.ask`; `back` parked for P4; one-level scanner and its limits (T2) | Owner                           | Recorded in SPEC v0.3.3 and the P3 brief                      |
 
 ### Disagreements and owner overrides
+
 - None. The owner turned Claude's "optional color" proposal into a default color (D-38).
 
 ### Changes made
+
 - Branch `phase/P3-domain`, 14 commits: `hooks/sessions/` (scanner, reader), `hooks/rules/`, `hooks/store/`, `hooks/commands/` (parse, run, markdown), `hooks/register.tsx`, `types/index.d.ts`; `tests/` (fixtures, fake fs and store, `startPlugin`, 76 tests); `scripts/check-privacy.sh`, `scripts/sensors.sh`; docs: SPEC v0.3.3, DECISIONS, PLATFORM-FACTS (F-79 to F-91), HARNESS, CLAUDE.md, WORKFLOW, P3 brief, CHANGELOG, this entry.
 - Outside the repo: the owner's test groups in the plugin's store on their machine.
 
 ### Sensors run
-| Sensor | Result |
-|---|---|
-| S-1 `claude plugin validate .` | Passes with the known warnings; `/groups` hook "answers its own command" |
-| S-2 `npx tsc -p .` | Clean |
-| S-3 `claude plugin test .` | 76 pass |
-| S-4 boundaries | 6 rules pass |
-| S-5 privacy | 4 static rules and 6 tests pass; sentinel never in output, store or command text |
-| S-6 format drift | 6 tests pass |
-| Deliberate breaks | Every task's checks broken on purpose and caught; one miss (`unassign` on another chat) closed by a stronger test |
+
+| Sensor                                    | Result                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S-1 `claude plugin validate .`            | Passes with the known warnings; `/groups` hook "answers its own command"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| S-2 `npx tsc -p .`                        | Clean                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| S-3 `claude plugin test .`                | 76 pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| S-4 boundaries                            | 6 rules pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| S-5 privacy                               | 4 static rules and 6 tests pass; sentinel never in output, store or command text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| S-6 format drift                          | 6 tests pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Deliberate breaks                         | Every task's checks broken on purpose and caught; one miss (`unassign` on another chat) closed by a stronger test                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | S-9 `/code-review` (medium) of the branch | 7 findings, all fixed in one commit, each with a test that fails when the fix is undone: 3 important (a rule pattern with a word opening an unclosed quote was refused; delete acted on the group name, not the confirmed group, after a long dialog; a first record longer than the head lost the folder, and a line starting exactly at the tail cut was dropped) and 4 minor (a versioned store read that met the lock gave up at once; `$` patterns in an example; overview rows that markdown could read as code; a toast that blamed a name clash). The reviewer's apostrophe example (`Bob's*`) already worked; the real case was a word starting with a quote |
 
 ### Steering loop
+
 An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id` and the dialog in task 7). Guide added: `tests/fixtures/README.md` points every plugin test to `startPlugin`, which answers them all.
 
 ### Risks and open questions
+
 - CLI 2.1.339 vs types, facts and CI on 2.1.337 (parked: align at a phase start).
 - Duplicate rules accepted (parked, owner to decide); untitled chats and `HEAD` noise (P4 design).
 - S-4 and S-5 static rules are text searches; the S-9 review is the backstop.
 
 ### Exit criteria (P3)
+
 - [x] Every R-SES, R-RULE, R-GRP, R-CMD rule has a passing test named after it
 - [x] S-5 and S-6 pass
 - [x] Owner walkthrough done

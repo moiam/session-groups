@@ -7,7 +7,7 @@ What Claude Code really does, with the evidence. **Agents MUST use this file ins
 - `DOCUMENTED`: stated in official docs (URL given), not yet tested here.
 - `UNVERIFIED`: believed but not checked. Listed in §3 for the P1 spike.
 
-Versions: Claude Code 2.1.335 (CLI), mod API types from 2.1.333 bundle, macOS 26.5.2. Checked 2026-12-03. P1 spike facts (F-55 to F-68): CLI 2.1.337, types from the 2.1.336 bundle, 2026-12-06.
+Versions: Claude Code 2.1.335 (CLI), mod API types from 2.1.333 bundle, macOS 26.5.2. Checked 2026-12-03. P1 spike facts (F-55 to F-68): CLI 2.1.337, types from the 2.1.336 bundle, 2026-12-06. From 2026-12-08 the project runs on **2.1.339** (CLI, laid types and CI pin): every sensor, including the tests that rest on facts F-69 to F-91, passes on it; earlier facts keep the version they were checked on.
 
 ## 1. Sessions and resume
 

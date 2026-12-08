@@ -1,6 +1,6 @@
 # P3: Domain (sessions, rules, store)
 
-**Status:** 🔵 In progress (started 2026-12-07) · **Branch:** `phase/P3-domain`
+**Status:** ✅ Closed 2026-12-08 (started 2026-12-07) · **Branch:** `phase/P3-domain`
 
 ## Goal
 All logic without UI: read session metadata safely, match sessions to groups, store settings. Fully tested.
@@ -30,19 +30,19 @@ S-1 to S-6; S-9.
 ## Exit criteria
 - [x] Every R-SES, R-RULE, R-GRP, R-CMD rule has a passing test named after it (18 rules, checked 2026-12-08)
 - [x] S-5 and S-6 pass
-- [ ] Owner walkthrough done; audit entry signed off
+- [x] Owner walkthrough done; audit entry signed off (A-004, 2026-12-08)
 
 ## Parked
 - **`/groups back` jump:** the command is recognised and answers that it isn't available yet; returning to the previous chat needs the pointer set by resuming from the list (R-PNL-11), so it is built in P4.
-- **Duplicate rules:** `/groups rule` accepts a rule the group already has (seen in the walkthrough). Harmless, as it matches the same chats, but it clutters `/groups rules`. Owner to decide whether to refuse it with an error.
 - **Untitled chats:** shown by the first 8 characters of their ID (R-SES-2). `/resume` shows the first prompt instead, which the plugin may not read (R-SES-3). How the list shows them is a P4 design point.
 - **`· HEAD` on every row:** in repos on a detached HEAD the branch is `HEAD` on every chat (shown as is, owner, T2). Repeated noise in the list; P4 may hide it.
 - **README (P5, C-11):** say where the plugin keeps its data (`~/.claude/plugins/store/…json`, F-90) and that it is plain JSON anything on the machine can read.
-- **Claude Code 2.1.339:** the owner's CLI updated during P3 (types, facts and CI are on 2.1.337). Reload the types (`claude --plugin-dir .`) and raise the CI pin together, on purpose (F-77), at a phase start.
 
 ## Notes for next session
-- S-9 review done and its 7 findings fixed (A-004). P3 is done but for the owner's sign-off of audit entry A-004. After sign-off: mark P3 done in WORKFLOW.md, push `phase/P3-domain` (ask first), and start P4 from its brief.
+- P3 is closed: A-004 signed off by the owner on 2026-12-08. Next: P4 from its brief.
+- **After the sign-off, at the owner's request, two changes** (record them in the P4 audit entry, since A-004 is signed and never rewritten):
+  - Duplicate rules are refused (D-39, R-RULE-9, SPEC v0.3.4). Duplicates stored before stay until `/groups unrule`; the owner's store may hold one in "Proyectos personales".
+  - Claude Code aligned on **2.1.339**: the owner's CLI, the types laid in `.claude-plugin/types/`, and the CI pin. Sensors pass locally on 2.1.339; CI confirms it on the next push.
 - The owner's test groups (Backend, "Proyectos personales") stay in the real store; they're useful for trying P4.
 - Command tests go through `tests/fixtures/plugin.ts` (`startPlugin`), which answers everything beneath the plugin: `$.fs`, store, env, `session.id`, registration, toasts and the AskUserQuestion dialog. New engine calls in the plugin need an answer added there (F-81, F-89).
 - Command text is markdown (F-91): any new output goes through `runGroups`, which `register.tsx` escapes; text shown elsewhere (the P4 list, toasts) has its own rules, so check them.
-- The CLI is 2.1.339 while types, facts and CI are on 2.1.337 (Parked).
