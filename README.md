@@ -1,13 +1,10 @@
 # Session Groups
 
-> **Status: design phase (P0).** No installable plugin yet.
+> **Status: preparing the first release (P5).** The plugin works; it is being readied for Anthropic's plugin directory.
 
-A Claude Code plugin that organizes your terminal chat sessions into **color-coded groups**:
+A Claude Code plugin that sorts your terminal chats into **named, color-coded groups**. Groups fill automatically from rules (project folder, git branch, chat title) or by hand, and `/groups` opens a keyboard-driven list above the prompt to search and resume any chat. It reads session metadata only, never what you or Claude wrote, and runs entirely on your machine.
 
-- Groups fill **automatically** from rules: project folder, git branch, or session name.
-- `/groups` opens a **panel** with group headers you can collapse and expand. Press **Enter** to resume a session.
-- Sessions get a group label in their title (`🔵 Backend · Fix login`), so groups also show in Claude Code's built-in `/resume` list.
-- Runs **entirely on your machine**. It reads session metadata only, never what you or Claude wrote.
+**Using it:** see the plugin's README, [plugin/README.md](plugin/README.md).
 
 ## Where things are
 

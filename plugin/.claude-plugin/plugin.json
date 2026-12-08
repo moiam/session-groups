@@ -9,8 +9,18 @@
   },
   "homepage": "https://github.com/moiam/session-groups",
   "repository": "https://github.com/moiam/session-groups",
+  "documentationUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/moiam/session-groups/issues",
+  "privacyPolicyUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data",
   "license": "MIT",
-  "keywords": ["sessions", "groups", "resume", "organize", "chats", "productivity"],
+  "keywords": [
+    "sessions",
+    "groups",
+    "resume",
+    "organize",
+    "chats",
+    "productivity"
+  ],
   "types": "./types/index.d.ts",
   "userConfig": {
     "marker_style": {
@@ -18,7 +28,10 @@
       "title": "Marker style",
       "description": "symbols draws group markers in Claude Code's own style (a colored dot); emoji uses colored emoji instead.",
       "default": "symbols",
-      "options": ["symbols", "emoji"]
+      "options": [
+        "symbols",
+        "emoji"
+      ]
     }
   }
 }
