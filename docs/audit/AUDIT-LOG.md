@@ -216,3 +216,71 @@ Build an empty but valid plugin and install sensors S-1 to S-4 so every later ch
 - [x] This entry `Approved` by the owner
 
 **P2 closed.**
+
+---
+
+## A-004 · 2026-12-08 · P3 domain: sessions, rules, store, commands
+
+|                  |                                                                 |
+| ---------------- | --------------------------------------------------------------- |
+| **Phase**        | P3                                                              |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.337, then 2.1.339)     |
+| **Source**       | Sessions 2026-12-07 to 2026-12-08; branch `phase/P3-domain`     |
+| **Sign-off**     | **Pending**                                                     |
+
+### Scope
+Build the plugin's domain with text output only: read session metadata, match sessions to groups by rules, keep groups in the store, and the `/groups` commands; add sensors S-5 (privacy) and S-6 (format drift); owner walkthrough in a real session.
+
+### Findings and evidence
+| # | Finding | Evidence (how to repeat) |
+|---|---|---|
+| 1 | `$.store` is untyped JSON shared by every session; versions are one counter for the whole store, and a stale `ifVersion` write is refused | F-79, F-86; `tests/store.test.ts` |
+| 2 | Session files: 30 record types; folder and branch only on user/assistant/system/attachment records; titles in `ai-title`/`custom-title` | F-80; synthetic samples in `tests/fixtures/` (never copied from a real `~/.claude`) |
+| 3 | In tests nothing answers `$.fs`, `session.id` or the AskUserQuestion dialog; built-ins such as `JSON` are frozen | F-81, F-85, F-89 |
+| 4 | Plugin settings folder is the project's, not Claude Code's: the reader uses `CLAUDE_CONFIG_DIR` or `HOME` | F-84 |
+| 5 | No command contains "group" among the 71 `$.command.list()` gives; one `/groups` in the owner's suggestions | F-87; walkthrough |
+| 6 | `validate` counts a `command.run` hook as answering its own command only with literal names | F-88 |
+| 7 | `$.ui.ask` works from a command in a real session | F-89; walkthrough, `/groups delete Work` |
+| 8 | The store is a plain JSON file Claude's own tools can read; command text stays out of the model | F-90; walkthrough |
+| 9 | Command text is drawn as markdown and honours backslash escapes | F-91; walkthrough, `*Kotar*` before and after `9563ff6` |
+
+### Decisions
+| ID | Decision | Owner | Notes |
+|---|---|---|---|
+| D-37 | The store keeps groups, rules, assignments and the way-back pointer; never collapse state | Owner (chose Claude's proposal) | Accepted 2026-12-07 |
+| D-38 | New groups get a soft `default` color, first in the palette | Owner | Name and drawing proposed by Claude; drawing to confirm in P4 |
+| D-03 | Superseded by D-32 | Owner | |
+| — | R-RULE-2 as written; `~` expands only in folder patterns; quotes for names with spaces; delete asks with `$.ui.ask`; `back` parked for P4; one-level scanner and its limits (T2) | Owner | Recorded in SPEC v0.3.3 and the P3 brief |
+
+### Disagreements and owner overrides
+- None. The owner turned Claude's "optional color" proposal into a default color (D-38).
+
+### Changes made
+- Branch `phase/P3-domain`, 14 commits: `hooks/sessions/` (scanner, reader), `hooks/rules/`, `hooks/store/`, `hooks/commands/` (parse, run, markdown), `hooks/register.tsx`, `types/index.d.ts`; `tests/` (fixtures, fake fs and store, `startPlugin`, 76 tests); `scripts/check-privacy.sh`, `scripts/sensors.sh`; docs: SPEC v0.3.3, DECISIONS, PLATFORM-FACTS (F-79 to F-91), HARNESS, CLAUDE.md, WORKFLOW, P3 brief, CHANGELOG, this entry.
+- Outside the repo: the owner's test groups in the plugin's store on their machine.
+
+### Sensors run
+| Sensor | Result |
+|---|---|
+| S-1 `claude plugin validate .` | Passes with the known warnings; `/groups` hook "answers its own command" |
+| S-2 `npx tsc -p .` | Clean |
+| S-3 `claude plugin test .` | 76 pass |
+| S-4 boundaries | 6 rules pass |
+| S-5 privacy | 4 static rules and 6 tests pass; sentinel never in output, store or command text |
+| S-6 format drift | 6 tests pass |
+| Deliberate breaks | Every task's checks broken on purpose and caught; one miss (`unassign` on another chat) closed by a stronger test |
+| S-9 `/code-review` of the branch | See below |
+
+### Steering loop
+An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id` and the dialog in task 7). Guide added: `tests/fixtures/README.md` points every plugin test to `startPlugin`, which answers them all.
+
+### Risks and open questions
+- CLI 2.1.339 vs types, facts and CI on 2.1.337 (parked: align at a phase start).
+- Duplicate rules accepted (parked, owner to decide); untitled chats and `HEAD` noise (P4 design).
+- S-4 and S-5 static rules are text searches; the S-9 review is the backstop.
+
+### Exit criteria (P3)
+- [x] Every R-SES, R-RULE, R-GRP, R-CMD rule has a passing test named after it
+- [x] S-5 and S-6 pass
+- [x] Owner walkthrough done
+- [ ] This entry approved by the owner

@@ -7,3 +7,7 @@ Synthetic Claude Code session files for the session reader's tests (P3) and sens
 - `fake-fs.ts` serves the samples to the plugin's `$.fs` under `claude plugin test`, where nothing else answers it (F-81), and logs every read.
 
 The samples are code, not `.jsonl` files, because a test can import only code (F-82). Large files are built in memory, so no file in the plugin folder grows past the directory's 256 KiB limit (C-9).
+
+## Running the plugin in a test
+
+Use `startPlugin($, on, { tree })` from `plugin.ts`. Nothing beneath the plugin answers its engine calls in a test (F-81, F-89), and a call nobody answers fails the test with a message about the kit, not about the plugin. `startPlugin` answers them all: `$.fs` from a fake tree, the store and the environment, `session.id`, `command.register`, toasts and the AskUserQuestion dialog. When the plugin starts calling something new, answer it there first.
