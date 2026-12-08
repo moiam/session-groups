@@ -18,7 +18,7 @@ This project is developed with AI assistance. **Claude** (Anthropic), through **
 | Signed commits and release tags (from P2, D-34) | `git log --show-signature` | The commit really came from the owner |
 | Decisions marked *Owner* / *Delegated* / *Proposed* | [docs/DECISIONS.md](docs/DECISIONS.md) | The human direction behind the work |
 | Owner sign-off at each phase gate | [docs/audit/AUDIT-LOG.md](docs/audit/AUDIT-LOG.md) | Human review of each stage |
-| `author` field | `.claude-plugin/plugin.json` (from P2) | Author shown in the directory |
+| `author` field | `plugin/.claude-plugin/plugin.json` (from P2; in `plugin/` from P5, D-46) | Author shown in the directory |
 
 ## Contributors
 

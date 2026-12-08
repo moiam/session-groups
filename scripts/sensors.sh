@@ -17,12 +17,12 @@ fi
 # plugin (F-69), which never happens in CI. There S-2 is skipped and S-1's
 # type check stands in for it (D-36).
 skip_tsc=no
-if [ ! -f .claude-plugin/types/claude-code/index.d.ts ]; then
+if [ ! -f plugin/.claude-plugin/types/claude-code/index.d.ts ]; then
   if [ "${CI:-}" = "true" ]; then
     skip_tsc=yes
   else
-    echo "✘ sensors: Claude Code's API types are missing from .claude-plugin/types/."
-    echo "  Load the plugin once in an interactive session: claude --plugin-dir . (F-69), then /exit."
+    echo "✘ sensors: Claude Code's API types are missing from plugin/.claude-plugin/types/."
+    echo "  Load the plugin once in an interactive session: claude --plugin-dir plugin (F-69), then /exit."
     exit 1
   fi
 fi
@@ -43,7 +43,7 @@ run() {
 # (Node is already needed for tsc), and an unreadable report fails too, so a
 # change in its format can't turn this check off unnoticed.
 validate_types() {
-  claude plugin validate --json . 2>/dev/null | node -e '
+  claude plugin validate --json plugin 2>/dev/null | node -e '
     let text = ""
     process.stdin.on("data", d => { text += d }).on("end", () => {
       let report
@@ -73,7 +73,7 @@ validate_types() {
     })'
 }
 
-run S-1 claude plugin validate .
+run S-1 claude plugin validate plugin
 run S-1 validate_types
 if [ "$skip_tsc" = yes ]; then
   echo "── S-2: skipped in CI: no API types without an interactive session (F-69); S-1 checked the types instead (D-36)"
@@ -82,8 +82,8 @@ else
 fi
 # S-3 runs every test. Its output is kept: S-5 and S-6 are tests too, and
 # they must be shown to have run, not only to have passed.
-echo "── S-3: claude plugin test ."
-if ! S3_OUT=$(claude plugin test . 2>&1); then
+echo "── S-3: claude plugin test plugin"
+if ! S3_OUT=$(claude plugin test plugin 2>&1); then
   printf '%s\n' "$S3_OUT"
   echo "✘ S-3 failed. Fix it before committing; don't skip the check (CLAUDE.md rule 6)."
   exit 1

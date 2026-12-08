@@ -1,7 +1,7 @@
 {
-  "extends": "./.claude-plugin/types/tsconfig.json",
+  "extends": "./plugin/.claude-plugin/types/tsconfig.json",
   "compilerOptions": {
     "strict": true
   },
-  "include": [".claude-plugin/types", "hooks", "types", "tests"]
+  "include": ["plugin/.claude-plugin/types", "plugin/hooks", "plugin/types", "plugin/tests"]
 }

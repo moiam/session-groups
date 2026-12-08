@@ -38,33 +38,38 @@ Before ending a chat that changed anything:
 
 *Available from Phase 2. Until then, Phase 0–1 are documents and a disposable spike.*
 
-**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir .`, so Claude Code lays its API types in `.claude-plugin/types/` (F-69). Reload after a Claude Code update. Install the pre-commit hook: `git config core.hooksPath scripts/git-hooks`. `sh scripts/sensors.sh` runs all the checks (S-1 to S-8), as the hook and CI do.
+**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir plugin`, so Claude Code lays its API types in `plugin/.claude-plugin/types/` (F-69). Reload after a Claude Code update. Install the pre-commit hook: `git config core.hooksPath scripts/git-hooks`. `sh scripts/sensors.sh` runs all the checks (S-1 to S-8), as the hook and CI do.
 
 | Command | What it checks |
 |---|---|
-| `claude plugin validate .` | Manifest, hooks module, state contract |
+| `claude plugin validate plugin` | Manifest, hooks module, state contract |
 | `npx tsc -p .` | Types |
-| `claude plugin test .` | Unit and UI tests |
-| `sh scripts/check-boundaries.sh` | Privacy and structure rules (rules 4, 5, 7) |
+| `claude plugin test plugin` | Unit and UI tests |
+| `sh scripts/check-boundaries.sh` | Privacy and structure rules (rules 4, 5, 7); only shipping files in `plugin/` (D-46) |
 | `sh scripts/check-privacy.sh` + `tests/privacy.test.ts` | S-5: nothing read from a session reaches output, storage or a log |
 | `tests/format-drift.test.ts` | S-6: the session reader survives format changes |
 | `tests/snapshots.test.tsx` | S-7: what the list draws matches snapshots the owner approved (`tests/snapshots/list.ts`) |
 | `tests/performance.test.ts` | S-8: a key within 50 ms at p95, the list open in < 1.5 s, over 1,000 sessions |
 
-## Layout (target, from Phase 2)
+## Layout (from P5: the plugin is the `plugin/` folder, D-46)
+
+Only `plugin/` is published. Development files stay outside it. Paths in rules and sensor messages (`hooks/sessions/`, `tests/`) are relative to `plugin/`.
 
 ```
-.claude-plugin/plugin.json   manifest
-hooks/hooks.json             { "modules": ["./register.tsx"] }
-hooks/register.tsx           wiring only (events → domain → UI)
-hooks/sessions/              ONLY place that knows Claude Code's file format
-hooks/rules/                 pure rule matching, imports no other hooks/ folder
-hooks/store/                 groups, rules, assignments in $.store
-hooks/ui/                    the /groups list in the band above the prompt
-hooks/commands/              /groups parsing
-types/index.d.ts             $.state contract
-tsconfig.json, package.json  type checking (TypeScript only, D-35)
-tests/                       synthetic samples + tests
-scripts/                     sensors (e.g. check-boundaries.sh)
-docs/                        spec, workflow, harness, decisions, facts, phases, audit
+plugin/                             what the directory publishes
+  .claude-plugin/plugin.json        manifest
+  hooks/hooks.json                  { "modules": ["./register.tsx"] }
+  hooks/register.tsx                wiring only (events → domain → UI)
+  hooks/sessions/                   ONLY place that knows Claude Code's file format
+  hooks/rules/                      pure rule matching, imports no other hooks/ folder
+  hooks/store/                      groups, rules, assignments in $.store
+  hooks/ui/                         the /groups list in the band above the prompt
+  hooks/commands/                   /groups parsing
+  types/index.d.ts                  $.state contract
+  tests/                            synthetic samples + tests (claude plugin test needs them here)
+  README.md, LICENSE                the listing's description; same LICENSE as the root (S4-8)
+tsconfig.json, package.json, .npmrc  type checking (TypeScript only, D-35)
+scripts/                            sensors (e.g. check-boundaries.sh)
+docs/                               spec, workflow, harness, decisions, facts, phases, audit
+CLAUDE.md, AGENTS.md, README.md     for people and agents working on the repo
 ```

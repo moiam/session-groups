@@ -9,6 +9,10 @@ A Claude Code plugin that organizes your terminal chat sessions into **color-cod
 - Sessions get a group label in their title (`🔵 Backend · Fix login`), so groups also show in Claude Code's built-in `/resume` list.
 - Runs **entirely on your machine**. It reads session metadata only, never what you or Claude wrote.
 
+## Where things are
+
+The plugin itself is the [`plugin/`](plugin/) folder; its [README](plugin/README.md) is what the directory shows. Everything else here is for building it.
+
 ## Project documents
 
 | Document | For |

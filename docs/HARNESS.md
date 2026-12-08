@@ -17,7 +17,7 @@ The article warns that sensors can't catch a wrong spec ("Correctness is outside
 | [SPEC.md](SPEC.md) | Inferential | What to build; behavior described precisely enough to test | P0 |
 | [DECISIONS.md](DECISIONS.md) | Inferential | Why; stops agents reopening settled choices | P0 |
 | [PLATFORM-FACTS.md](PLATFORM-FACTS.md) | Inferential | What Claude Code really does, with evidence; stops memory-based guesses | P0 |
-| Claude Code's generated types (`.claude-plugin/types/`) | Computational | The real API the plugin may call | P2 |
+| Claude Code's generated types (`plugin/.claude-plugin/types/`) | Computational | The real API the plugin may call | P2 |
 | `types/index.d.ts` state contract | Computational | Shape of every stored value | P2 |
 | Folder layout with one owner per concern | Computational | Where code may live (checked by sensor S-4) | P2 |
 
@@ -27,10 +27,10 @@ Error messages from the project's own sensors are **written for the agent**: the
 
 | ID | Sensor | Type | Checks | When | Phase |
 |---|---|---|---|---|---|
-| S-1 | `claude plugin validate .` | Computational | Manifest, module, contract, what the engine would refuse; fails on the type errors it reports as warnings (D-36) | Pre-commit, CI | P2 |
+| S-1 | `claude plugin validate plugin` | Computational | Manifest, module, contract, what the engine would refuse; fails on the type errors it reports as warnings (D-36) | Pre-commit, CI | P2 |
 | S-2 | `npx tsc -p .` | Computational | Types against Claude Code's API | Pre-commit, CI | P2 |
-| S-3 | `claude plugin test .` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
-| S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/` | Pre-commit, CI | P2 |
+| S-3 | `claude plugin test plugin` | Computational | Unit and UI tests (terminal surface) | Pre-commit, CI | P2 |
+| S-4 | `scripts/check-boundaries.sh` | Computational | Only `hooks/sessions/` reads Claude Code files; no network APIs; no writes outside plugin storage; no home paths, emails or tokens in the repo; no `any` outside `tests/`; only shipping files in `plugin/`, no system files anywhere, and `plugin/LICENSE` equal to `LICENSE` (S4-7, S4-8, D-46) | Pre-commit, CI | P2 |
 | S-5 | Privacy: `scripts/check-privacy.sh` + `tests/privacy.test.ts` | Computational | Reading samples full of sentinel text never puts that text in any output, stored value or log (tests named `S-5: …`); static rules: `hooks/sessions/` calls only `$.fs.list/read/stat` and `$.env.get`, imports only its own files and `types/`, only `scan.ts` parses JSON (a test can't spy on it, F-85); no `console` in `hooks/` | Pre-commit, CI | P3 |
 | S-6 | Format drift: `tests/format-drift.test.ts` | Computational | Session reader against samples of every record type it knows, plus unknown types, missing, retyped and renamed fields, reordered keys, CRLF, escapes and new nested fields (tests named `S-6: …`) | Pre-commit, CI | P3 |
 | S-7 | Approved-output tests: `tests/snapshots.test.tsx` against `tests/snapshots/list.ts` | Computational | Each state of the list (opened, all closed, ↗ rows, the other-folder notice, back row, search, no results, no groups, a short band, the group picker, emoji markers) drawn through the real drawing code and compared, plain and styled, with snapshots the owner reviewed; each snapshot records `approved: 'owner YYYY-MM-DD'` or `'pending'`. The P4 gate needs none pending | Pre-commit, CI | P4 |

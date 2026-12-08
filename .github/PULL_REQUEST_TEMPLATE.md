@@ -4,7 +4,7 @@ Phase: P<n> · Rules: R-… · Decisions: D-…
 
 ## Harness checklist
 
-- [ ] Sensors pass: `claude plugin validate .` · `npx tsc -p .` · `claude plugin test .` · `sh scripts/check-boundaries.sh`
+- [ ] Sensors pass: `sh scripts/sensors.sh` (S-1 to S-8)
 - [ ] New behavior has a test named after its rule ID
 - [ ] No message content read or stored (CLAUDE.md rule 4)
 - [ ] New platform facts added to `docs/PLATFORM-FACTS.md` with evidence

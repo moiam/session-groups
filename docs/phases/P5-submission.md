@@ -29,8 +29,8 @@ All; S-9 against the whole repo; S-10 final walkthrough.
 
 ## Parked
 Carried from P2, needed before task 9 (owner decisions):
-- **Icon** (`ICON_MISSING`, F-40, F-109): a square PNG or JPEG, 512–2048 px, under 2 MB. The directory takes it only on the first save or submission, so it must be final before the owner first saves the plugin in the portal.
-- **Plugin in a subfolder?** The plugin is the repo root, so `docs/`, `tests/`, `scripts/`, `CLAUDE.md`, `AGENTS.md`, `package.json` and `.npmrc` ship with it. New since P2: a package install with a registry config file such as `.npmrc` is held for a reviewer (F-102); ours sets no registry and the plugin installs nothing, so a hold is a risk, not a certainty. The repository and folder can't change after submission (F-104, F-34). A move would be a new decision.
+- **Icon** (`ICON_MISSING`, F-40, F-109): a square PNG or JPEG, 512–2048 px, under 2 MB. The directory takes it only on the first save or submission, so it must be final before the owner first saves the plugin in the portal. **The owner will choose the image** (2026-12-08); then it goes to `plugin/.claude-plugin/icon.png` (or `icon` in `plugin.json`) and S-1 must show no `ICON_MISSING`.
+- ~~**Plugin in a subfolder?**~~ Decided 2026-12-08: yes, `plugin/` (D-46); done on this branch. Submit with plugin path `plugin`.
 - **Optional `plugin.json` fields the directory reads** (F-103): `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`. Not required by any page read; the owner may want `supportUrl` (GitHub issues) and `privacyPolicyUrl` (the README's privacy section).
 
 ## Notes for next session
