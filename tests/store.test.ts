@@ -10,6 +10,7 @@ import {
   addGroup,
   addRule,
   assign,
+  assignById,
   deleteGroup,
   emptyConfig,
   MAX_NAME_LENGTH,
@@ -129,6 +130,9 @@ test('R-RULE-8: manual assignments are stored by session ID; unassign removes on
   expect(errorOf(assign(c, 'chat-2', 'Nope'))).toBe('no-such-group')
   expect(ok(unassign(c, 'chat-1')).assignments).toEqual({})
   expect(ok(unassign(c, 'never-assigned')).assignments).toEqual(c.assignments)
+  // From the list's picker, by group ID, whatever the group is called now.
+  expect(ok(assignById(c, 'chat-3', 'g1')).assignments).toEqual({ 'chat-1': 'g2', 'chat-3': 'g1' })
+  expect(errorOf(assignById(c, 'chat-3', 'g9'))).toBe('no-such-group')
 })
 
 test('rules are kept in their order and removed by index', () => {

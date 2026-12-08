@@ -267,6 +267,13 @@ export function assign(config: StoredConfig, sessionId: string, name: string): C
   return { config: { ...config, assignments: { ...config.assignments, [sessionId]: group.id } } }
 }
 
+/** Puts one chat in the group with ID `groupId`, whatever it is called now (the list's picker, R-RULE-8). */
+export function assignById(config: StoredConfig, sessionId: string, groupId: string): Change {
+  const group = config.groups.find((g) => g.id === groupId)
+
+  return group ? assign(config, sessionId, group.name) : { error: 'no-such-group' }
+}
+
 /** Hands a chat back to the rules (R-RULE-8). Not assigned: nothing changes. */
 export function unassign(config: StoredConfig, sessionId: string): Change {
   const assignments: Record<string, string> = { ...config.assignments }

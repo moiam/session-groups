@@ -14,11 +14,11 @@ import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditIn
 import type { Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
-import { setBack } from '../store/config'
+import { assignById, setBack, unassign } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
-import { BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
+import { afterAssign, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
 
@@ -112,6 +112,22 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   $.ui.toast(`Resumed ${quote(session?.title ?? id.slice(0, 8))}. /groups back returns to ${from ? quote(from.title) : 'the chat you left'}.`)
 }
 
+/** Puts a chat in a group by hand, or hands it back to the rules, from the picker (R-RULE-8, task 5). */
+async function assignFromList($: EngineInterface, sessionId: string, groupId: string | undefined): Promise<void> {
+  if (!open) return
+  const result = await updateConfig($, (c) => (groupId === undefined ? unassign(c, sessionId) : assignById(c, sessionId, groupId)))
+  if (!open) return
+  if ('error' in result) {
+    const text = result.error === 'no-such-group' ? 'That group was deleted in another chat meanwhile; nothing was changed.' : 'Your groups were busy in another chat; nothing was changed. Try again.'
+    show($, { ...open.state, picker: undefined, notice: { tone: 'warning', text } })
+
+    return
+  }
+  const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionId, groupId)
+  open = { data: next.data, state: next.state }
+  redraw($)
+}
+
 // --- Wired by register.tsx ------------------------------------------------------
 
 /** A fresh, closed list: called once per load of the module, with the marker style (R-SET-1). */
@@ -152,6 +168,9 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       return {}
     case 'resume':
       await resume($, out.id, out.session)
+      return {}
+    case 'assign':
+      await assignFromList($, out.sessionId, out.groupId)
       return {}
     case 'pass':
       break

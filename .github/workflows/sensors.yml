@@ -1,4 +1,4 @@
-# Runs sensors S-1 to S-6 (HARNESS.md §2) on every push and pull request,
+# Runs sensors S-1 to S-6 and S-8 (HARNESS.md §2) on every push and pull request,
 # through the same script as the pre-commit hook.
 name: Sensors
 

@@ -6,7 +6,7 @@
 // lines leave, through the window in model.ts.
 
 import type { GroupColor } from '../../types'
-import { buildView, cursorItem, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type View } from './model'
+import { buildView, cursorItem, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
 export interface Segment {
@@ -163,9 +163,34 @@ function searchSegments(state: ListState): Segment[] {
 }
 
 function hint(state: ListState): string {
+  if (state.picker) return '↑↓ move · Enter or 1–9 put it there · Esc cancel'
+
   return state.search === ''
-    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc close'
-    : '↑↓ move · Enter resume · ←→ caret · Esc close and clear'
+    ? '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · Ctrl+X G group · type to search · Esc close'
+    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X G group · Esc close and clear'
+}
+
+/** The group picker for one chat, in place of the list body (task 5, D-41 Proposed). */
+function pickerBlocks(data: ListData, picker: Picker): Block[] {
+  const session = data.sessions.find((s) => s.id === picker.sessionId)
+  const assigned = data.assignments[picker.sessionId]
+  const blocks: Block[] = [{ kind: 'line', key: 'picker-title', segments: [{ text: `  Put ${quote(session?.title ?? picker.sessionId.slice(0, 8))} in a group, by hand:`, bold: true }] }]
+  pickerOptions(data, picker.sessionId).forEach((option, i) => {
+    const isOn = i === picker.cursor
+    const pick = isOn ? { color: CURSOR_COLOR } : {}
+    const number: Segment = { text: i < 9 ? `${i + 1} ` : '  ', dim: true }
+    if (option.kind === 'rules') {
+      blocks.push({ kind: 'line', key: 'picker:rules', segments: [cursorSegment(isOn), number, { text: '↩ Back to its rules', ...pick }] })
+
+      return
+    }
+    const g = option.group
+    const segments: Segment[] = [cursorSegment(isOn), number, marker(g.color, data), { text: g.name, bold: true, ...(isOn ? pick : g.color === 'default' ? {} : { color: TERMINAL_COLOR[g.color] }) }]
+    if (assigned === g.id) segments.push({ text: '  (now, by hand)', dim: true })
+    blocks.push({ kind: 'line', key: `picker:${g.id}`, segments })
+  })
+
+  return blocks
 }
 
 export interface Layout {
@@ -205,6 +230,17 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
     room -= 1
   }
 
+  if (state.picker) {
+    // The picker stands in for the list body: its title, then the options
+    // that fit, the one under the cursor always among them.
+    const [title, ...options] = pickerBlocks(data, state.picker)
+    const fit = Math.max(1, room - 1)
+    const first = Math.min(Math.max(0, state.picker.cursor - fit + 1), Math.max(0, options.length - fit))
+    if (title) blocks.push(title)
+    blocks.push(...options.slice(first, first + fit))
+
+    return { blocks, state }
+  }
   const win = windowOver(view, state, room)
   for (const line of view.body.slice(win.top, win.top + win.rows)) blocks.push(bodyLine(line, view, state, data))
   if (win.above > 0 || win.below > 0) {

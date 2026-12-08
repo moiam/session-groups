@@ -8,7 +8,7 @@
 // with any number of sessions (R-PERF-1, R-PERF-2).
 
 import type { Assignments, Group, Session } from '../../types'
-import { bucketSessions, groupOf } from '../rules/match'
+import { bucketSessions, groupOf, type Bucket } from '../rules/match'
 
 export type MarkerStyle = 'symbols' | 'emoji'
 
@@ -51,6 +51,28 @@ export interface ListState {
   /** The first body line shown (the window over the list). */
   top: number
   notice: Notice | undefined
+  /** The group picker for one chat, while it is open (task 5, D-41 Proposed). */
+  picker?: Picker
+}
+
+/** Putting one chat in a group by hand from the list (R-RULE-8). */
+export interface Picker {
+  sessionId: string
+  /** Index into pickerOptions(). */
+  cursor: number
+}
+
+/** The key that opens the picker on the chat under the cursor: an unbound Ctrl+X chord reaches `ui.key` spelled whole (UiKeyInput doc). */
+export const ASSIGN_KEY = 'ctrl+x g'
+
+/** What the picker offers for a chat: each group, then the rules again when it is assigned by hand. */
+export type PickerOption = { kind: 'group'; group: Group } | { kind: 'rules' }
+
+export function pickerOptions(data: ListData, sessionId: string): PickerOption[] {
+  const out: PickerOption[] = data.groups.map((group) => ({ kind: 'group', group }))
+  if (Object.hasOwn(data.assignments, sessionId)) out.push({ kind: 'rules' })
+
+  return out
 }
 
 export const UNGROUPED = 'ungrouped'
@@ -103,6 +125,23 @@ export function matches(term: string, s: Session, group: Group | undefined): boo
   return [s.title, group?.name ?? '', s.folder, s.branch ?? ''].some((field) => field.toLowerCase().includes(term))
 }
 
+/**
+ * Each group with its sessions, computed once per open list: membership
+ * can't change while the list is open, and grouping 1,000 sessions costs
+ * about 10 ms, a fifth of a key's budget (R-PERF-1, S-8).
+ */
+const bucketCache = new WeakMap<ListData, Bucket[]>()
+
+function bucketsOf(data: ListData): Bucket[] {
+  let buckets = bucketCache.get(data)
+  if (!buckets) {
+    buckets = bucketSessions(data.sessions, data.groups, data.assignments, data.home)
+    bucketCache.set(data, buckets)
+  }
+
+  return buckets
+}
+
 /** The list's body and its items, for the data and state given. */
 export function buildView(data: ListData, state: ListState): View {
   const body: BodyLine[] = []
@@ -127,7 +166,7 @@ export function buildView(data: ListData, state: ListState): View {
   }
 
   let shown = 0
-  for (const bucket of bucketSessions(data.sessions, data.groups, data.assignments, data.home)) {
+  for (const bucket of bucketsOf(data)) {
     const id = bucket.group?.id ?? UNGROUPED
     const sessions = bucket.sessions.filter((s) => matches(term, s, bucket.group))
     // While searching, only groups with a match are listed, open (R-PNL-9).
@@ -334,6 +373,8 @@ export type KeyOutcome =
   | { kind: 'close' }
   /** Resume this chat, or say why not (resumePlan). */
   | { kind: 'resume'; id: string; session: Session | undefined }
+  /** Put this chat in a group by hand, or (groupId undefined) hand it back to the rules (R-RULE-8). */
+  | { kind: 'assign'; sessionId: string; groupId: string | undefined }
 
 /** Rows `PageUp`/`PageDown` move: about a window's worth. */
 export function pageSize(band: Band): number {
@@ -356,8 +397,17 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
  * Meta, is Claude Code's: it edits the search.
  */
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
-  if (key.ctrl || key.meta) return { kind: 'pass' }
+  if (state.picker) return pickerKey(data, state, state.picker, key)
   const view = buildView(data, state)
+  if (key.key === ASSIGN_KEY) {
+    const item = cursorItem(view, state)
+    if (item?.kind !== 'chat' || data.groups.length === 0) return { kind: 'state', state }
+    const current = data.assignments[item.session.id]
+    const at = Math.max(0, data.groups.findIndex((g) => g.id === (current ?? item.group?.id)))
+
+    return { kind: 'state', state: { ...state, notice: undefined, picker: { sessionId: item.session.id, cursor: at } } }
+  }
+  if (key.ctrl || key.meta) return { kind: 'pass' }
   const isSearching = state.search !== ''
   const moved = (s: ListState): KeyOutcome => ({ kind: 'state', state: { ...s, notice: undefined } })
 
@@ -391,6 +441,34 @@ export function reduceKey(data: ListData, state: ListState, key: { key: string; 
   }
 
   return { kind: 'pass' }
+}
+
+/**
+ * A key while the picker is open: `↑↓` move, `Enter` or a digit (1–9, the
+ * group's place) picks, `Esc` closes it. It takes every other key too, so
+ * nothing reaches the search meanwhile.
+ */
+function pickerKey(data: ListData, state: ListState, picker: Picker, key: { key: string }): KeyOutcome {
+  const options = pickerOptions(data, picker.sessionId)
+  const close: ListState = { ...state, picker: undefined }
+  const choose = (option: PickerOption | undefined): KeyOutcome =>
+    option ? { kind: 'assign', sessionId: picker.sessionId, groupId: option.kind === 'group' ? option.group.id : undefined } : { kind: 'state', state }
+  switch (key.key) {
+    case 'escape':
+      return { kind: 'state', state: close }
+    case 'up':
+    case 'down': {
+      const by = key.key === 'up' ? -1 : 1
+      const cursor = Math.min(options.length - 1, Math.max(0, picker.cursor + by))
+
+      return { kind: 'state', state: { ...state, picker: { ...picker, cursor } } }
+    }
+    case 'return':
+      return choose(options[picker.cursor])
+  }
+  if (/^[1-9]$/.test(key.key)) return choose(options[Number(key.key) - 1])
+
+  return { kind: 'state', state }
 }
 
 /**
@@ -432,4 +510,22 @@ export function resumePlan(data: ListData, id: string, session: Session | undefi
   if (band.isWorking) return { kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } }
 
   return { kind: 'load', id }
+}
+
+/**
+ * The list once a chat was put in a group by hand (or handed back to the
+ * rules): new data, so the groups are worked out again; the picker closed;
+ * the chat's new group open and the cursor still on the chat.
+ */
+export function afterAssign(data: ListData, state: ListState, sessionId: string, groupId: string | undefined): { data: ListData; state: ListState } {
+  const assignments: Record<string, string> = { ...data.assignments }
+  if (groupId === undefined) delete assignments[sessionId]
+  else assignments[sessionId] = groupId
+  const next: ListData = { ...data, assignments }
+  const session = next.sessions.find((s) => s.id === sessionId)
+  const bucket = session ? (groupOf(session, next.groups, assignments, next.home)?.id ?? UNGROUPED) : undefined
+  const expanded = new Set(state.expanded)
+  if (bucket !== undefined) expanded.add(bucket)
+
+  return { data: next, state: { ...state, picker: undefined, expanded, cursor: chatKey(sessionId), notice: undefined } }
 }

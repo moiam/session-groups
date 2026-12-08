@@ -38,7 +38,7 @@ Before ending a chat that changed anything:
 
 *Available from Phase 2. Until then, Phase 0–1 are documents and a disposable spike.*
 
-**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir .`, so Claude Code lays its API types in `.claude-plugin/types/` (F-69). Reload after a Claude Code update. Install the pre-commit hook: `git config core.hooksPath scripts/git-hooks`. `sh scripts/sensors.sh` runs all the checks (S-1 to S-6), as the hook and CI do.
+**One-time setup:** `npm install` (TypeScript only, D-35), then load the plugin once in an interactive session, `claude --plugin-dir .`, so Claude Code lays its API types in `.claude-plugin/types/` (F-69). Reload after a Claude Code update. Install the pre-commit hook: `git config core.hooksPath scripts/git-hooks`. `sh scripts/sensors.sh` runs all the checks (S-1 to S-6 and S-8), as the hook and CI do.
 
 | Command | What it checks |
 |---|---|
@@ -48,6 +48,7 @@ Before ending a chat that changed anything:
 | `sh scripts/check-boundaries.sh` | Privacy and structure rules (rules 4, 5, 7) |
 | `sh scripts/check-privacy.sh` + `tests/privacy.test.ts` | S-5: nothing read from a session reaches output, storage or a log |
 | `tests/format-drift.test.ts` | S-6: the session reader survives format changes |
+| `tests/performance.test.ts` | S-8: a key within 50 ms at p95, the list open in < 1.5 s, over 1,000 sessions |
 
 ## Layout (target, from Phase 2)
 
