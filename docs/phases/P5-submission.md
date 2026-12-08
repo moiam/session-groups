@@ -34,6 +34,8 @@ Carried from P2, needed before task 9 (owner decisions):
 - **`plugin.json` fields the directory reads** (F-103): `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`. The Policy asks for a privacy policy link and verified support channels (F-114, 3.A, 3.B), so `supportUrl` (GitHub issues) and `privacyPolicyUrl` (the README's privacy section) are now expected, not optional. Add them with task 3.
 - **Policy 3.C to 3.E for the README (task 3):** how it works, its purpose, troubleshooting, at least three worked use cases, and sample data for the reviewer to try it (a synthetic demo setup, F-114).
 - **Q-7: Policy 1.G and reading session files** (F-112): owner's call before task 9.
+- **Screenshots done (2026-12-08), for task 3:** five PNGs in `plugin/screenshots/` (`commands`, `list`, `search`, `actions-bar`, `group-picker`), taken from a real Claude Code 2.1.339 session in a sandbox with synthetic data only (F-115): fake HOME `/private/tmp/sg-demo/home`, projects `~/projects/api|web|mobile|infra|docs`, invented titles, a dummy API key, no account shown. The tooling (sandbox builder, terminal driver, Playwright + xterm.js renderer) lives outside the repo in `~/Documents/session-groups-demo/`, with its own README for re-running it. Unverified: whether the directory's listing shows README images given by relative path.
+- **Proposal for the owner (would be D-48, partly superseding D-35):** bring that demo tooling into the repo as `demo/`, outside `plugin/`, with its own `package.json` (Playwright, xterm.js), and the dummy key made at run time, not committed (S4-5 would refuse one). It doubles as the reviewer's sample data that Policy 3.D asks for (F-114). Until the owner decides, it stays outside.
 
 ## Notes for next session
 
