@@ -404,7 +404,7 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 | **Phase**        | P5                                                       |
 | **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)            |
 | **Source**       | Session 2026-12-08; branch `phase/P5-submission`         |
-| **Sign-off**     | Pending                                                  |
+| **Sign-off**     | **Approved by owner 2026-12-08** (in the session chat)   |
 
 ### Scope
 
@@ -427,11 +427,13 @@ P5 tasks 1 (re-check the directory's guidance) and 2 (confirm the slug), and the
 | ---- | -------- | ----- | ----- |
 | D-10 | Slug `session-groups` accepted (Q-5 closed) | Owner | Confirmed in the session chat |
 | D-46 | The plugin is the `plugin/` folder; development files stay at the root | Owner (Claude recommended it) | Folder fixed at submission (F-34); guarded by S4-7, S4-8 |
-| —    | The owner chooses the icon; the owner pastes the Policy and Terms | Owner | Both needed before task 9 |
+| D-47 | The directory icon: a five-drawer chest as an isometric cube, rainbow drawers, white background (`plugin/.claude-plugin/icon.png`) | Owner (chose the design) | Recorded in DECISIONS.md. Taken by the directory only on the first portal save |
+| —    | The owner pastes the Policy and Terms | Owner | Needed before task 9. Policy pasted 2026-12-08 (F-112 to F-114); Terms still to come |
 
 ### Changes made
 
 - `d56ebf1` facts F-98 to F-110; `b7becd4` slug confirmed; `34a4f48` plugin moved to `plugin/`, sensors and docs repointed, S4-7 and S4-8 added; session-close commit (F-111, brief, this entry, CHANGELOG).
+- Icon (uncommitted): `plugin/.claude-plugin/icon.png` copied from the owner's chosen design (1024 × 1024 RGB PNG, 65 KB). `claude plugin validate .` (run in `plugin/`) passes with no `ICON_MISSING`. Source and scripts are outside the repo, in the session scratchpad (`logo/`); the 2048 px version is one constant change in `iso.py` if needed.
 
 ### Sensors run
 
