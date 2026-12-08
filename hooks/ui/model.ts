@@ -58,6 +58,8 @@ export interface ListState {
   picker?: Picker
   /** The actions bar Space opened (D-43): it stays until Esc or Space, or a search starts. */
   menu?: true
+  /** A group to delete, waiting for D again or Enter (D-44). */
+  confirm?: { groupId: string }
 }
 
 /** Putting chats in a group by hand from the list (R-RULE-8, D-41, D-42). */
@@ -409,7 +411,9 @@ export type KeyOutcome =
   /** Resume this chat, or say why not (resumePlan). */
   | { kind: 'resume'; id: string; session: Session | undefined }
   /** Put this chat in a group by hand, or (groupId undefined) hand it back to the rules (R-RULE-8). */
-  | { kind: 'assign'; sessionIds: readonly string[]; groupId: string | undefined }
+  | { kind: 'assign'; sessionIds: readonly string[]; groupId: string | undefined; note?: string }
+  /** Delete the group, confirmed (D-44). */
+  | { kind: 'delete-group'; groupId: string }
   /** Make a group called `name` and put these chats in it by hand (D-42). */
   | { kind: 'create'; sessionIds: readonly string[]; name: string }
 
@@ -435,6 +439,7 @@ function activate(state: ListState, item: Item | undefined): KeyOutcome {
  */
 export function reduceKey(data: ListData, state: ListState, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
   if (state.picker) return pickerKey(data, state, state.picker, key)
+  if (state.confirm) return confirmKey(data, state, state.confirm, key, band)
   if (state.menu) return menuKey(data, state, key, band)
 
   return baseKey(data, state, key, band)
@@ -446,6 +451,7 @@ function baseKey(data: ListData, state: ListState, key: { key: string; shift?: t
   const marked = markedOf(state)
   if (key.key === ASSIGN_KEY) return openPicker(data, state)
   if (key.key === MARK_KEY) return toggleMark(data, state)
+  if (key.key === DELETE_KEY) return removeKey(data, state)
   // Space with nothing searched: the actions menu (D-43). A leading space
   // searches nothing (searchTerm trims it); while searching, Space types.
   if (isSpace(key) && !key.ctrl && !key.meta && state.search === '') return { kind: 'state', state: { ...state, notice: undefined, menu: true } }
@@ -526,7 +532,74 @@ function toggleMark(data: ListData, state: ListState): KeyOutcome {
 export const NO_TARGET_TEXT = 'Move to a chat, or mark some, first.'
 
 /** The actions menu's letters (D-43): what each does, in the order the menu shows them. */
-export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n' } as const
+export const MENU_KEYS = { mark: 'm', group: 'x', create: 'n', remove: 'd' } as const
+
+/** D's chord, for when Space types (while searching, D-44). */
+export const DELETE_KEY = 'ctrl+x d'
+
+/** What D does where the cursor is (D-44): a group is deleted, chats leave their groups; nothing else. */
+export type RemoveTarget = { kind: 'group'; group: Group } | { kind: 'chats'; sessionIds: string[] } | { kind: 'none' }
+
+export function removeTarget(data: ListData, state: ListState): RemoveTarget {
+  const marked = markedOf(state)
+  if (marked.size > 0) return { kind: 'chats', sessionIds: [...marked] }
+  const item = cursorItem(buildView(data, state), state)
+  if (item?.kind === 'chat') return { kind: 'chats', sessionIds: [item.session.id] }
+  if (item?.kind === 'group' && item.group) return { kind: 'group', group: item.group }
+
+  return { kind: 'none' }
+}
+
+/**
+ * D, or Ctrl+X D (D-44). On a group's header: asks first, at the foot of the
+ * band; D again or Enter deletes it. On chats (the marked ones, or the one
+ * under the cursor): those put in a group by hand leave it at once, back to
+ * their rules; a chat a rule holds stays, and the notice says why. Chats
+ * themselves are never deleted (rule 5).
+ */
+function removeKey(data: ListData, state: ListState): KeyOutcome {
+  const target = removeTarget(data, state)
+  if (target.kind === 'none') return { kind: 'state', state: { ...state, notice: { tone: 'info', text: 'Move to a group to delete it, or to chats to take them out of their groups. Ungrouped can’t be deleted.' } } }
+  if (target.kind === 'group') return { kind: 'state', state: { ...state, notice: undefined, confirm: { groupId: target.group.id } } }
+  const byHand = target.sessionIds.filter((id) => Object.hasOwn(data.assignments, id))
+  const held = target.sessionIds.length - byHand.length
+  if (byHand.length === 0) {
+    const only = target.sessionIds.length === 1 ? data.sessions.find((s) => s.id === target.sessionIds[0]) : undefined
+    const group = only ? groupOf(only, data.groups, data.assignments, data.home) : undefined
+    const text = only
+      ? group
+        ? `${quote(shownTitle(only))} is in ${quote(group.name)} by its rules, not by hand: change them to take it out (/groups rules ${group.name}).`
+        : `${quote(shownTitle(only))} is in no group.`
+      : 'None of these chats was put in a group by hand: their groups hold them by rules.'
+
+    return { kind: 'state', state: { ...state, notice: { tone: 'info', text } } }
+  }
+  const note = held > 0 ? `${held} of them stay${held === 1 ? 's' : ''} in a group by its rules.` : undefined
+
+  return { kind: 'assign', sessionIds: byHand, groupId: undefined, ...(note ? { note } : {}) }
+}
+
+/** A key while a group's delete waits (D-44): D again, Ctrl+X D or Enter deletes; Esc keeps it; any other key keeps it and does its usual thing. */
+function confirmKey(data: ListData, state: ListState, confirm: { groupId: string }, key: { key: string; shift?: true; ctrl?: true; meta?: true }, band: Band): KeyOutcome {
+  const isD = !key.ctrl && !key.meta && key.key.toLowerCase() === MENU_KEYS.remove
+  if (isD || key.key === DELETE_KEY || key.key === 'return') return { kind: 'delete-group', groupId: confirm.groupId }
+  const kept: ListState = { ...state, confirm: undefined }
+  if (key.key === 'escape') return { kind: 'state', state: kept }
+
+  return reduceKey(data, kept, key, band)
+}
+
+/** The list once a group was deleted (D-44): new data, the cursor on the next group, a notice. */
+export function afterDelete(data: ListData, state: ListState, groups: readonly Group[], assignments: Readonly<Record<string, string>>, name: string): { data: ListData; state: ListState } {
+  const next: ListData = { ...data, groups: [...groups], assignments: { ...assignments } }
+  const view = buildView(next, { ...state, confirm: undefined })
+  const at = view.items.findIndex((i) => i.key === state.cursor)
+  const old = buildView(data, state).items.findIndex((i) => i.key === state.cursor)
+  const cursor = at >= 0 ? state.cursor : (view.items[Math.min(Math.max(0, old), view.items.length - 1)]?.key ?? undefined)
+  const notice: Notice = { tone: 'info', text: `Deleted ${quote(name)}, its rules and its chats put in it by hand. No chat was deleted.` }
+
+  return { data: next, state: { ...state, confirm: undefined, cursor, notice } }
+}
 
 /**
  * A key while the actions bar is shown (D-43). It stays, so its letters can
@@ -544,6 +617,8 @@ function menuKey(data: ListData, state: ListState, key: { key: string; shift?: t
       return toggleMark(data, state)
     case MENU_KEYS.group:
       return openPicker(data, state)
+    case MENU_KEYS.remove:
+      return removeKey(data, state)
     case MENU_KEYS.create: {
       const ids = targets(data, state)
       const options = pickerOptions(data, ids)

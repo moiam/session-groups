@@ -15,11 +15,11 @@ import type { Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeCommand } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
-import { addGroupWith, assignAll, MAX_NAME_LENGTH, setBack } from '../store/config'
+import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
-import { afterAssign, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
+import { afterAssign, afterDelete, BUSY_TEXT, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
 
@@ -133,7 +133,7 @@ function refusedText(error: string, name?: string): string {
  * group for them, from the picker (R-RULE-8, D-41, D-42). The prompt box gets
  * the search back once a new group's name is done with.
  */
-async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }): Promise<void> {
+async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }, note?: string): Promise<void> {
   if (!open) return
   const result = await updateConfig($, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
   if (!open) return
@@ -147,9 +147,30 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
   const naming = open.state.picker?.naming
   const groupId = 'name' in target ? result.config.groups[result.config.groups.length - 1]?.id : target.groupId
   const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionIds, groupId)
-  open = { data: next.data, state: next.state }
+  open = { data: next.data, state: note ? { ...next.state, notice: { tone: 'info', text: note } } : next.state }
   redraw($)
   if (naming) await fillBox($, naming.search)
+}
+
+/** Deletes a group the person confirmed in the list (D-44, R-GRP-3), by ID: a rename meanwhile changes nothing. */
+async function deleteFromList($: EngineInterface, groupId: string): Promise<void> {
+  if (!open) return
+  let name = open.data.groups.find((g) => g.id === groupId)?.name ?? ''
+  const result = await updateConfig($, (c) => {
+    name = c.groups.find((g) => g.id === groupId)?.name ?? name
+
+    return deleteGroupById(c, groupId)
+  })
+  if (!open) return
+  if ('error' in result) {
+    const text = result.error === 'no-such-group' ? `${quote(name)} was already deleted in another chat.` : 'Your groups were busy in another chat; nothing was changed. Try again.'
+    show($, { ...open.state, confirm: undefined, notice: { tone: 'warning', text } })
+
+    return
+  }
+  const next = afterDelete(open.data, open.state, result.config.groups, result.config.assignments, name)
+  open = { data: next.data, state: next.state }
+  redraw($)
 }
 
 /** Puts `text` in the prompt box; nothing when it can't be reached (a dialog holds it). */
@@ -204,7 +225,10 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       await resume($, out.id, out.session)
       return {}
     case 'assign':
-      await assignFromList($, out.sessionIds, { groupId: out.groupId })
+      await assignFromList($, out.sessionIds, { groupId: out.groupId }, out.note)
+      return {}
+    case 'delete-group':
+      await deleteFromList($, out.groupId)
       return {}
     case 'create':
       await assignFromList($, out.sessionIds, { name: out.name })

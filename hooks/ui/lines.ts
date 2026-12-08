@@ -7,7 +7,7 @@
 
 import type { GroupColor } from '../../types'
 import { shownTitle } from '../sessions/title'
-import { buildView, cursorItem, markedOf, MENU_KEYS, pickerOptions, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
+import { buildView, cursorItem, markedOf, MENU_KEYS, pickerOptions, removeTarget, quote, relativeTime, shortFolder, windowOver, type BodyLine, type Item, type ListData, type ListState, type Picker, type View } from './model'
 
 /** One run of text in one style. */
 export interface Segment {
@@ -161,6 +161,7 @@ function hint(state: ListState): string {
   if (state.picker?.naming) return count === 0 ? 'Type its name · Enter make it · Esc cancel' : `Type its name · Enter make it and put ${them} there · Esc ${state.picker.direct ? 'cancel' : 'back'}`
   if (state.picker) return `↑↓ move · Enter or 1–9 put ${them} there · Esc cancel`
   const marked = markedOf(state).size
+  if (state.confirm) return 'D again or Enter delete the group · Esc keep it · any other key keeps it too'
   // The actions bar names its own keys; Esc hides it first (D-43).
   if (state.menu) return marked > 0 ? `${marked} marked · ↑↓ move · Shift+↑↓ mark · Esc hide actions` : '↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc hide actions'
   if (state.search === '') {
@@ -171,8 +172,8 @@ function hint(state: ListState): string {
 
   // While searching, Space types: the Ctrl+X chords do the same (D-41, D-42).
   return marked > 0
-    ? `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark`
-    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Esc close and clear'
+    ? `${marked} marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group · Ctrl+X D out of group · Esc unmark`
+    : '↑↓ move · Enter resume · ←→ caret · Ctrl+X M mark · Ctrl+X X group · Ctrl+X D delete · Esc close and clear'
 }
 
 /**
@@ -188,9 +189,43 @@ function menuLine(data: ListData, state: ListState): Block {
   const segments: Segment[] = [{ text: '┄ Space · ', dim: true }]
   segments.push(key(MENU_KEYS.mark), { text: isMarked ? ' unmark  ' : ' mark  ' })
   segments.push(key(MENU_KEYS.group), { text: marked > 1 ? ` group ${marked} chats  ` : ' group  ' })
-  segments.push(key(MENU_KEYS.create), { text: ' new group  ' }, { text: 'Space', color: SEARCH_COLOR, bold: true }, { text: ' or ', dim: true }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' hide', dim: true })
+  segments.push(key(MENU_KEYS.create), { text: ' new group  ' })
+  const target = removeTarget(data, state)
+  segments.push(key(MENU_KEYS.remove), { text: target.kind === 'group' ? ' delete group  ' : target.kind === 'chats' ? ' out of group  ' : ' delete  ' })
+  segments.push({ text: 'Space', color: SEARCH_COLOR, bold: true }, { text: ' or ', dim: true }, { text: 'Esc', color: SEARCH_COLOR, bold: true }, { text: ' hide', dim: true })
 
   return { kind: 'line', key: 'menu', segments }
+}
+
+/**
+ * The question before a group is deleted (D-44), at the foot of the band like
+ * Claude Code's "press again" notices.
+ */
+function confirmLine(data: ListData, groupId: string): Block {
+  const group = data.groups.find((g) => g.id === groupId)
+  const byHand = Object.values(data.assignments).filter((id) => id === groupId).length
+  const rules = group?.rules.length ?? 0
+  const what = [
+    rules === 0 ? '' : rules === 1 ? 'Its rule goes with it.' : `Its ${rules} rules go with it.`,
+    byHand === 0 ? '' : byHand === 1 ? '1 chat put in it by hand goes back to its rules.' : `${byHand} chats put in it by hand go back to their rules.`,
+    'No chat is deleted.',
+  ].filter((t) => t !== '').join(' ')
+  const strong = { color: 'warning', bold: true } as const
+
+  return {
+    kind: 'line',
+    key: 'confirm',
+    segments: [
+      { text: `┄ Delete group ${quote(group?.name ?? '')}? `, ...strong },
+      { text: `${what} `, dim: true },
+      { text: 'D', ...strong },
+      { text: ' again or ', dim: true },
+      { text: 'Enter', ...strong },
+      { text: ' delete · ', dim: true },
+      { text: 'Esc', color: SEARCH_COLOR, bold: true },
+      { text: ' keep', dim: true },
+    ],
+  }
 }
 
 /** A one-line text field with its caret, as the search field draws it (D-28). */
@@ -287,8 +322,8 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
     room -= 1
   }
 
-  // The actions menu takes the band's last row (D-43).
-  const menu = state.menu ? menuLine(data, state) : undefined
+  // The actions bar, or a delete's question, takes the band's last row (D-43, D-44).
+  const menu = state.confirm ? confirmLine(data, state.confirm.groupId) : state.menu ? menuLine(data, state) : undefined
   if (menu) room -= 1
 
   if (state.picker) {

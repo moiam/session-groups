@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.8 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08; v0.3.7: marking and moving several chats, new group from the list, R-PNL-12, D-42; v0.3.8: Space actions menu, R-PNL-13, D-43) |
+| **Status** | Draft v0.3.9 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, soft `default` color for new groups D-38, command details in §4.6, duplicate rules refused R-RULE-9 D-39, 2026-12-08; P4: `/groups` alone opens the list, 2026-12-08; v0.3.6: `HEAD` is no branch, untitled chats read "Untitled", owner 2026-12-08; v0.3.7: marking and moving several chats, new group from the list, R-PNL-12, D-42; v0.3.8: Space actions menu, R-PNL-13, D-43; v0.3.9: delete from the list, R-PNL-14, D-44) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -103,6 +103,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 - **R-PNL-11** Way back (D-22): after a resume from the list, a notice says how to go back; the list's first row is "↩ Back to the previous session"; `/groups back` returns directly (the load starts after the command's hook has returned, F-57).
 - **R-PNL-12** Marking and moving several chats (D-42): `Ctrl+X M` and `Shift+↑↓` mark chats, kept across searches; `Ctrl+X X` puts the marked chats (or the one under the cursor) in a group by hand, takes them out of their groups (back to their rules), or makes a new group for them, named in the prompt box; `Esc` unmarks before it closes.
 - **R-PNL-13** Actions bar (D-43): with the search empty, Space shows the list's actions at the foot of the band (M mark, X group, N new group). The bar stays while its keys, moving and the picker are used; Space or Esc hide it, and a search hides it (while searching, Space types).
+- **R-PNL-14** Delete from the list (D-44): D (or `Ctrl+X D`) on a group's header asks at the foot of the band, and D again or Enter deletes the group (R-GRP-3); on chats, those put in a group by hand leave it, back to their rules. Ungrouped and chats themselves are never deleted.
 
 ### 4.6 Management commands
 | Command | Rule |

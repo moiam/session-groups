@@ -11,6 +11,8 @@ import { layout, plainLines, TERMINAL_COLOR, EMOJI_MARKER } from '../hooks/ui/li
 import {
   afterAssign,
   ASSIGN_KEY,
+  afterDelete,
+  DELETE_KEY,
   MARK_KEY,
   markedOf,
   NO_TARGET_TEXT,
@@ -326,7 +328,7 @@ test('R-PNL-12, D-42: Ctrl+X M marks or unmarks the chat under the cursor; Shift
   expect(cursorLine(d, s)).toBe('❯ ▎ 2   ✓ Backend chat 1 · main · 1h ago')
   expect(lines(d, s)[1]).toBe('1 marked · Space actions · Shift+↑↓ mark · Esc unmark')
   // While searching, Space types, so the hint names the chords.
-  expect(lines(d, withSearch(d, s, 'chat', 4))[1]).toBe('1 marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group or ungroup · Esc unmark')
+  expect(lines(d, withSearch(d, s, 'chat', 4))[1]).toBe('1 marked · Ctrl+X M or Shift+↑↓ mark · Ctrl+X X group · Ctrl+X D out of group · Esc unmark')
   expect(markedOf(reduceAs(d, s, { key: MARK_KEY })).size).toBe(0)
   // Shift+↓ twice: b1 (already), b2, b3.
   s = press(d, s, 'shift+down', 'shift+down')
@@ -410,16 +412,16 @@ test('R-PNL-13, D-43: with the search empty, Space shows the actions bar; it sta
   const onChat = press(d, initialState(d), 'down') // Backend chat 1
   const menu = reduceAs(d, onChat, { key: 'space' })
   expect(menu.menu).toBe(true)
-  expect(lines(d, menu).at(-1)).toBe('┄ Space · M mark  X group  N new group  Space or Esc hide')
+  expect(lines(d, menu).at(-1)).toBe('┄ Space · M mark  X group  N new group  D out of group  Space or Esc hide')
   expect(lines(d, menu)[1]).toBe('↑↓ move · Enter open/resume · ←→ fold · Tab next group · 1–9 pick · type to search · Esc hide actions')
   // M marks and the bar stays; ↓ then M marks the next one too.
   let s = reduceAs(d, menu, { key: 'm' })
   expect([s.menu, [...markedOf(s)]]).toEqual([true, ['b1']])
-  expect(lines(d, s).at(-1)).toBe('┄ Space · M unmark  X group  N new group  Space or Esc hide')
+  expect(lines(d, s).at(-1)).toBe('┄ Space · M unmark  X group  N new group  D out of group  Space or Esc hide')
   s = reduceAs(d, reduceAs(d, s, { key: 'down' }), { key: 'M' })
   expect([s.menu, [...markedOf(s)].sort()]).toEqual([true, ['b1', 'b2']])
   expect(lines(d, s)[1]).toBe('2 marked · ↑↓ move · Shift+↑↓ mark · Esc hide actions')
-  expect(lines(d, s).at(-1)).toBe('┄ Space · M unmark  X group 2 chats  N new group  Space or Esc hide')
+  expect(lines(d, s).at(-1)).toBe('┄ Space · M unmark  X group 2 chats  N new group  D out of group  Space or Esc hide')
   // X: the picker for both; Esc there, or a move, and the bar is still shown.
   const x = reduceKey(d, s, { key: 'x' }, BAND)
   if (x.kind !== 'state' || !x.state.picker) throw new Error('no picker')
@@ -453,6 +455,47 @@ test('R-PNL-13, D-43: Space types while searching; on a header, N makes an empty
   expect(lines(d, n).slice(5)).toEqual(['  Make a new group:', '❯ 1 + New group:   type its name'])
   expect(lines(d, n)[1]).toBe('Type its name · Enter make it · Esc cancel')
   expect(reduceKey(d, withSearch(d, n, 'Ideas', 5), { key: 'return' }, BAND)).toEqual({ kind: 'create', sessionIds: [], name: 'Ideas' })
+})
+
+test('R-PNL-14, D-44: D on a group asks first, at the foot of the band; D again or Enter deletes it, Esc keeps it', () => {
+  const d = data({ assignments: { u1: 'g2' } })
+  // Space, then ↑ to Backend's header, as the bar stays: D there names the group.
+  let s = reduceAs(d, reduceAs(d, initialState(d), { key: 'space' }), { key: 'up' })
+  expect(lines(d, s).at(-1)).toBe('┄ Space · M mark  X group  N new group  D delete group  Space or Esc hide')
+  s = reduceAs(d, { ...s, cursor: 'group:g2' }, { key: 'right' }) // Web's header, opened
+  expect(cursorLine(d, s)).toBe('❯ ▾ ● Web  3')
+  const asked = reduceAs(d, s, { key: 'd' })
+  expect(asked.confirm).toEqual({ groupId: 'g2' })
+  expect(lines(d, asked).at(-1)).toBe('┄ Delete group «Web»? Its rule goes with it. 1 chat put in it by hand goes back to its rules. No chat is deleted. D again or Enter delete · Esc keep')
+  expect(lines(d, asked)[1]).toBe('D again or Enter delete the group · Esc keep it · any other key keeps it too')
+  for (const key of ['d', 'D', 'return', DELETE_KEY]) expect(reduceKey(d, asked, { key }, BAND)).toEqual({ kind: 'delete-group', groupId: 'g2' })
+  expect(reduceAs(d, asked, { key: 'escape' })).toEqual({ ...asked, confirm: undefined })
+  // Any other key keeps the group and does its usual thing (the bar is still up).
+  expect(cursorLine(d, reduceAs(d, asked, { key: 'down' }))).toBe('❯ ▎ 1 ↗ Landing page · design · 2h ago')
+  // Deleted: its chats by hand go back to their rules, the cursor moves on, a notice says so.
+  const after = afterDelete(d, asked, [d.groups[0], d.groups[2]].filter((g) => g !== undefined), {}, 'Web')
+  expect(after.data.groups.map((g) => g.id)).toEqual(['g1', 'g3'])
+  expect(after.state.confirm).toBe(undefined)
+  expect(after.state.notice).toEqual({ tone: 'info', text: 'Deleted «Web», its rules and its chats put in it by hand. No chat was deleted.' })
+  expect(cursorLine(after.data, after.state)).toBe('❯ ▸ ● Empty  0')
+})
+
+test('R-PNL-14, D-44: D on chats takes those put in a group by hand out of it at once; a chat its rules hold stays, and the notice says why', () => {
+  const d = data({ assignments: { b1: 'g3', b2: 'g3' } })
+  // Ctrl+X D works while searching, as Space types there.
+  const found = { ...withSearch(d, initialState(d), 'chat 1', 6), cursor: 'chat:b1' }
+  expect(reduceKey(d, found, { key: DELETE_KEY }, BAND)).toEqual({ kind: 'assign', sessionIds: ['b1'], groupId: undefined })
+  // Marked: b1 and b2 by hand, b3 by its rule.
+  const marked = { ...initialState(d), marked: new Set(['b1', 'b2', 'b3']), menu: true as const }
+  expect(reduceKey(d, marked, { key: 'd' }, BAND)).toEqual({ kind: 'assign', sessionIds: ['b1', 'b2'], groupId: undefined, note: '1 of them stays in a group by its rules.' })
+  // Only a chat a rule holds: nothing changes, the notice says how.
+  const onRule = { ...initialState(d), cursor: 'chat:b3', menu: true as const }
+  expect(reduceAs(d, onRule, { key: 'd' }).notice).toEqual({ tone: 'info', text: '«Backend chat 3» is in «Backend» by its rules, not by hand: change them to take it out (/groups rules Backend).' })
+  const onLoose = { ...initialState(d), cursor: 'chat:u1', expanded: new Set(['ungrouped']), menu: true as const }
+  expect(reduceAs(d, onLoose, { key: 'd' }).notice?.text).toBe('«Loose notes» is in no group.')
+  // Ungrouped's header: nothing to delete.
+  const onUngrouped = { ...initialState(d), cursor: 'group:ungrouped', menu: true as const }
+  expect(reduceAs(d, onUngrouped, { key: 'd' }).notice?.text).toBe('Move to a group to delete it, or to chats to take them out of their groups. Ungrouped can’t be deleted.')
 })
 
 // --- R-CLR-1 to R-CLR-3, R-SET-1 ---------------------------------------------------

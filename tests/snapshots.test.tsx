@@ -71,6 +71,7 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
     { name: 'group picker for marked chats (D-42)', data: d, state: multi.kind === 'state' ? multi.state : opened, maxRows: 30 },
     { name: 'naming a new group (D-42)', data: d, state: named, maxRows: 30 },
     { name: 'actions bar (Space, D-43), two chats marked', data: d, state: reduceAs(d, reduceAs(d, press(d, reduceAs(d, reduceAs(d, press(d, opened, 'down'), 'space'), 'm'), 'down'), 'm'), 'down'), maxRows: 30 },
+    { name: 'deleting a group asks first (D, D-44)', data: d, state: { ...opened, cursor: 'group:g3', confirm: { groupId: 'g3' } }, maxRows: 30 },
     { name: 'marker_style emoji', data: emoji, state: initialState(emoji), maxRows: 30 },
   ]
 }
