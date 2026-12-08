@@ -1,0 +1,62 @@
+// Reading and writing the configuration in `$.store` (SPEC §5, D-37). The
+// only code that writes the plugin's data (S-4 rule S4-3).
+//
+// `$.store` is shared by every open session (F-79), so a change is
+// read-modify-write under one key with the version it was read at: if another
+// session wrote in between, the write is refused and the change is made again
+// on what that session wrote (F-86).
+
+import type { EngineInterface } from 'claude-code'
+
+import type { StoredConfig } from '../../types'
+import { parseConfig, type Change, type ConfigError, type Parsed } from './config'
+
+export const STORE_KEY = 'config'
+
+/** Tries before giving up when other sessions keep writing. */
+const ATTEMPTS = 5
+
+export type StoreError =
+  /** Written by a newer version of the plugin: not overwritten. */
+  | 'newer-store'
+  /** Other sessions kept writing, or the store's lock wasn't free. */
+  | 'busy'
+
+export type Loaded = Parsed & { version: number }
+
+/** The stored config, checked (parseConfig); an empty one when nothing is stored. */
+export async function loadConfig($: EngineInterface): Promise<Loaded> {
+  const read = await $.store.get(STORE_KEY, { isVersioned: true })
+
+  return { ...parseConfig(read.value), version: read.version }
+}
+
+/**
+ * Applies `change` to the stored config and writes the result, again on a
+ * fresh read when another session wrote meanwhile. Answers the config as
+ * written, or why nothing was written.
+ */
+export async function updateConfig(
+  $: EngineInterface,
+  change: (config: StoredConfig) => Change,
+): Promise<{ config: StoredConfig } | { error: ConfigError | StoreError }> {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    let loaded: Loaded
+    try {
+      loaded = await loadConfig($)
+    } catch {
+      return { error: 'busy' }
+    }
+    if (loaded.isNewer) return { error: 'newer-store' }
+    const result = change(loaded.config)
+    if ('error' in result) return result
+    try {
+      const { isSet } = await $.store.set(STORE_KEY, result.config, { ifVersion: loaded.version })
+      if (isSet) return result
+    } catch {
+      // the lock wasn't free in time: nothing was written, try again
+    }
+  }
+
+  return { error: 'busy' }
+}

@@ -50,6 +50,27 @@ export interface Group {
 /** Chats assigned by hand: session ID → group ID (R-RULE-8, D-32). */
 export type Assignments = Readonly<Record<string, string>>
 
+/** The chat to return to with `/groups back` (R-PNL-11). */
+export interface BackPointer {
+  sessionId: string
+}
+
+/**
+ * Everything the plugin keeps in `$.store`, under one key so a change is one
+ * versioned write (F-79, F-86, D-37). Collapse state is never stored (R-PNL-5).
+ * `$.store` holds untyped JSON, so hooks/store/ checks this shape on every read.
+ */
+export interface StoredConfig {
+  /** Shape version; a store written by a newer plugin is never overwritten. */
+  version: 1
+  /** The number in the next group's ID (`g<n>`), so IDs are never reused. */
+  nextId: number
+  /** In position order (R-GRP-2). */
+  groups: Group[]
+  assignments: Record<string, string>
+  back?: BackPointer
+}
+
 export interface SessionGroupsState {}
 
 declare module 'claude-code' {

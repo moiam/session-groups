@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Draft v0.3.1 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07) |
+| **Status** | Draft v0.3.2 (P1 spike findings applied 2026-12-06; collapse state not stored, D-37, 2026-12-07; `~` in folder patterns only, 2026-12-08) |
 | **Plugin slug** | `session-groups` (proposed, D-10) |
 | **Display name** | Session Groups |
 | **Target** | Claude Code in the terminal (designed on 2.1.335, spike-verified on 2.1.337, macOS) |
@@ -59,7 +59,7 @@ A Claude Code plugin that sorts terminal chat sessions into **named, color-coded
 
 ### 4.2 Rules
 - **R-RULE-1** Rule types: `folder` (the session's working folder), `branch` (its git branch), `name` (its title).
-- **R-RULE-2** Patterns are globs: `*` any run of characters, `?` one character. A leading `~` expands to the home folder. `folder` and `branch` match case-sensitively, `name` ignoring case.
+- **R-RULE-2** Patterns are globs: `*` any run of characters, `?` one character. A leading `~` in a **folder** pattern expands to the home folder; in branch and name patterns it is literal (owner, 2026-12-08). `folder` and `branch` match case-sensitively, `name` ignoring case.
 - **R-RULE-3** Matching: a manual assignment (R-RULE-8) first; then groups in position order, rules within a group in their order. **The first match wins.**
 - **R-RULE-4** A session with no manual assignment and matching no rule is **Ungrouped**, always shown last.
 - **R-RULE-5** Rule membership is computed each time it's needed, never stored per session, so rules apply to past sessions too. Only manual assignments are stored (R-RULE-8).

@@ -3,15 +3,17 @@
 // The static part is scripts/check-privacy.sh. scripts/sensors.sh requires the
 // tests named "S-5: …" to have run and passed.
 //
-// Today the reader is the only code that sees session files, so this checks
-// what it returns. When the store (P3 task 6) and the commands (task 7) use
-// it, their stored values and command text join the checks here.
+// Checks what the reader returns and what the store keeps about sessions.
+// When the commands (P3 task 7) use them, their text joins the checks here.
 
 import type { FsEntry } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 import { readSessionFile, readSessions, summarize, HEAD_BYTES, TAIL_BYTES } from '../hooks/sessions/read'
 import { fakeEngine, listTree, type FakeNode } from './fixtures/fake-fs'
+import { fakeStore } from './fixtures/fake-store'
+import { addGroup, addRule, assign, setBack } from '../hooks/store/config'
+import { STORE_KEY, updateConfig } from '../hooks/store/store'
 import { assistantToolUse, attachment, jsonl, userText, userToolResult } from './fixtures/records'
 import { CONFIG_ROOT, fixtureTree, PROJECTS, SCENARIOS, SENTINEL } from './fixtures/sessions'
 
@@ -76,4 +78,20 @@ test('S-5: wherever a range cuts a line, no nested content is read as a record',
     cuts += 1
   }
   expect(cuts).toBeGreaterThan(5)
+})
+
+test('S-5: what the store keeps about every sample session holds no sentinel', async () => {
+  const sessions = await readSessions(fakeEngine(fixtureTree()).$, CONFIG_ROOT)
+  const store = fakeStore()
+  await updateConfig(store.$, (c) => addGroup(c, 'Everything'))
+  for (const s of sessions) {
+    // Rules made from what was read, as a person would type them.
+    await updateConfig(store.$, (c) => addRule(c, 'Everything', 'name', s.title))
+    await updateConfig(store.$, (c) => addRule(c, 'Everything', 'folder', s.folder))
+    if (s.branch) await updateConfig(store.$, (c) => addRule(c, 'Everything', 'branch', s.branch ?? ''))
+    await updateConfig(store.$, (c) => assign(c, s.id, 'Everything'))
+    await updateConfig(store.$, (c) => setBack(c, s.id))
+  }
+  expect(store.writes.length).toBeGreaterThan(sessions.length * 3)
+  expect(leaks(store.data.get(STORE_KEY))).toBe(false)
 })
