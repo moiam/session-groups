@@ -320,7 +320,7 @@ An engine call no test answered broke tests twice (`$.fs` in task 1; `session.id
 
 ### Scope
 
-Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to assign a chat from inside it (task 5), and sensors S-7 (approved snapshots) and S-8 (performance). The owner walkthrough (task 9) and the snapshot approvals are still to come.
+Build the `/groups` list in the band above the prompt (tasks 1–4, 6), a key to assign a chat from inside it (task 5), and sensors S-7 (approved snapshots) and S-8 (performance). The owner walkthrough (task 9) was done on 2026-12-08: everything worked. The snapshot approvals, the S-9 review and this sign-off are still to come.
 
 ### Changes after A-004 was signed (P3, on `main`)
 
@@ -384,7 +384,7 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 
 ### Risks and open questions
 
-- What the kit can't test (F-92): a real key at the prompt, the box painted, a successful resume and its toast, whether `/` typed as search opens Claude Code's command menu, the draft after a load. All in the walkthrough.
+- Covered by the walkthrough, still untestable in the kit (F-92): a real key at the prompt, the box painted, a successful resume and its toast, whether `/` typed as search opens Claude Code's command menu, the draft after a load. All in the walkthrough.
 - `Ctrl+X X` is also Claude Code's close-pane chord (F-95): it may not arrive, or may close a pane; `Ctrl+X G` is the agreed fallback. Either can be taken by a later Claude Code binding or the person's keybindings (F-95); `/groups add` stays as the fallback.
 
 ### Exit criteria (P4)
@@ -392,4 +392,5 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 - [ ] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test (resume success only up to the load, F-92)
 - [ ] Snapshots approved by owner
 - [x] R-PERF-1 and R-PERF-2 met
-- [ ] Owner walkthrough done; this entry signed off
+- [x] Owner walkthrough done (2026-12-08: "está perfecto")
+- [ ] This entry signed off

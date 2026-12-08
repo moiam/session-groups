@@ -13,14 +13,14 @@ What the user sees: the `/groups` list in the band above the prompt, keyboard-dr
 2. [x] Enter-to-resume (R-PNL-6), other-project rows (R-PNL-7), busy state (R-PNL-8)
 3. [x] Search in the prompt box: `prompt.edit` / `prompt.change` mirroring, painted draft, framed search field (R-PNL-9)
 4. [x] Way back: notice, back row, `/groups back` (R-PNL-11)
-5. [ ] Manual assignment: `/groups add`, `/groups unassign` (R-RULE-8); design and owner-test a key to assign from inside the list. *Built: `Ctrl+X X` opens a group picker (D-41, owner's choice; `Ctrl+X G` worked in the owner's session and is the fallback). To confirm: `Ctrl+X X` arrives*
+5. [x] Manual assignment: `/groups add`, `/groups unassign` (R-RULE-8); design and owner-test a key to assign from inside the list. *`Ctrl+X X` opens a group picker (D-41, owner's choice); confirmed in the owner's walkthrough 2026-12-08*
 6. [x] `marker_style` setting (R-SET-1)
 7. [ ] S-7 approved-output tests: list snapshots with collapsed, expanded, empty, search, no results, ↗ rows, back row. **Owner reviews and approves each snapshot.** *The owner approved 11 snapshots on 2026-12-08; marking (D-42) then added `Ctrl+X M mark` to the hint line of nearly all, so by S-7's rule they are pending again. 17 now, all pending: the 11 (only the hint line changed), untitled chats and chats outside git, three for D-42, one for D-43's bar, one for D-44's question*
-5b. [ ] Several chats at once (owner, 2026-12-08, D-42, R-PNL-12): mark with `Ctrl+X M` / `Shift+↑↓`, move them or take them out of their groups with `Ctrl+X X`, make a new group from the picker. *Built and tested; the keys to confirm in the walkthrough*
-5c. [ ] Actions menu on Space (owner, 2026-12-08, D-43, R-PNL-13): the owner found the chords hard; Space with the search empty shows M mark · X group · N new group, and the bar stays until Space or Esc (owner). *Built and tested; to try in the walkthrough*
-5d. [ ] Delete from the list (owner, 2026-12-08, D-44, R-PNL-14): D on a group asks, D again deletes it; D on chats takes them out of their groups. *Built and tested; to try in the walkthrough*
+5b. [x] Several chats at once (owner, 2026-12-08, D-42, R-PNL-12): mark with `Ctrl+X M` / `Shift+↑↓`, move them or take them out of their groups with `Ctrl+X X`, make a new group from the picker. *Confirmed in the owner's walkthrough 2026-12-08*
+5c. [x] Actions menu on Space (owner, 2026-12-08, D-43, R-PNL-13): the owner found the chords hard; Space with the search empty shows M mark · X group · N new group, and the bar stays until Space or Esc (owner). *Confirmed in the owner's walkthrough 2026-12-08*
+5d. [x] Delete from the list (owner, 2026-12-08, D-44, R-PNL-14): D on a group asks, D again deletes it; D on chats takes them out of their groups. *Confirmed in the owner's walkthrough 2026-12-08*
 8. [x] S-8 performance: prompt-key p95 over 50 runs; list open time with 1,000 synthetic sessions
-9. [ ] Owner walkthrough in a real session: open, move, search, resume, back, assign
+9. [x] Owner walkthrough in a real session: open, move, search, resume, back, assign. *Done 2026-12-08: the owner tried every step, the Space bar, marking, the picker, new groups and deleting, and reported it all works*
 
 ## Out of scope
 README polish, submission.
@@ -32,7 +32,7 @@ S-1 to S-8; S-9; S-10.
 - [ ] Every R-PNL, R-CLR, R-SET rule and R-RULE-8 has a passing test
 - [ ] Snapshots approved by owner
 - [x] R-PERF-1 and R-PERF-2 met (S-8 on the owner's machine: key p95 1–2 ms, open 0.24 s; recheck at the gate)
-- [ ] Owner walkthrough done; audit entry signed off
+- [ ] Owner walkthrough done (2026-12-08 ✓); audit entry signed off
 
 ## Parked
 - Untitled chats show the first 8 characters of their ID; `HEAD` (detached) shows as a branch. Revisit if the walkthrough finds them noisy.
@@ -47,4 +47,5 @@ S-1 to S-8; S-9; S-10.
   4. Sign off A-005.
 - **Walkthrough (task 9):** `claude --plugin-dir ~/Documents/session-groups` in a project with several chats, then check what the kit can't (F-92): `/groups` opens with the cursor on this chat; ↑↓, ←→, Tab, digits; typing searches and the box shows the text (does `/` in the search open Claude Code's command menu?); Enter on a chat of this project resumes it in place and a toast names `/groups back`; Enter on another project's chat shows its `cd … && claude --resume` command; Enter while Claude is working warns; `/groups back` returns; `Ctrl+X X` opens the picker and Enter/digit assigns; `Ctrl+X M` and `Shift+↑↓` mark chats (✓), `Ctrl+X X` moves them all, "↩ Out of their groups" takes them out, "+ New group…" takes a name typed in the box (accents, paste) and Enter makes it; Esc unmarks; Space (search empty) shows the actions bar, M / X / N act and it stays, Space or Esc hide it; D on a group asks and D again deletes it, D on chats takes them out; Esc closes and clears the box; `marker_style` emoji in the plugin settings.
 - **Known limits:** the kit can't fake a successful `session.load`, so the toast after a resume and setting the back pointer are only tested up to the load (F-92). The prompt draft after a load is untested.
-- **Then:** fix what the walkthrough finds, run S-9 (`/code-review` of the branch), tick the exit criteria, merge to `main` after sign-off.
+- **Walkthrough done 2026-12-08:** the owner reported everything works. `main` and `phase/P4-experience` pushed after it, as the owner asked.
+- **Left to close P4:** the owner approves the 17 pending snapshots; S-9 (`/code-review` of the branch) and its fixes; A-005 signed off; merge into `main`.
