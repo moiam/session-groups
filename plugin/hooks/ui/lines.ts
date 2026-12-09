@@ -149,9 +149,10 @@ function bodyLine(line: BodyLine, view: View, state: ListState, data: ListData):
 
 /** The search field's text with its caret (R-PNL-9, D-28). */
 function searchSegments(state: ListState): Segment[] {
-  if (state.search === '') return [{ text: '⌕ ', dim: true }, { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
-  // While a new group is named, the box holds the name: the search shows without its caret.
-  if (state.picker?.naming) return [{ text: '⌕ ', dim: true }, { text: state.search.replace(/[\r\n\t]/g, ' '), color: SEARCH_COLOR, bold: true }]
+  // While a group is named or renamed, the box holds the name: the search shows without its caret (S-9 review).
+  const isBoxElsewhere = state.picker?.naming !== undefined || state.groupEdit?.kind === 'rename'
+  if (state.search === '') return [{ text: '⌕ ', dim: true }, isBoxElsewhere ? { text: ' ' } : { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
+  if (isBoxElsewhere) return [{ text: '⌕ ', dim: true }, { text: state.search.replace(/[\r\n\t]/g, ' '), color: SEARCH_COLOR, bold: true }]
 
   return [{ text: '⌕ ', dim: true }, ...fieldSegments(state.search, state.caret, { color: SEARCH_COLOR, bold: true })]
 }

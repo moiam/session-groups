@@ -491,7 +491,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "naming a new group (D-42)": {
-    approved: 'owner 2026-12-08',
+    approved: 'pending',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type its name · Enter make it and put them there · Esc back",
@@ -508,7 +508,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
       "⟨dim⟩Type its name · Enter make it and put them there · Esc back⟨/⟩",
       "╭─",
-      "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
+      "│ ⟨dim⟩⌕ ⟨/⟩ ⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
       "⟨b⟩  Put 3 chats in a group, by hand:⟨/⟩",
       "  ⟨dim⟩1 ⟨/⟩⟨blue⟩● ⟨/⟩⟨blue b⟩Backend⟨/⟩",
@@ -732,7 +732,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "renaming a group (R, D-45)": {
-    approved: 'owner 2026-12-08',
+    approved: 'pending',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type the new name · Enter rename · Esc cancel",
@@ -746,7 +746,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
       "⟨b⟩Session Groups⟨/⟩⟨dim⟩ · ~/work/api · ⟨/⟩⟨claude⟩◆ ⟨/⟩Current chat",
       "⟨dim⟩Type the new name · Enter rename · Esc cancel⟨/⟩",
       "╭─",
-      "│ ⟨dim⟩⌕ ⟨/⟩⟨inv⟩ ⟨/⟩⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
+      "│ ⟨dim⟩⌕ ⟨/⟩ ⟨dim⟩ Type to search titles, groups, folders and branches⟨/⟩",
       "╰─",
       "⟨b⟩  Rename «Web»:⟨/⟩",
       "⟨suggestion b⟩❯ ⟨/⟩⟨dim⟩✎ ⟨/⟩⟨claude b⟩Web y diseño⟨/⟩⟨claude b inv⟩ ⟨/⟩",

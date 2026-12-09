@@ -549,6 +549,20 @@ test('R-PNL-15, D-45: R on a group takes its new name in the prompt box, filled 
   expect(reduceKey(d, typed, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...typed, groupEdit: undefined }, fill: '' })
 })
 
+test('R-PNL-9, D-45: while the prompt box holds a group name, the search field draws no caret (S-9 review)', () => {
+  const d = data()
+  const caretsInSearch = (state: ListState) =>
+    layout(d, state, 20).blocks.filter((b) => b.kind === 'search').flatMap((b) => b.segments).filter((seg) => seg.inverse).length
+  const renaming = { ...initialState(d), cursor: 'group:g2', groupEdit: { kind: 'rename' as const, groupId: 'g2', name: 'Web', caret: 3, search: '' } }
+  const naming = { ...initialState(d), picker: { sessionIds: ['b1'], cursor: 3, naming: { name: 'Clients', caret: 7, search: '' } } }
+  for (const search of ['', 'api']) {
+    expect([search, caretsInSearch({ ...renaming, search, caret: search.length })]).toEqual([search, 0])
+    expect([search, caretsInSearch({ ...naming, search, caret: search.length })]).toEqual([search, 0])
+  }
+  // Searching, the field keeps its caret.
+  expect(caretsInSearch({ ...initialState(d), search: 'api', caret: 3 })).toBe(1)
+})
+
 // --- S-9 review (P4) ------------------------------------------------------------
 
 test('S-9 review: a store refusal that closes the new-group name or a rename gives the prompt box its search back; a refused name stays open', () => {
