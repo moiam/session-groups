@@ -396,3 +396,60 @@ No mistake repeated in this session. The two `validate` refusals of `$` passed t
 - [x] R-PERF-1 and R-PERF-2 met
 - [x] Owner walkthrough done (2026-12-08: "está perfecto")
 - [x] This entry signed off (owner, 2026-12-08)
+
+## A-006 · 2026-12-08 · P5 start: directory guidance, slug, plugin folder
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5                                                       |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)            |
+| **Source**       | Session 2026-12-08; branch `phase/P5-submission`         |
+| **Sign-off**     | **Approved by owner 2026-12-08** (in the session chat)   |
+
+### Scope
+
+P5 tasks 1 (re-check the directory's guidance) and 2 (confirm the slug), and the subfolder question parked since P2. This is a working entry, not a gate: P5's gate entry comes with the submission.
+
+### Findings and evidence
+
+| #   | Finding | Evidence (how to repeat) |
+| --- | ------- | ------------------------ |
+| 1   | The directory's checklist, submit and platform-support pages moved to `claude.com/docs/plugins/*.md` | F-98 |
+| 2   | New blocks (system files, look-alike names, hook command paths), validation limits, and new holds (registry configs such as `.npmrc`) | F-99 to F-102; the checklist page |
+| 3   | The directory reads `icon`, `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl` from `plugin.json` | F-103 |
+| 4   | No directory page now calls the slug immutable; the marketplace README does. Treated as fixed | F-106 |
+| 5   | `claude plugin test` needs the mod in the folder it runs on, so tests ship inside the plugin | F-111 |
+| 6   | The Software Directory Policy and Terms were not read: the fetch was refused by the session's permission mode | F-110 |
+
+### Decisions
+
+| ID   | Decision | Owner | Notes |
+| ---- | -------- | ----- | ----- |
+| D-10 | Slug `session-groups` accepted (Q-5 closed) | Owner | Confirmed in the session chat |
+| D-46 | The plugin is the `plugin/` folder; development files stay at the root | Owner (Claude recommended it) | Folder fixed at submission (F-34); guarded by S4-7, S4-8 |
+| D-47 | The directory icon: a five-drawer chest as an isometric cube, rainbow drawers, white background (`plugin/.claude-plugin/icon.png`) | Owner (chose the design) | Recorded in DECISIONS.md. Taken by the directory only on the first portal save |
+| —    | The owner pastes the Policy and Terms | Owner | Needed before task 9. Policy pasted 2026-12-08 (F-112 to F-114); Terms still to come |
+
+### Changes made
+
+- `d56ebf1` facts F-98 to F-110; `b7becd4` slug confirmed; `34a4f48` plugin moved to `plugin/`, sensors and docs repointed, S4-7 and S4-8 added; session-close commit (F-111, brief, this entry, CHANGELOG).
+- Icon (uncommitted): `plugin/.claude-plugin/icon.png` copied from the owner's chosen design (1024 × 1024 RGB PNG, 65 KB). `claude plugin validate .` (run in `plugin/`) passes with no `ICON_MISSING`. Source and scripts are outside the repo, in the session scratchpad (`logo/`); the 2048 px version is one constant change in `iso.py` if needed.
+
+### Sensors run
+
+| Sensor | Result |
+| ------ | ------ |
+| S-1 to S-8 (`sh scripts/sensors.sh`) | Pass on every commit; S-1 warns only `ICON_MISSING` (the root `CLAUDE.md` warning is gone) |
+| Deliberate breaks | S4-7 (`plugin/package.json`) and S4-8 (edited `plugin/LICENSE`) fired; after the move, S4-1, S4-3, S4-4, S4-6 and S5-4 fired on planted lines, then the files were restored |
+| S-4 on the first commit | Caught a contact email copied from the docs into F-105; removed before committing |
+
+### Risks and open questions
+
+- R-6 (slug chosen badly): closed by D-10.
+- Policy and Terms unread (F-110): open until the owner pastes them.
+- CI runs on the new layout only after the next push.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off

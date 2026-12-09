@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
+First release, for Anthropic's plugin directory. Claude Code in the terminal only; tested on Claude Code 2.1.339.
+
+### Highlights
+- Named, color-coded groups of chats across all projects, filled from rules (folder, branch, title) that also apply to past chats, or by hand.
+- `/groups` opens a keyboard-driven list in the band above the prompt: open and close groups, search titles, groups, folders and branches, resume a chat of this project with Enter, and see the command for a chat elsewhere. `/groups back` returns to the chat left.
+- From the list: mark several chats, move them into a group or out of one, make a group, and color, rename or delete groups (Space shows the actions).
+- `/groups` commands to manage groups and rules; the `marker_style` option (`symbols` or `emoji`).
+- Reads session metadata only, never message text; stores only groups, rules and session IDs in Claude Code's plugin storage; no network.
+
+The sections below record how 0.1.0 was built, phase by phase.
+
 ### Added
 - P0: specification, build workflow, harness, decision log, platform facts, phase briefs, audit trail, authorship statement.
 - P1: platform facts F-39 to F-68 from the throwaway spike (keyboard-driven list in the band above the prompt, search in the prompt box, resume and way back, `/color` palette, session-file title records); decisions D-20 to D-33; audit entry A-002.
@@ -12,6 +25,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - P4: `/groups` alone opens the list in the band above the prompt, driven from the keyboard at once: groups with their colors, the current chat's group open, ↑↓ / ←→ / Tab / digits, search as you type in the prompt box (titles, groups, folders, branches), Enter resumes a chat of this project in place, a chat of another project shows the command that resumes it, and a busy Claude gets a warning instead. `/groups back` returns to the chat left, and the list offers a back row. `Ctrl+X X` puts the chat under the cursor in a group by hand (D-41). Mark several chats with `Ctrl+X M` or `Shift+↑↓` and move them together, take them out of their groups, or make a new group for them from the picker (D-42). With the search empty, Space shows an actions bar at the foot of the band that stays until hidden: On a chat it offers M mark, X group, N new group; on a group's header C color, R rename, D delete (after asking: D again) (D-43 to D-45). Chats without a title read "Untitled", and chats started outside a git repository show no branch instead of `HEAD` (F-96). The `marker_style` setting draws emoji markers. Sensors S-7 (20 approved snapshots of the list) and S-8 (performance over 1,000 sessions). Audit entry A-005. Platform facts F-92 to F-97.
 
 ### Changed
+- P5: the plugin now lives in `plugin/`, so only what ships is published; docs, scripts and development files stay at the repo root (D-46). S-4 gained two rules: no development or system files in `plugin/` (S4-7), and `plugin/LICENSE` equal to `LICENSE` (S4-8). Slug `session-groups` confirmed (D-10). Directory icon (D-47). README screenshots taken in a sandbox with synthetic data only. The plugin's README (`plugin/README.md`) written for users: install, quick start, keys, commands, privacy, limits, troubleshooting, uninstall and data removal, support; `plugin.json` links documentation, support and privacy. The directory's current guidance recorded as platform facts F-98 to F-111.
 - The project describes itself without comparisons to other products; history rewritten and repository recreated to match (D-40).
 - Checks pinned to Claude Code 2.1.339 (was 2.1.337).
 - SPEC v0.3.10: the bar's chat and group levels; color and rename from the list (R-PNL-15, D-45). v0.3.9: delete from the list (R-PNL-14, D-44). v0.3.8: Space actions menu (R-PNL-13, D-43). v0.3.7: several chats at once, new group from the list (R-PNL-12, D-42). v0.3.6: `HEAD` is no branch; untitled chats read "Untitled". v0.3.5: `/groups` alone opens the list (no text overview). v0.3.4 (duplicate rules refused, R-RULE-9); v0.3.3: no stored collapse state (D-37), `~` expands only in folder patterns, `default` color first, `/groups` details (quotes, delete dialog, text overview until P4). D-03 superseded by D-32.

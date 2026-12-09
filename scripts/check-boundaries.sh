@@ -6,6 +6,8 @@
 # The messages are written for the agent that will read them (HARNESS.md §2).
 #
 # Scans the files git would commit: tracked ones and new ones not ignored.
+# S4-5 scans the whole repo; the other rules apply to the plugin, which is the
+# plugin/ folder (D-46). Folder names in the messages are relative to it.
 
 set -u
 cd "$(dirname "$0")/.." || exit 2
@@ -54,7 +56,7 @@ CODE=$(code_files)
 checked=$(printf '%s\n' "$CODE" | grep -c . || true)
 
 # --- S4-1: only hooks/sessions/ knows Claude Code's file format -------------
-m=$(printf '%s\n' "$CODE" | grep -vE '^(hooks/sessions|tests)/' |
+m=$(printf '%s\n' "$CODE" | grep -vE '^plugin/(hooks/sessions|tests)/' |
   grep_files '(^|[^A-Za-z0-9_])projects/|\.jsonl([^A-Za-z0-9_]|$)')
 [ -n "$m" ] && fail "S4-1" "Claude Code's session files named outside hooks/sessions/" \
   "Only hooks/sessions/ may know where and how Claude Code stores sessions (CLAUDE.md rule 4, D-06). Keeping that knowledge in one folder keeps the privacy review small and means a format change touches one place." \
@@ -73,7 +75,7 @@ m=$(printf '%s\n' "$CODE" |
 # Also caught: the method taken out first (`const { write } = $.fs`) and
 # bracket access (`$.fs['write']`, `$['fs']`). A destructuring split over
 # several lines can still slip past; S-9 review covers that.
-m=$(printf '%s\n' "$CODE" | grep -vE '^(hooks/store|tests)/' |
+m=$(printf '%s\n' "$CODE" | grep -vE '^plugin/(hooks/store|tests)/' |
   grep_files "(^|[^A-Za-z0-9_])fs\\.(write|remove|rename|copy)([^A-Za-z0-9_]|\$)|fs[[:space:]]*\\[|\\[[[:space:]]*['\"\\\`]fs['\"\\\`][[:space:]]*\\]|\\{[^}]*(^|[^A-Za-z0-9_])(write|remove|rename|copy)([^A-Za-z0-9_][^}]*)?\\}[[:space:]]*=[[:space:]]*(\\\$\\.)?fs([^A-Za-z0-9_]|\$)")
 [ -n "$m" ] && fail "S4-3" "file write outside hooks/store/" \
   "The plugin never writes Claude Code's files (CLAUDE.md rule 5), and it writes its own data only through hooks/store/, so every write is in one folder that can be reviewed. \$.fs.copy counts as a write." \
@@ -105,14 +107,14 @@ rules_imports() {
     spec=$(printf '%s\n' "$line" | sed -E "s/.*(from|import|import[[:space:]]*\\(|require[[:space:]]*\\()[[:space:]]*['\"\\\`]([^'\"\\\`]+)['\"\\\`].*/\\2/")
     if [ "${spec#.}" = "$spec" ]; then continue; fi
     target=$(normalize "$(dirname "$1")/$spec")
-    if [ "$target" = hooks/rules ] || [ "${target#hooks/rules/}" != "$target" ]; then continue; fi
-    if [ "$target" = hooks ] || [ "${target#hooks/}" != "$target" ]; then
+    if [ "$target" = plugin/hooks/rules ] || [ "${target#plugin/hooks/rules/}" != "$target" ]; then continue; fi
+    if [ "$target" = plugin/hooks ] || [ "${target#plugin/hooks/}" != "$target" ]; then
       printf '%s:%s\n' "$1" "$line"
     fi
   done
 }
 
-m=$(printf '%s\n' "$CODE" | grep -E '^hooks/rules/' | while IFS= read -r f; do rules_imports "$f"; done)
+m=$(printf '%s\n' "$CODE" | grep -E '^plugin/hooks/rules/' | while IFS= read -r f; do rules_imports "$f"; done)
 [ -n "$m" ] && fail "S4-4" "hooks/rules/ imports another hooks/ folder" \
   "Rules are pure functions that depend on nothing (SPEC §5), so they can be tested with plain values and no engine, and changes elsewhere can't break them." \
   "Pass what the rule needs as plain arguments (types from types/ are fine), and do the reading or storing in the caller (hooks/ui/ or hooks/commands/)." \
@@ -134,15 +136,37 @@ done)
   "$m"
 
 # --- S4-6: no `any` outside tests/ -----------------------------------------
-m=$(printf '%s\n' "$CODE" | grep -vE '^tests/' |
+m=$(printf '%s\n' "$CODE" | grep -vE '^plugin/tests/' |
   grep_files '(^|[^A-Za-z0-9_])as[[:space:]]+any([^A-Za-z0-9_]|$)|:[[:space:]]*any([^A-Za-z0-9_]|$)|<any>|(^|[^A-Za-z0-9_])any\[\]|[<,|&][[:space:]]*any[[:space:]]*([,>|&;)=]|$)')
 [ -n "$m" ] && fail "S4-6" "\`any\` outside tests/" \
   "\`any\` turns off type checking (sensor S-2)." \
-  "Use the type exported by \`claude-code\`: \`EngineInterface\` for \`\$\`, the event's input type for \`e\` (e.g. \`CommandRunInput\`), the call's result type (e.g. \`UiOpenResult\`). Look it up in \`.claude-plugin/types/claude-code/index.d.ts\`. If no type fits, use \`unknown\` and narrow it." \
+  "Use the type exported by \`claude-code\`: \`EngineInterface\` for \`\$\`, the event's input type for \`e\` (e.g. \`CommandRunInput\`), the call's result type (e.g. \`UiOpenResult\`). Look it up in \`plugin/.claude-plugin/types/claude-code/index.d.ts\`. If no type fits, use \`unknown\` and narrow it." \
   "$m"
+
+# --- S4-7: the plugin folder holds only what ships (D-46) ------------------
+# The directory publishes plugin/ and nothing else. Dev tooling stays outside:
+# package files and registry configs are held for a reviewer (F-28, F-102), a
+# CLAUDE.md there is not loaded (F-70), and these system files block (F-99).
+m=$(all_files | grep -E '^plugin/' | grep -E '(^|/)(CLAUDE\.md|AGENTS\.md|package\.json|package-lock\.json|npm-shrinkwrap\.json|bun\.lockb?|yarn\.lock|pnpm-lock\.yaml|\.npmrc|bunfig\.toml|uv\.toml|tsconfig\.json|node_modules/.*)$')
+m2=$(all_files | grep -E '(^|/)(\.DS_Store|Thumbs\.db|desktop\.ini|__MACOSX(/.*)?)$')
+m="${m}${m:+${m2:+
+}}${m2}"
+[ -n "$m" ] && fail "S4-7" "a development or system file inside the published plugin" \
+  "Only plugin/ is submitted to the directory (D-46). Package files and registry configs there are held for a reviewer (F-28, F-102), a CLAUDE.md is not loaded as context (F-70), and .DS_Store, Thumbs.db, desktop.ini or __MACOSX block the submission (F-99)." \
+  "Keep development files at the repo root (package.json, .npmrc, tsconfig.json, CLAUDE.md, AGENTS.md, docs/, scripts/) and delete system files (they are in .gitignore)." \
+  "$m"
+
+# --- S4-8: the plugin's LICENSE is the repo's LICENSE ----------------------
+# GitHub reads the root LICENSE; the directory needs one inside plugin/ (F-27).
+if ! cmp -s LICENSE plugin/LICENSE; then
+  fail "S4-8" "plugin/LICENSE differs from LICENSE, or one is missing" \
+    "The repo and the published plugin must carry the same license (C-1, F-27): GitHub shows the root one, the directory the one in plugin/." \
+    "Copy the root file over: cp LICENSE plugin/LICENSE." \
+    "LICENSE vs plugin/LICENSE"
+fi
 
 if [ "$failures" -gt 0 ]; then
   printf '\nS-4 failed: %s rule(s) broken. See each message above.\n' "$failures"
   exit 1
 fi
-printf '✔ S-4: 6 boundary rules pass (%s code files, all committable files scanned)\n' "$checked"
+printf '✔ S-4: 8 boundary rules pass (%s code files, all committable files scanned)\n' "$checked"

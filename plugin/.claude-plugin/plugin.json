@@ -1,7 +1,7 @@
 {
   "name": "session-groups",
   "displayName": "Session Groups",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Organize your Claude Code chats into color-coded groups. /groups opens a keyboard-driven list above the prompt to search and resume any chat. Reads session metadata only, never message text; runs entirely on your machine.",
   "author": {
     "name": "moiam",
@@ -9,8 +9,18 @@
   },
   "homepage": "https://github.com/moiam/session-groups",
   "repository": "https://github.com/moiam/session-groups",
+  "documentationUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/moiam/session-groups/issues",
+  "privacyPolicyUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data",
   "license": "MIT",
-  "keywords": ["sessions", "groups", "resume", "organize", "chats", "productivity"],
+  "keywords": [
+    "sessions",
+    "groups",
+    "resume",
+    "organize",
+    "chats",
+    "productivity"
+  ],
   "types": "./types/index.d.ts",
   "userConfig": {
     "marker_style": {
@@ -18,7 +28,10 @@
       "title": "Marker style",
       "description": "symbols draws group markers in Claude Code's own style (a colored dot); emoji uses colored emoji instead.",
       "default": "symbols",
-      "options": ["symbols", "emoji"]
+      "options": [
+        "symbols",
+        "emoji"
+      ]
     }
   }
 }

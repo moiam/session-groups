@@ -9,7 +9,8 @@
 # The messages are written for the agent that will read them (HARNESS.md §2).
 
 set -u
-cd "$(dirname "$0")/.." || exit 2
+# The plugin is the plugin/ folder (D-46); paths below are relative to it.
+cd "$(dirname "$0")/../plugin" || exit 2
 
 failures=0
 
