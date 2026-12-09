@@ -492,6 +492,7 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 ### Changes made
 
 - S-9 fixes for 0.1.1: `c66ca48`, `3052198`, `5ae3dfa`, `af74c41`, `8702505`, `321b403`, `277a516` on `phase/P5-fixes`; the landing page of A-008 split into its own commit `e0af694` (the fix commits had swept it up from the shared working tree; the branch was rebuilt before any push, tree unchanged).
+- Release 0.1.1 (2026-12-09): the owner approved the two caret snapshots again (`5d853de`); the landing page with the new icon committed by path from another session's work, after a privacy check (`d5ab476`); brief (`7e83c28`); `phase/P5-fixes` merged into `main` as `1d968a9` (signed); `claude plugin tag --dry-run plugin` named `session-groups--v0.1.1`, created with `git tag -s` on `1d968a9` (F-120); `main`, the branch and the tag pushed with the owner's go-ahead; GitHub verifies the tag and the merge (`valid`). The icon (`bd7cf50`, D-47) is in the tag, unlisted in the CHANGELOG by the owner's choice.
 - `cc8676b` icon and Policy; `a390f73`, `9444ab3` screenshots; `36f22fa` README and `plugin.json` links; `f25c12f` 0.1.0; `2bd54ea` tasks 5–6; `3e8ba70` task 7; `f0a465b` Terms; `886083f` D-48; merge `909eab0` on `main`; tag `session-groups--v0.1.0`; `c098e32` and this entry on `phase/P5-review`.
 
 ### Sensors run
@@ -501,6 +502,8 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 | S-1 to S-8 | Pass on every commit and on `main` after the merge |
 | Deliberate breaks | 15 breaks across S-1 to S-8, S5-1 to S5-3, S4-2, S4-5 and the pre-commit hook all caught (task 5); CI mode checked locally |
 | CI | Green on `phase/P5-submission` (`886083f`) and on `main` (`909eab0`), running in `plugin/` (129 tests) |
+| CI (0.1.1) | Green on `phase/P5-fixes` (`7e83c28`), on `main` (`1d968a9`) and on the tag `session-groups--v0.1.1`, 140 tests |
+| Strict validate (0.1.1) | `claude plugin validate --profile directory --strict plugin` passes on a fresh clone; the icon passes F-40 and F-121 |
 | S-10 | Final walkthrough of the released plugin: **approved by the owner** 2026-12-09 (in the session chat) |
 | S-9 | `/code-review` of `plugin/` (2026-12-09): 10 findings, all fixed on `phase/P5-fixes`, each with a test that failed before its fix: 2 important (a chat with a guessed folder got a `cd` into the guess, and the "another folder" check compared the guess with the cwd; a second Enter during a list action ran it again) and 8 minor (a newer store read as empty without saying so; a store over 4 MiB retried and reported as busy; Enter on a header while searching changed hidden state; examples with unquoted spaced names; a second caret while naming or renaming; "pick it above" during a rename; a band under 5 rows overflowed; `unrule` missing from the description). Two snapshots changed by the caret fix, set back to pending, approved again by the owner on 2026-12-09. Released as 0.1.1 |
 
