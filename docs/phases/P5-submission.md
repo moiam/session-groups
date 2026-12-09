@@ -39,13 +39,16 @@ Carried from P2, needed before task 9 (owner decisions):
 
 ## Notes for next session
 
-**State (2026-12-08, first P5 session).** Branch `phase/P5-submission`, not pushed. Commits: `d56ebf1` (task 1, facts F-98 to F-110), `b7becd4` (task 2, slug confirmed), `34a4f48` (plugin moved to `plugin/`, D-46), plus the session-close commit. All sensors pass; S-1's only warning is `ICON_MISSING`.
+**State (2026-12-09).** Tasks 1–8 done. `main` = `909eab0`, tag `session-groups--v0.1.0` (signed, verified by GitHub), both pushed; CI green. Work after the release goes on `phase/P5-review` (D-48), not pushed yet. Next: **task 9, the owner submits.**
 
-**Waiting on the owner:**
-1. **The Software Directory Policy and Terms**: the owner will paste both (support.claude.com articles 13145358 and 13145338). Record what matters as facts replacing F-110, check the plugin against them, then tick task 1. The portal page itself (claude.ai/directory/manage) still needs the owner's eyes once, before task 9.
-2. **The icon**: the owner chooses the image. Put it at `plugin/.claude-plugin/icon.png`, check it is square, PNG or JPEG, 512–2048 px, under 2 MB (F-40), and that S-1 no longer warns.
-3. **Screenshots** for the README (task 3): taken by the owner in a real session; store them inside `plugin/` (images are allowed, F-28) and show them with Markdown image syntax (F-102).
+**Task 9, what the portal asks (F-104), with suggested answers:**
+- Repository `moiam/session-groups` · plugin path `plugin` · branch or tag: `session-groups--v0.1.0`. Repository and path can't change after submitting (F-34); the tracked tag can, so a later release means a new tag and pointing the listing at it.
+- Listing details come from `plugin.json` and `plugin/README.md`; the icon from `plugin/.claude-plugin/icon.png`, taken on this first save only (F-40).
+- Data handling, true to the README: *reads personal data?* It reads, on the user's machine, the metadata of their Claude Code sessions (folder, branch, title, session ID, time), never message text; *stores?* only group names, colors, rules and session IDs, in Claude Code's plugin storage on the machine; *sends data elsewhere?* no, no network at all; *how long?* until the user deletes the groups or the storage file, or uninstalls; *for under-18s?* not aimed at them.
+- Compliance: the owner's contact email and the four acknowledgements (the Terms are F-119).
+- Review: "GitHub push webhook" (default) and auto-publish off (default: a reviewer publishes each version), unless the owner prefers otherwise.
+- At most 10 submissions a day, drafts included (F-104).
 
-**Next step:** task 3, the README in `plugin/README.md` (now a draft that passes the 40-word minimum). The root `README.md` stays the repo's page and needs its "design phase (P0)" status and `/resume`-label lines fixed (parked since P2). Careful: task 3's limits list predates D-33. "Titles become fixed once labeled" and "past sessions labeled on next use" no longer apply, because the plugin never changes titles. Take the limits from SPEC instead: terminal only, Enter resumes only this project's chats, the list's prompt-box reading (C-11), and "may take Enter" (F-94). Add the install line `validate` asks for (F-109) once the marketplace name is known from the portal.
+**After submitting:** record the submission (date, status) in the audit log; task 10 logs the review's answer, and fixes go through the normal workflow on a branch, then a new version and tag (F-36). P5 closes when the submission is recorded and the gate entry is signed.
 
-**Surprises worth remembering:** the directory docs moved (F-98) and now block `.DS_Store` and friends (F-99). The pre-commit hook checks the files on disk, so a partial commit needs `git stash --keep-index --include-untracked`. The API types (`plugin/.claude-plugin/types/`) ignore themselves and are not stashed, so in a stashed state that restores the old layout, the sensors can't find them.
+**Earlier notes still true:** the demo tooling stays outside the repo in `~/Documents/session-groups-demo/` (proposal to bring it in pending, see Parked); the README's directory install line can be made exact once the listing exists.

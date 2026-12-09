@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Changed
+- Release tags are signed with `git tag -s`; `claude plugin tag` alone makes them unsigned (F-120).
+
 ## [0.1.0] - 2026-12-09
 
 First release, for Anthropic's plugin directory. Claude Code in the terminal only; tested on Claude Code 2.1.339.

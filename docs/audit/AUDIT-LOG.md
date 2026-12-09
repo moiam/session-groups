@@ -453,3 +453,61 @@ P5 tasks 1 (re-check the directory's guidance) and 2 (confirm the slug), and the
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-007 · 2026-12-09 · P5 release: README, checks, version 0.1.0, tag
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5                                                       |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)            |
+| **Source**       | Sessions 2026-12-08/09; branches `phase/P5-submission`, `phase/P5-review` |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screenshots, version 0.1.0, deliberate breaks of every sensor, the directory's view of the plugin, merge into `main` and the signed release tag. Working entry; P5's gate entry comes with the submission.
+
+### Findings and evidence
+
+| #   | Finding | Evidence (how to repeat) |
+| --- | ------- | ------------------------ |
+| 1   | Policy 1.G (chat history, conversation summaries) is broad enough to touch reading session metadata | F-112; Q-7 |
+| 2   | The Terms require a vulnerability-report channel and indemnifying Anthropic | F-119 |
+| 3   | Claude Code runs fully isolated in a sandbox HOME and config; its updater writes into HOME | F-115 |
+| 4   | Loading the plugin with `--plugin-dir` writes `plugin/tsconfig.json`; S4-7 caught it | F-116 |
+| 5   | Strict directory validation passes on a fresh clone; ~0 always-on tokens | F-117 |
+| 6   | `claude plugin tag` makes unsigned tags | F-120; `git tag -v` |
+| 7   | CI had never failed; it ran green on the new layout | `gh run view 48254398934` |
+
+### Decisions
+
+| ID   | Decision | Owner | Notes |
+| ---- | -------- | ----- | ----- |
+| D-47 | The directory icon | Owner | Recorded by the owner's session |
+| Q-7  | Submit as is on Policy 1.G; the README states what is read | Owner | Closed |
+| D-48 | Merge P5 into `main` before its gate; tag there; no throwaway failing CI branch | Owner (Claude proposed it) | Needed because the directory reads GitHub |
+| —    | README examples avoid payments; "Bug fixes" by branch instead | Owner | Screenshots retaken |
+| —    | GitHub private vulnerability reporting turned on | Owner asked; Claude did it | Terms' vulnerability channel (F-119) |
+
+### Changes made
+
+- `cc8676b` icon and Policy; `a390f73`, `9444ab3` screenshots; `36f22fa` README and `plugin.json` links; `f25c12f` 0.1.0; `2bd54ea` tasks 5–6; `3e8ba70` task 7; `f0a465b` Terms; `886083f` D-48; merge `909eab0` on `main`; tag `session-groups--v0.1.0`; `c098e32` and this entry on `phase/P5-review`.
+
+### Sensors run
+
+| Sensor | Result |
+| ------ | ------ |
+| S-1 to S-8 | Pass on every commit and on `main` after the merge |
+| Deliberate breaks | 15 breaks across S-1 to S-8, S5-1 to S5-3, S4-2, S4-5 and the pre-commit hook all caught (task 5); CI mode checked locally |
+| CI | Green on `phase/P5-submission` (`886083f`) and on `main` (`909eab0`), running in `plugin/` (129 tests) |
+| S-9, S-10 | Not run in P5 yet: S-9 against the whole repo and the final walkthrough remain before the gate |
+
+### Risks and open questions
+
+- Q-7's answer may be challenged in review (R-2, R-9); the README is the explanation.
+- Demo tooling outside the repo; proposal pending.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off
