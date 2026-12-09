@@ -5,250 +5,520 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Session Groups · Claude Code plugin</title>
 <meta name="description" content="Sort your Claude Code chats into named, color-coded groups, and find and resume any of them from one keyboard-driven list. Reads session metadata only; runs entirely on your machine.">
-<link rel="icon" href="../plugin/.claude-plugin/icon.png">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <style>
-  :root {
-    --ink: #1d1d1f;
-    --muted: #5b5f66;
-    --line: #e3e6eb;
-    --paper: #ffffff;
-    --soft: #f5f6f8;
-    --accent: #007aff;
-    --red: #ff3b30;
-    --yellow: #ffd60a;
-    --green: #34c759;
-    --blue: #007aff;
-    --term: #1d1d1f;
-    --term-ink: #e8e8e8;
-    --radius: 14px;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0;
-    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--paper);
-  }
-  a { color: var(--accent); }
-  img { max-width: 100%; height: auto; display: block; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
-  section { padding: 56px 0; border-top: 1px solid var(--line); }
-  h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
-  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.02em; }
-  h2 { font-size: 1.7rem; letter-spacing: -0.01em; }
-  h3 { font-size: 1.1rem; }
-  p { margin: 0 0 14px; }
-  .lead { font-size: 1.2rem; color: var(--muted); max-width: 46ch; }
-  .muted { color: var(--muted); }
-  .skip { position: absolute; left: -999px; }
-  .skip:focus { left: 12px; top: 12px; background: var(--paper); padding: 8px 12px; z-index: 2; }
-
-  /* Header and hero */
-  header.hero { padding: 72px 0 40px; }
-  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; font-weight: 600; }
-  .brand img { width: 44px; height: 44px; border-radius: 10px; }
-  .status {
-    display: inline-block; margin-top: 22px; padding: 6px 12px; font-size: .9rem;
-    border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--soft);
-  }
-  .cta { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .btn {
-    display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none;
-    font-weight: 600; border: 1px solid var(--ink); color: var(--ink);
-  }
-  .btn.primary { background: var(--ink); color: var(--paper); }
-  .btn:hover { opacity: .85; }
-  .shot {
-    margin: 40px 0 0; border-radius: var(--radius); overflow: hidden;
-    border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.08);
-  }
-  figcaption { font-size: .92rem; color: var(--muted); padding: 10px 2px 0; }
-
-  /* Feature grid */
-  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 28px; }
-  .card { background: var(--soft); border-radius: var(--radius); padding: 22px; }
-  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
-  .card p { color: var(--muted); margin: 0; }
-
-  /* Screens */
-  .shots { display: grid; gap: 22px; margin-top: 28px; }
-  @media (min-width: 760px) { .shots.two { grid-template-columns: 1fr 1fr; } }
-
-  /* Install */
-  pre {
-    background: var(--term); color: var(--term-ink); border-radius: 10px;
-    padding: 16px 18px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .steps { counter-reset: step; list-style: none; padding: 0; margin: 24px 0 0; }
-  .steps li { counter-increment: step; position: relative; padding: 0 0 22px 46px; }
-  .steps li::before {
-    content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px;
-    border-radius: 50%; background: var(--ink); color: var(--paper);
-    display: grid; place-items: center; font-weight: 700;
-  }
-  .reqs { color: var(--muted); font-size: .95rem; margin-top: 8px; }
-
-  /* Privacy */
-  .privacy ul { padding-left: 20px; margin: 16px 0 0; }
-  .privacy li { margin-bottom: 8px; }
-
-  /* Colors strip */
-  .palette { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 0 0 18px; max-width: 320px; }
-  .palette span { flex: 1; }
-
-  footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
-  footer ul { list-style: none; padding: 0; margin: 0 0 16px; display: flex; gap: 20px; flex-wrap: wrap; }
-  footer a { color: var(--ink); }
-
-  @media (prefers-color-scheme: dark) {
-    :root { --ink: #f5f5f7; --muted: #a1a6ae; --line: #2c2f36; --paper: #111214; --soft: #1b1d21; --term: #000; }
-    .btn { border-color: var(--ink); color: var(--ink); }
-    .btn.primary { background: var(--ink); color: var(--paper); }
-    .steps li::before { background: var(--ink); color: var(--paper); }
-    .shot { box-shadow: none; }
-  }
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}.pointer-events-none{pointer-events:none}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-x-0{left:0;right:0}.-top-40{top:-10rem}.top-0{top:0}.z-40{z-index:40}.mx-auto{margin-left:auto;margin-right:auto}.ml-3{margin-left:.75rem}.ml-4{margin-left:1rem}.mr-2{margin-right:.5rem}.mt-1{margin-top:.25rem}.mt-10{margin-top:2.5rem}.mt-12{margin-top:3rem}.mt-14{margin-top:3.5rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mt-5{margin-top:1.25rem}.mt-6{margin-top:1.5rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-16{height:4rem}.h-2{height:.5rem}.h-3{height:.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-9{height:2.25rem}.h-\[32rem\]{height:32rem}.h-full{height:100%}.w-10{width:2.5rem}.w-2{width:.5rem}.w-3{width:.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-full{width:100%}.min-w-0{min-width:0}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.scroll-mt-20{scroll-margin-top:5rem}.list-none{list-style-type:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0{gap:0}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-12{gap:3rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.gap-6{gap:1.5rem}.gap-x-8{-moz-column-gap:2rem;column-gap:2rem}.gap-y-3{row-gap:.75rem}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-slate-200>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.whitespace-pre-wrap{white-space:pre-wrap}.text-balance{text-wrap:balance}.break-words{overflow-wrap:break-word}.break-all{word-break:break-all}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-y{border-top-width:1px}.border-b,.border-y{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-200\/70{border-color:rgba(226,232,240,.7)}.bg-\[\#007aff\]{--tw-bg-opacity:1;background-color:rgb(0 122 255/var(--tw-bg-opacity,1))}.bg-\[\#007aff\]\/10{background-color:rgba(0,122,255,.1)}.bg-\[\#28c840\]{--tw-bg-opacity:1;background-color:rgb(40 200 64/var(--tw-bg-opacity,1))}.bg-\[\#34c759\]{--tw-bg-opacity:1;background-color:rgb(52 199 89/var(--tw-bg-opacity,1))}.bg-\[\#34c759\]\/10{background-color:rgba(52,199,89,.1)}.bg-\[\#febc2e\]{--tw-bg-opacity:1;background-color:rgb(254 188 46/var(--tw-bg-opacity,1))}.bg-\[\#ff3b30\]{--tw-bg-opacity:1;background-color:rgb(255 59 48/var(--tw-bg-opacity,1))}.bg-\[\#ff3b30\]\/10{background-color:rgba(255,59,48,.1)}.bg-\[\#ff5f57\]{--tw-bg-opacity:1;background-color:rgb(255 95 87/var(--tw-bg-opacity,1))}.bg-\[\#ffd60a\]{--tw-bg-opacity:1;background-color:rgb(255 214 10/var(--tw-bg-opacity,1))}.bg-\[\#ffd60a\]\/15{background-color:rgba(255,214,10,.15)}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-white\/70{background-color:hsla(0,0%,100%,.7)}.bg-white\/80{background-color:hsla(0,0%,100%,.8)}.bg-\[radial-gradient\(60\%_60\%_at_50\%_0\%\2c rgba\(0\2c 122\2c 255\2c 0\.16\)\2c transparent\)\]{background-image:radial-gradient(60% 60% at 50% 0,rgba(0,122,255,.16),transparent)}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-\[\#ff3b30\]{--tw-gradient-from:#ff3b30 var(--tw-gradient-from-position);--tw-gradient-to:rgba(255,59,48,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-\[\#ffd60a\]{--tw-gradient-to:rgba(255,214,10,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),#ffd60a var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-\[\#34c759\]{--tw-gradient-to:#34c759 var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-3{padding:.75rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0{padding-top:0;padding-bottom:0}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-10{padding-top:2.5rem;padding-bottom:2.5rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-5{padding-top:1.25rem;padding-bottom:1.25rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-16{padding-bottom:4rem}.pl-4{padding-left:1rem}.pr-2{padding-right:.5rem}.pt-16{padding-top:4rem}.text-center{text-align:center}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.font-sans{font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[0\.85em\]{font-size:.85em}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-relaxed{line-height:1.625}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.text-\[\#007aff\]{--tw-text-opacity:1;color:rgb(0 122 255/var(--tw-text-opacity,1))}.text-\[\#248a3d\]{--tw-text-opacity:1;color:rgb(36 138 61/var(--tw-text-opacity,1))}.text-\[\#34c759\]{--tw-text-opacity:1;color:rgb(52 199 89/var(--tw-text-opacity,1))}.text-\[\#b38600\]{--tw-text-opacity:1;color:rgb(179 134 0/var(--tw-text-opacity,1))}.text-\[\#ff3b30\]{--tw-text-opacity:1;color:rgb(255 59 48/var(--tw-text-opacity,1))}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-black{--tw-shadow-color:#000;--tw-shadow:var(--tw-shadow-colored)}.shadow-slate-900{--tw-shadow-color:#0f172a;--tw-shadow:var(--tw-shadow-colored)}.shadow-slate-900\/10{--tw-shadow-color:rgba(15,23,42,.1);--tw-shadow:var(--tw-shadow-colored)}.ring-1{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.ring-black{--tw-ring-opacity:1;--tw-ring-color:rgb(0 0 0/var(--tw-ring-opacity,1))}.ring-black\/5{--tw-ring-color:rgba(0,0,0,.05)}.ring-slate-200{--tw-ring-opacity:1;--tw-ring-color:rgb(226 232 240/var(--tw-ring-opacity,1))}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.focus\:not-sr-only:focus{position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal}.focus\:fixed:focus{position:fixed}.focus\:left-4:focus{left:1rem}.focus\:top-4:focus{top:1rem}.focus\:z-50:focus{z-index:50}.focus\:rounded-lg:focus{border-radius:.5rem}.focus\:bg-white:focus{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.focus\:px-3:focus{padding-left:.75rem;padding-right:.75rem}.focus\:py-2:focus{padding-top:.5rem;padding-bottom:.5rem}.focus\:shadow:focus{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.group[open] .group-open\:rotate-45{--tw-rotate:45deg;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}.dark\:divide-slate-800:is(.dark *)>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(30 41 59/var(--tw-divide-opacity,1))}.dark\:border-slate-700:is(.dark *){--tw-border-opacity:1;border-color:rgb(51 65 85/var(--tw-border-opacity,1))}.dark\:border-slate-800:is(.dark *){--tw-border-opacity:1;border-color:rgb(30 41 59/var(--tw-border-opacity,1))}.dark\:bg-slate-800:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.dark\:bg-slate-900:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.dark\:bg-slate-900\/40:is(.dark *){background-color:rgba(15,23,42,.4)}.dark\:bg-slate-900\/50:is(.dark *){background-color:rgba(15,23,42,.5)}.dark\:bg-slate-900\/70:is(.dark *){background-color:rgba(15,23,42,.7)}.dark\:bg-slate-950:is(.dark *){--tw-bg-opacity:1;background-color:rgb(2 6 23/var(--tw-bg-opacity,1))}.dark\:bg-slate-950\/80:is(.dark *){background-color:rgba(2,6,23,.8)}.dark\:bg-white:is(.dark *){--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.dark\:bg-\[radial-gradient\(60\%_60\%_at_50\%_0\%\2c rgba\(0\2c 122\2c 255\2c 0\.28\)\2c transparent\)\]:is(.dark *){background-image:radial-gradient(60% 60% at 50% 0,rgba(0,122,255,.28),transparent)}.dark\:text-\[\#34c759\]:is(.dark *){--tw-text-opacity:1;color:rgb(52 199 89/var(--tw-text-opacity,1))}.dark\:text-\[\#ffd60a\]:is(.dark *){--tw-text-opacity:1;color:rgb(255 214 10/var(--tw-text-opacity,1))}.dark\:text-slate-100:is(.dark *){--tw-text-opacity:1;color:rgb(241 245 249/var(--tw-text-opacity,1))}.dark\:text-slate-200:is(.dark *){--tw-text-opacity:1;color:rgb(226 232 240/var(--tw-text-opacity,1))}.dark\:text-slate-300:is(.dark *){--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.dark\:text-slate-400:is(.dark *){--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.dark\:text-slate-500:is(.dark *){--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.dark\:text-slate-900:is(.dark *){--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.dark\:shadow-black\/40:is(.dark *){--tw-shadow-color:rgba(0,0,0,.4);--tw-shadow:var(--tw-shadow-colored)}.dark\:ring-slate-800:is(.dark *){--tw-ring-opacity:1;--tw-ring-color:rgb(30 41 59/var(--tw-ring-opacity,1))}.dark\:hover\:bg-slate-200:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.dark\:hover\:bg-slate-800:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.dark\:hover\:bg-slate-900:hover:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.dark\:hover\:text-white:hover:is(.dark *){--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.dark\:focus\:bg-slate-900:focus:is(.dark *){--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:text-5xl{font-size:3rem;line-height:1}}@media (min-width:768px){.md\:flex{display:flex}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:justify-between{justify-content:space-between}.md\:pt-24{padding-top:6rem}.md\:text-4xl{font-size:2.25rem;line-height:2.5rem}.md\:text-6xl{font-size:3.75rem;line-height:1}}@media (min-width:1024px){.lg\:col-span-2{grid-column:span 2/span 2}.lg\:col-span-3{grid-column:span 3/span 3}.lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.lg\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}}
 </style>
+<style>
+/* Hand-written, not from Tailwind: keep it when the Tailwind block above is rebuilt.
+   "Install from source" fills left to right with the logo's colors on hover or keyboard focus. */
+.paint-hover{background-image:linear-gradient(to right,#ff3b30,#ffd60a,#34c759,#007aff);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .45s ease,color .45s ease}
+.paint-hover:hover,.paint-hover:focus-visible{background-size:100% 100%;color:#0f172a}
+@media (prefers-reduced-motion:reduce){.paint-hover{transition:none}}
+/* Icons in links and buttons. */
+.ico{display:inline-flex;align-items:center;gap:.5rem}
+.ico svg{width:1rem;height:1rem;flex-shrink:0}
+.ico-sm{gap:.375rem}
+.ico-sm svg{width:.875rem;height:.875rem}
+/* Terminal windows drawn in HTML (Colors, How it works, In the list). */
+.term-window{overflow:hidden;border-radius:1rem;border:1px solid #1e293b;background:#0b1020;box-shadow:0 30px 60px -25px rgba(15,23,42,.5)}
+.term-bar{display:flex;align-items:center;gap:.5rem;padding:.7rem 1rem;border-bottom:1px solid #1e293b;background:#111827}
+.term-bar span{width:.75rem;height:.75rem;border-radius:9999px}
+.term-bar em{margin-left:.75rem;font-style:normal;font-size:.75rem;color:#64748b}
+.term{overflow-x:auto;color:#e2e8f0;padding:1.25rem;font-size:.78rem;line-height:1.75}
+.term>div{white-space:pre}
+.term>div.t-wrap{white-space:pre-wrap;padding-left:2.2em;text-indent:-2.2em}
+@media (min-width:768px){.term{font-size:.84rem;padding:1.5rem 1.75rem}}
+.t-dim{color:#64748b}.t-acc{color:#d97757}.t-selc{color:#b4befe}.t-b{font-weight:700}
+.term .t-search{display:flex;align-items:center;margin:.5rem 0;padding:.35rem .75rem;border:1px solid #475569;border-radius:.375rem;white-space:pre}
+.t-caret{display:inline-block;width:.55em;height:1.1em;background:#cbd5e1;vertical-align:-.15em}
+.t-n,.legend i{display:inline-flex;align-items:center;justify-content:center;width:1.25rem;height:1.25rem;border-radius:9999px;background:#007aff;color:#fff;font:700 .6875rem/1 ui-sans-serif,system-ui,sans-serif;font-style:normal;vertical-align:.1em}
+.t-n{margin-left:.75rem;box-shadow:0 0 0 3px rgba(0,122,255,.25)}
+/* How it works */
+.how-steps{margin-top:3.5rem;display:grid;gap:4rem}
+.how-step{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem;align-items:center}
+@media (min-width:900px){.how-step{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4rem}}
+.how-num{display:inline-flex;align-items:center;justify-content:center;width:2.25rem;height:2.25rem;border-radius:9999px;background:#007aff;color:#fff;font-weight:600}
+.how-h{margin-top:1rem;font-size:1.5rem;line-height:1.25;font-weight:600;letter-spacing:-.01em}
+.how-p{margin-top:.5rem;color:#475569;line-height:1.65}
+.dark .how-p{color:#94a3b8}
+.how-p code,.list-notes code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em;background:#e2e8f0;border-radius:.25rem;padding:.05rem .3rem}
+.dark .how-p code,.dark .list-notes code{background:#1e293b}
+.cmd-anno{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.6em;row-gap:2.1rem;margin-top:1.25rem;padding:.9rem 1rem 2rem;border-radius:.75rem;background:#0f172a;color:#f1f5f9;font-size:.9rem}
+.cmd-anno .tok{position:relative;border-bottom:2px solid var(--u)}
+.cmd-anno .tok::after{content:attr(data-l);position:absolute;left:0;top:calc(100% + .35rem);white-space:nowrap;color:var(--u);font:600 .6875rem/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.match{border-radius:1rem;background:#fff;border:1px solid #e2e8f0;padding:1.25rem;box-shadow:0 20px 40px -25px rgba(15,23,42,.25)}
+.dark .match{background:#0b1222;border-color:#1e293b}
+.match-head{font-size:.8125rem;color:#64748b;margin-bottom:.75rem}
+.match-head code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#0f172a;background:#fdf2f8;border:1px solid #f472b6;border-radius:.375rem;padding:.1rem .4rem;margin-left:.25rem}
+.dark .match-head code{color:#f1f5f9;background:rgba(244,114,182,.12)}
+.match-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem .9rem;border-radius:.625rem;border-left:3px solid #cbd5e1;background:#f8fafc;margin-top:.5rem}
+.dark .match-row{background:#0f172a;border-left-color:#334155}
+.match-row.is-in{border-left-color:#007aff;background:rgba(0,122,255,.06)}
+.dark .match-row.is-in{background:rgba(0,122,255,.1)}
+.match-row b{display:block;font-weight:500;font-size:.9rem}
+.match-folder{display:inline-block;margin-top:.2rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.75rem;color:#64748b}
+.match-row.is-in .match-folder{color:#be185d}
+.dark .match-row.is-in .match-folder{color:#f9a8d4}
+.match-old{display:inline-block;margin-left:.5rem;font-size:.6875rem;font-weight:600;color:#0369a1;background:#e0f2fe;border-radius:9999px;padding:.05rem .45rem}
+.dark .match-old{color:#7dd3fc;background:rgba(14,165,233,.15)}
+.match-to{display:inline-flex;align-items:center;gap:.4rem;flex-shrink:0;font-size:.8125rem;font-weight:600}
+.match-to i{width:.6rem;height:.6rem;border-radius:9999px}
+.match-to.is-out{color:#94a3b8;font-weight:500}
+.legend{margin-top:1.25rem;display:grid;gap:.6rem;font-size:.9375rem;color:#475569}
+.dark .legend{color:#94a3b8}
+.legend li{display:flex;gap:.6rem;align-items:baseline}
+.legend i{flex-shrink:0}
+/* In the list */
+.list-frames{margin-top:3rem;display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+@media (min-width:900px){.list-frames{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.frame-cap{margin-bottom:.75rem;font-weight:500}
+kbd{display:inline-block;min-width:1.5em;padding:.05rem .4rem;border-radius:.375rem;border:1px solid #cbd5e1;border-bottom-width:2px;background:#fff;font:600 .8em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center;color:#0f172a}
+.dark kbd{background:#1e293b;border-color:#334155;color:#f1f5f9}
+.list-notes{margin-top:2.5rem;display:grid;gap:1.25rem}
+@media (min-width:768px){.list-notes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.list-notes>div{border-radius:1rem;border:1px solid #e2e8f0;padding:1.25rem}
+.dark .list-notes>div{border-color:#1e293b}
+.list-notes h3{font-weight:600}
+.list-notes p{margin-top:.4rem;font-size:.9rem;line-height:1.7;color:#475569}
+.dark .list-notes p{color:#94a3b8}
+/* FAQ: the answers open and close smoothly (script at the end). */
+#faq details.is-closing summary>span{transform:none}
+/* Group colors section: the swatches recolor a sample group (script at the end). */
+.pal-section{padding:5rem 0}
+@media (min-width:768px){.pal-section{padding:7rem 0}}
+.pal-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:3rem;align-items:center}
+@media (min-width:900px){.pal-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4rem}}
+.pal-title{font-size:2.25rem;line-height:1.1}
+@media (min-width:768px){.pal-title{font-size:3rem}}
+.pal-swatches{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:2rem}
+.pal-swatch{width:2.25rem;height:2.25rem;border-radius:9999px;background:var(--c);cursor:pointer;box-shadow:0 0 0 3px #f8fafc,0 0 0 4px transparent;transition:transform .15s ease,box-shadow .15s ease}
+.dark .pal-swatch{box-shadow:0 0 0 3px #0b1222,0 0 0 4px transparent}
+.pal-swatch:hover{transform:scale(1.12)}
+.pal-swatch[aria-pressed="true"]{box-shadow:0 0 0 3px #f8fafc,0 0 0 5px var(--c)}
+.dark .pal-swatch[aria-pressed="true"]{box-shadow:0 0 0 3px #0b1222,0 0 0 5px var(--c)}
+.pal-swatch:focus-visible{outline:2px solid #007aff;outline-offset:6px}
+.pal-cmd{display:inline-block;margin-top:1.5rem;border-radius:.625rem;background:#0f172a;color:#f1f5f9;padding:.625rem .875rem;font-size:.875rem}
+.pal-cmd #pal-name{color:var(--c,#007aff);font-weight:600;transition:color .3s ease}
+.pal-term{white-space:pre;overflow-x:auto;color:#e2e8f0;padding:1.75rem 1.5rem;font-size:.8125rem;line-height:1.75}
+@media (min-width:768px){.pal-term{font-size:.9375rem;padding:2.25rem 2rem}}
+.pal-term .pal-c{color:var(--c);transition:color .3s ease}
+.pal-term .pal-dim{color:#64748b}
+.pal-term.is-default .pal-name{color:#e2e8f0}
+@media (prefers-reduced-motion:reduce){.pal-swatch,.pal-cmd #pal-name,.pal-term .pal-c{transition:none}}
+</style>
+<script>
+  // Theme before first paint: saved choice, else the system setting.
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem('sg-theme'); } catch (e) {}
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.classList.toggle('dark', dark);
+  })();
+</script>
 </head>
-<body>
-<a class="skip" href="#what">Skip to content</a>
+<body class="bg-white font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
 
-<header class="hero">
-  <div class="wrap">
-    <div class="brand">
-      <img src="../plugin/.claude-plugin/icon.png" alt="" width="44" height="44">
-      <span>Session Groups</span>
-    </div>
-    <h1>Your Claude Code chats, in color-coded groups.</h1>
-    <p class="lead">Group your terminal chats by project, branch or title. Find and resume any of them from one keyboard-driven list above the prompt.</p>
-    <span class="status">Install from source today · Anthropic plugin directory listing: pending</span>
-    <div class="cta">
-      <a class="btn primary" href="#install">Install</a>
-      <a class="btn" href="https://github.com/moiam/session-groups">View on GitHub</a>
-    </div>
+<a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow dark:focus:bg-slate-900">Skip to content</a>
 
-    <figure class="shot">
-      <img src="../plugin/screenshots/list.png" alt="The /groups list in Claude Code: the Bug fixes group in red and the Backend group in blue, each with its chats, branch and last activity." width="1766" height="928">
-      <figcaption>The <code>/groups</code> list, opened above the prompt. Chats are sample data.</figcaption>
-    </figure>
+<!-- Top bar -->
+<header class="sticky top-0 z-40 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
+    <a href="#top" class="flex items-center gap-2.5 font-semibold tracking-tight">
+      <img src="data:image/png;base64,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" alt="" width="27" height="32" class="h-8">
+      Session Groups
+    </a>
+    <nav class="hidden items-center gap-6 text-sm text-slate-600 md:flex dark:text-slate-400" aria-label="Main">
+      <a href="#features" class="hover:text-slate-900 dark:hover:text-white">Features</a>
+      <a href="#how" class="hover:text-slate-900 dark:hover:text-white">How it works</a>
+      <a href="#install" class="hover:text-slate-900 dark:hover:text-white">Install</a>
+      <a href="#privacy" class="hover:text-slate-900 dark:hover:text-white">Privacy</a>
+      <a href="#faq" class="hover:text-slate-900 dark:hover:text-white">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-2">
+      <button type="button" id="theme-toggle" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800" aria-label="Switch between light and dark mode" title="Light / dark">
+        <svg class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="block h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a href="https://github.com/moiam/session-groups" target="_blank" rel="noopener noreferrer" class="paint-hover ico inline-flex h-9 items-center rounded-lg bg-slate-900 px-3.5 text-sm font-medium text-white dark:bg-white dark:text-slate-900"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </div>
   </div>
 </header>
 
-<section id="what">
-  <div class="wrap">
-    <h2>What it does</h2>
-    <p class="muted">A plugin for Claude Code in the terminal. It sorts your chats into groups and gives you one list to find them.</p>
-    <div class="grid">
-      <div class="card">
-        <h3><span class="dot" style="background: var(--red)"></span>Groups fill themselves</h3>
-        <p>Rules match the project folder, the git branch or the chat's title. They apply to your past chats too.</p>
-      </div>
-      <div class="card">
-        <h3><span class="dot" style="background: var(--yellow)"></span>Or put a chat in a group by hand</h3>
-        <p>Whatever the rules say, any chat can go in a group with one command, or from the list.</p>
-      </div>
-      <div class="card">
-        <h3><span class="dot" style="background: var(--green)"></span>Groups across all projects</h3>
-        <p>Gather every bug fix, whatever the repository. Each group gets a color from Claude Code's palette.</p>
-      </div>
-      <div class="card">
-        <h3><span class="dot" style="background: var(--blue)"></span>One list, from the keyboard</h3>
-        <p>Open and close groups, type to search, press Enter to resume. <code>/groups back</code> returns you to the chat you left.</p>
+<main id="main">
+
+<!-- Hero -->
+<section id="top" class="relative overflow-hidden">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 -top-40 h-[32rem] bg-[radial-gradient(60%_60%_at_50%_0%,rgba(0,122,255,0.16),transparent)] dark:bg-[radial-gradient(60%_60%_at_50%_0%,rgba(0,122,255,0.28),transparent)]"></div>
+  <div class="relative mx-auto max-w-6xl px-5 pb-16 pt-16 md:pt-24">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-3 py-1 text-xs font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-300">
+        <span class="flex gap-0.5" aria-hidden="true"><span class="h-2 w-2 rounded-full bg-[#ff3b30]"></span><span class="h-2 w-2 rounded-full bg-[#ffd60a]"></span><span class="h-2 w-2 rounded-full bg-[#34c759]"></span><span class="h-2 w-2 rounded-full bg-[#007aff]"></span></span>
+        For Claude Code in the terminal
+      </p>
+      <h1 class="mt-6 text-4xl font-semibold tracking-tight text-balance sm:text-5xl md:text-6xl">
+        Your chats, <span class="bg-gradient-to-r from-[#ff3b30] via-[#ffd60a] to-[#34c759] bg-clip-text text-transparent">in order</span><span class="text-[#007aff]">.</span>
+      </h1>
+      <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-slate-600 dark:text-slate-400">
+        Session Groups sorts your Claude Code chats into named, color-coded groups. Then one keyboard-driven list above the prompt finds any of them, and Enter brings it back.
+      </p>
+      <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href="#install" class="paint-hover ico inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 font-medium text-white shadow-sm dark:bg-white dark:text-slate-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install from source</a>
+        <a href="#how" class="ico inline-flex h-11 items-center rounded-xl border border-slate-200 px-5 font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>See it in action</a>
       </div>
     </div>
+
+    <!-- Window frame with the real screen -->
+    <figure class="mx-auto mt-14 max-w-5xl">
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-2xl shadow-slate-900/10 ring-1 ring-black/5 dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/40">
+        <div class="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
+          <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span><span class="h-3 w-3 rounded-full bg-[#febc2e]"></span><span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
+          <span class="ml-3 text-xs text-slate-500">claude · /groups</span>
+        </div>
+        <img src="../plugin/screenshots/list.png" alt="The /groups list: the Bug fixes group in red and the Backend group in blue, each with its chats, branch and last activity." width="1766" height="928" class="block w-full">
+      </div>
+      <figcaption class="mt-3 text-center text-sm text-slate-500">The <code class="rounded bg-slate-100 px-1 py-0.5 text-[0.85em] dark:bg-slate-800">/groups</code> list above the prompt. Chats are sample data.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="look">
-  <div class="wrap">
-    <h2>How it looks</h2>
-    <p class="muted">Screens from a sandbox with made-up projects and titles.</p>
-    <div class="shots two">
-      <figure class="shot" style="margin-top:0">
-        <img src="../plugin/screenshots/commands.png" alt="Typing /groups commands in Claude Code to create two groups and their rules." width="1766" height="524">
-        <figcaption>Create groups and rules with commands.</figcaption>
-      </figure>
-      <figure class="shot" style="margin-top:0">
-        <img src="../plugin/screenshots/search.png" alt="The /groups list filtered by the word fix, showing only the matching chats." width="1766" height="640">
-        <figcaption>Type to search titles, groups, folders and branches.</figcaption>
-      </figure>
-      <figure class="shot" style="margin-top:0">
-        <img src="../plugin/screenshots/group-picker.png" alt="The group picker, used to put one chat in a group by hand." width="1766" height="712">
-        <figcaption>Put one chat in a group by hand.</figcaption>
-      </figure>
-      <figure class="shot" style="margin-top:0">
-        <img src="../plugin/screenshots/actions-bar.png" alt="The actions bar at the foot of the list, offering the actions for the chat under the cursor." width="1766" height="928">
-        <figcaption>Space shows the actions for where the cursor is.</figcaption>
-      </figure>
+<!-- Group colors: pick one of /color's nine colors (SPEC R-CLR-1, F-62) -->
+<section id="colors" aria-labelledby="colors-title" class="pal-section scroll-mt-20 border-y border-slate-200/70 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/50">
+  <div class="pal-grid mx-auto max-w-6xl px-5">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">Colors</p>
+      <h2 id="colors-title" class="pal-title mt-2 font-semibold tracking-tight">Your groups, your colors.</h2>
+      <p class="mt-4 text-lg leading-relaxed text-slate-600 dark:text-slate-400">Give each group any of the nine colors of Claude Code's <code class="text-[0.85em]">/color</code>, and change it whenever you like. The color marks the group and every chat in it.</p>
+      <div class="pal-swatches" role="group" aria-label="Try a color">
+        <button type="button" class="pal-swatch" data-color="default" style="--c:#9ca3af" aria-label="default" title="default"></button>
+        <button type="button" class="pal-swatch" data-color="blue" style="--c:#007aff" aria-label="blue" title="blue"></button>
+        <button type="button" class="pal-swatch" data-color="orange" style="--c:#d97757" aria-label="orange" title="orange"></button>
+        <button type="button" class="pal-swatch" data-color="green" style="--c:#34c759" aria-label="green" title="green"></button>
+        <button type="button" class="pal-swatch" data-color="pink" style="--c:#f472b6" aria-label="pink" title="pink"></button>
+        <button type="button" class="pal-swatch" data-color="cyan" style="--c:#22d3ee" aria-label="cyan" title="cyan"></button>
+        <button type="button" class="pal-swatch" data-color="yellow" style="--c:#ffd60a" aria-label="yellow" title="yellow"></button>
+        <button type="button" class="pal-swatch" data-color="purple" style="--c:#af52de" aria-label="purple" title="purple"></button>
+        <button type="button" class="pal-swatch" data-color="red" style="--c:#ff3b30" aria-label="red" title="red"></button>
+      </div>
+      <pre class="pal-cmd font-mono"><code>/groups color Backend <span id="pal-name">blue</span></code></pre>
     </div>
+    <figure>
+      <div class="term-window">
+        <div class="term-bar"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><em>claude · /groups</em></div>
+        <div class="pal-term font-mono" id="pal-term" style="--c:#007aff" aria-hidden="true"><span class="pal-dim">  ▾ </span><span class="pal-c">● </span><b class="pal-c pal-name">Backend</b><span class="pal-dim">  4</span>
+<span class="pal-c">  ▎ </span><span class="pal-dim">1 </span>  Fix login timeout<span class="pal-dim"> · main · 2m ago</span>
+<span class="pal-c">  ▎ </span><span class="pal-dim">2 </span>  Add rate limiter<span class="pal-dim"> · feat/limits · 1h ago</span>
+<span class="pal-c">  ▎ </span><span class="pal-dim">3 </span>  Upgrade the database driver<span class="pal-dim"> · main · 3h ago</span>
+<span class="pal-c">  ▎ </span><span class="pal-dim">4 </span>  Cache user lookups<span class="pal-dim"> · perf/cache · 5h ago</span>
+
+<span class="pal-dim">  ▸ </span><span style="color:#ff3b30">● </span><b style="color:#ff3b30">Bug fixes</b><span class="pal-dim">  6</span>
+
+<span class="pal-dim">  ▸ </span><span style="color:#af52de">● </span><b style="color:#af52de">Docs</b><span class="pal-dim">  3</span>
+
+<span class="pal-dim">  ▸   Ungrouped  2</span></div>
+      </div>
+      <figcaption class="mt-3 text-sm text-slate-500">Illustration of the <code class="text-[0.85em]">/groups</code> list. The exact shades follow your terminal's theme.</figcaption>
+    </figure>
   </div>
 </section>
 
-<section id="install">
-  <div class="wrap">
-    <h2>Install</h2>
-    <p class="muted">The plugin is not in the directory yet, so install it from source. It needs nothing else: no account, no other software.</p>
-    <ol class="steps">
-      <li>
-        <h3>Clone the repository</h3>
-        <pre><code>git clone https://github.com/moiam/session-groups.git</code></pre>
+<!-- Features -->
+<section id="features" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <div class="max-w-2xl">
+    <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">What it does</p>
+    <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Groups that fill themselves, and one list to find everything.</h2>
+  </div>
+  <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <article class="rounded-2xl border border-slate-200 p-6 dark:border-slate-800">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ff3b30]/10 text-[#ff3b30]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg></span>
+      <h3 class="mt-5 font-semibold">Rules sort your chats</h3>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Match the project folder, the git branch or the chat's title. Rules also apply to your past chats.</p>
+    </article>
+    <article class="rounded-2xl border border-slate-200 p-6 dark:border-slate-800">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ffd60a]/15 text-[#b38600] dark:text-[#ffd60a]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+      <h3 class="mt-5 font-semibold">Or place a chat by hand</h3>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Whatever the rules say, put any chat in a group with one command, or from the list.</p>
+    </article>
+    <article class="rounded-2xl border border-slate-200 p-6 dark:border-slate-800">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#34c759]/10 text-[#248a3d] dark:text-[#34c759]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+      <h3 class="mt-5 font-semibold">Groups across projects</h3>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Gather every bug fix, whatever the repository, and see it all in one place.</p>
+    </article>
+    <article class="rounded-2xl border border-slate-200 p-6 dark:border-slate-800">
+      <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#007aff]/10 text-[#007aff]"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+      <h3 class="mt-5 font-semibold">Keyboard-first list</h3>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Open groups, type to search, press Enter to resume. <code class="text-[0.85em]">/groups back</code> returns you to the chat you left.</p>
+    </article>
+  </div>
+</section>
+
+<!-- How it works: three commands, each with what it gives back (SPEC §4.6, R-RULE-1, R-RULE-2, R-RULE-5, R-PNL-2 to R-PNL-9) -->
+<section id="how" aria-labelledby="how-title" class="scroll-mt-20 border-y border-slate-200/70 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="mx-auto max-w-6xl px-5 py-20 md:py-28">
+    <div class="max-w-2xl">
+      <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">How it works</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Set it up once. Then it sorts itself.</h2>
+      <p class="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">Three commands, typed at Claude Code's prompt. After that, new chats land in their group on their own.</p>
+    </div>
+
+    <ol class="how-steps">
+      <li class="how-step">
+        <div>
+          <span class="how-num">1</span>
+          <h3 class="how-h">Create a group</h3>
+          <p class="how-p">Give it a name and a color. It starts empty.</p>
+          <div class="cmd-anno font-mono"><span>/groups new</span><span class="tok" style="--u:#34c759" data-l="name">Backend</span><span class="tok" style="--u:#007aff" data-l="color">blue</span></div>
+        </div>
+        <div class="term-window">
+          <div class="term-bar"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><em>claude</em></div>
+          <div class="term font-mono"><div><span class="t-dim">❯</span> /groups new Backend blue</div><div class="t-wrap"><span class="t-dim">  ⎿ </span><span class="t-dim">session-groups:</span> Created «Backend» (blue). Add a rule: /groups rule Backend folder ~/work/*, or put this chat in it: /groups add Backend</div></div>
+        </div>
       </li>
-      <li>
-        <h3>Start Claude Code with the plugin folder</h3>
-        <pre><code>claude --plugin-dir session-groups/plugin</code></pre>
+
+      <li class="how-step">
+        <div>
+          <span class="how-num">2</span>
+          <h3 class="how-h">Say which chats belong there</h3>
+          <p class="how-p">A rule matches a chat's folder, git branch or title, and <code>*</code> stands for anything. The chats you already had join too.</p>
+          <div class="cmd-anno font-mono"><span>/groups rule</span><span class="tok" style="--u:#34c759" data-l="group">Backend</span><span class="tok" style="--u:#ffd60a" data-l="type">folder</span><span class="tok" style="--u:#f472b6" data-l="pattern">~/projects/api*</span></div>
+        </div>
+        <div class="match" aria-label="Which chats the rule puts in Backend">
+          <div class="match-head">Rule <code>folder ~/projects/api*</code></div>
+          <div class="match-row is-in"><div><b>Add rate limiting to the public API</b><span class="match-folder">~/projects/api</span></div><span class="match-to"><i style="background:#007aff"></i>Backend</span></div>
+          <div class="match-row is-in"><div><b>Full-text search for products</b><span class="match-folder">~/projects/api</span></div><span class="match-to"><i style="background:#007aff"></i>Backend</span></div>
+          <div class="match-row is-in"><div><b>Speed up the orders query</b><span class="match-folder">~/projects/api-v2</span><span class="match-old">from before the rule</span></div><span class="match-to"><i style="background:#007aff"></i>Backend</span></div>
+          <div class="match-row"><div><b>Redesign the checkout page</b><span class="match-folder">~/projects/web</span></div><span class="match-to is-out">Ungrouped</span></div>
+        </div>
       </li>
-      <li>
-        <h3>Open the list</h3>
-        <p class="muted">Type <code>/groups</code> at the prompt. Then try a first group:</p>
-        <pre><code>/groups new Backend blue
-/groups rule Backend folder ~/projects/api*</code></pre>
+
+      <li class="how-step">
+        <div>
+          <span class="how-num">3</span>
+          <h3 class="how-h">Open the list, go back to any chat</h3>
+          <p class="how-p"><code>/groups</code> shows every chat, by group, above the prompt. Type to search, press Enter to resume.</p>
+          <ol class="legend">
+            <li><i>1</i>Type to search titles, groups, folders and branches.</li>
+            <li><i>2</i><span class="t-acc">◆</span> is the chat you are in.</li>
+            <li><i>3</i>Enter resumes the chat under the cursor <span class="t-selc">❯</span>.</li>
+            <li><i>4</i><span>↗</span> is a chat from another folder: Enter shows the command to open it there.</li>
+          </ol>
+        </div>
+        <div class="term-window">
+          <div class="term-bar"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><em>claude · /groups</em></div>
+          <div class="term font-mono" aria-hidden="true"><div><b>Session Groups</b><span class="t-dim"> · ~/projects/api · </span><span class="t-acc">◆ </span>Untitled</div><div class="t-dim">↑↓ move · Enter open/resume · ←→ fold · type to search · Esc hide …</div><div class="t-search"><span class="t-dim">⌕ </span><span class="t-caret"></span><span class="t-dim"> Type to search titles, groups, folders and branches</span><i class="t-n">1</i></div><div> </div><div><span class="t-dim">  ▸ </span><span style="color:#ff3b30">● </span><b style="color:#ff3b30">Bug fixes</b><span class="t-dim">  4</span></div><div> </div><div><span class="t-dim">  ▾ </span><span style="color:#007aff">● </span><b style="color:#007aff">Backend</b><span class="t-dim">  4</span></div><div><span style="color:#007aff">  ▎ </span><span class="t-dim">1 </span><span class="t-acc">◆ </span>Untitled<span class="t-dim"> · now</span><i class="t-n">2</i></div><div><span class="t-selc t-b">❯ </span><span style="color:#007aff">▎ </span><span class="t-dim">2 </span>  <span class="t-selc">Add rate limiting to the public API</span><span class="t-dim"> · main · 18m ago</span><i class="t-n">3</i></div><div><span style="color:#007aff">  ▎ </span><span class="t-dim">3 </span>  Full-text search for products<span class="t-dim"> · feat/search · 1h ago</span></div><div><span style="color:#007aff">  ▎ </span><span class="t-dim">4 </span>↗ Speed up the orders query<span class="t-dim"> · main · 1d ago</span><i class="t-n">4</i></div><div> </div><div class="t-dim">  ▸   Ungrouped  2</div></div>
+        </div>
       </li>
     </ol>
-    <p class="reqs">Requires Claude Code in a terminal. Tested on Claude Code 2.1.339 on macOS. Native Windows is not supported. Session Groups adds nothing to Claude in the browser, the desktop or mobile apps.</p>
   </div>
 </section>
 
-<section id="privacy" class="privacy">
-  <div class="wrap">
-    <h2>Privacy</h2>
-    <p>Session Groups runs entirely on your machine.</p>
-    <ul>
-      <li><strong>It reads metadata only</strong> from Claude Code's local session files: session ID, folder, git branch, title and last-modified time. It never reads what you or Claude wrote.</li>
-      <li><strong>It stores only</strong> your group names, colors, rules, the chats you assigned by hand and the last chat you left, in Claude Code's storage for this plugin.</li>
-      <li><strong>It never changes</strong> your chats or their titles.</li>
-      <li><strong>It makes no network requests.</strong> No account, no telemetry.</li>
-    </ul>
-    <p class="muted">The full statement is in the <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data">plugin README</a>.</p>
+<!-- In the list: Space, X and the group picker (SPEC R-PNL-12 to R-PNL-15, R-RULE-8) -->
+<section id="list" aria-labelledby="list-title" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20 md:py-28">
+  <div class="max-w-2xl">
+    <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">In the list</p>
+    <h2 id="list-title" class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Move a chat without leaving the list.</h2>
+    <p class="mt-3 text-lg leading-relaxed text-slate-600 dark:text-slate-400">Whatever the rules say, you can put any chat in a group by hand. Two keys.</p>
+  </div>
+  <div class="list-frames">
+    <figure>
+      <figcaption class="frame-cap"><kbd>Space</kbd> shows what you can do with the chat under the cursor</figcaption>
+      <div class="term-window">
+        <div class="term-bar"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><em>claude · /groups</em></div>
+        <div class="term font-mono" aria-hidden="true"><div><span class="t-dim">  ▾ </span><span style="color:#007aff">● </span><b style="color:#007aff">Backend</b><span class="t-dim">  4</span></div><div><span style="color:#007aff">  ▎ </span><span class="t-dim">1 </span><span class="t-acc">◆ </span>Untitled<span class="t-dim"> · now</span></div><div><span class="t-selc t-b">❯ </span><span style="color:#007aff">▎ </span><span class="t-dim">2 </span>  <span class="t-selc">Add rate limiting to the public API</span><span class="t-dim"> · main · 18m ago</span></div><div><span style="color:#007aff">  ▎ </span><span class="t-dim">3 </span>  Full-text search for products<span class="t-dim"> · feat/search · 1h ago</span></div><div> </div><div><span class="t-dim">┄ Space · </span><b class="t-acc">M</b> mark  <b class="t-acc">X</b> group  <b class="t-acc">N</b> new group  <b class="t-acc">Space</b><span class="t-dim"> or </span><b class="t-acc">Esc</b> hide</div></div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption class="frame-cap"><kbd>X</kbd> opens the groups: pick one with Enter or its number</figcaption>
+      <div class="term-window">
+        <div class="term-bar"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span><em>claude · /groups</em></div>
+        <div class="term font-mono" aria-hidden="true"><div class="t-dim">↑↓ move · Enter or 1–9 put it there · Esc cancel</div><div> </div><div><b>Put «Add rate limiting to the public API» in a group, by hand:</b></div><div><span class="t-dim">  1 </span><span style="color:#ff3b30">● Bug fixes</span></div><div><span class="t-selc t-b">❯ </span><span class="t-dim">2 </span><b style="color:#007aff">● Backend</b></div><div><span class="t-dim">  3 </span><span style="color:#34c759">● Frontend</span></div><div><span class="t-dim">  4 </span><span style="color:#22d3ee">● Mobile</span></div><div><span class="t-dim">  5 </span>+ New group…</div></div>
+      </div>
+    </figure>
+  </div>
+  <div class="list-notes">
+    <div><h3>Several at once</h3><p>Mark chats with <kbd>M</kbd> or <kbd>Shift</kbd> <kbd>↑</kbd><kbd>↓</kbd>, then <kbd>X</kbd> moves them together.</p></div>
+    <div><h3>On a group's header</h3><p><kbd>Space</kbd> offers <kbd>C</kbd> color, <kbd>R</kbd> rename and <kbd>D</kbd> delete. Deleting a group never deletes its chats.</p></div>
+    <div><h3>Back to the rules</h3><p>A chat you place by hand stays there. <code>/groups unassign</code> hands it back to the rules.</p></div>
   </div>
 </section>
 
-<section id="links">
-  <div class="wrap">
-    <h2>Read more</h2>
-    <div class="palette" aria-hidden="true">
-      <span style="background: var(--red)"></span>
-      <span style="background: var(--yellow)"></span>
-      <span style="background: var(--green)"></span>
-      <span style="background: var(--blue)"></span>
+
+<!-- Install -->
+<section id="install" class="scroll-mt-20 border-t border-slate-200/70 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="mx-auto max-w-6xl px-5 py-20">
+    <div class="grid gap-12 lg:grid-cols-5">
+      <div class="lg:col-span-2">
+        <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">Install</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Two commands, from source.</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">The plugin is not in Anthropic's directory yet, so install it from the repository. You need nothing else: no account, no other software.</p>
+        <ul class="mt-6 space-y-2 text-sm text-slate-600 dark:text-slate-400">
+          <li class="flex gap-2"><span class="text-[#34c759]">✓</span> Claude Code in a terminal</li>
+          <li class="flex gap-2"><span class="text-[#34c759]">✓</span> Tested on Claude Code 2.1.339, macOS</li>
+          <li class="flex gap-2"><span class="text-[#ff3b30]">✕</span> Native Windows, the browser, desktop and mobile apps</li>
+        </ul>
+      </div>
+      <div class="space-y-5 lg:col-span-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">1</span>Clone the repository</span>
+          </div>
+          <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-900 py-2.5 pl-4 pr-2 text-sm text-slate-100">
+            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-clone">git clone https://github.com/moiam/session-groups.git</code>
+            <button type="button" data-copy="cmd-clone" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
+          <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">2</span>Start Claude Code with the plugin</span>
+          <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-900 py-2.5 pl-4 pr-2 text-sm text-slate-100">
+            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-run">claude --plugin-dir session-groups/plugin</code>
+            <button type="button" data-copy="cmd-run" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
+          </div>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">Then type <code class="rounded bg-slate-100 px-1 py-0.5 text-[0.85em] dark:bg-slate-800">/groups</code> at the prompt.</p>
+        </div>
+      </div>
     </div>
-    <p>Source, issues and the full documentation are on GitHub.</p>
-    <p>
-      <a href="https://github.com/moiam/session-groups">Repository</a> ·
-      <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md">Plugin README</a> ·
-      <a href="https://github.com/moiam/session-groups/issues">Report a problem</a>
-    </p>
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <ul>
-      <li><a href="https://github.com/moiam/session-groups">GitHub</a></li>
-      <li><a href="https://github.com/moiam/session-groups/blob/main/LICENSE">MIT license</a></li>
-      <li><a href="https://github.com/moiam/session-groups/blob/main/AUTHORS.md">Authors and AI assistance</a></li>
-    </ul>
-    <p>Session Groups is an independent project and is not made or endorsed by Anthropic.</p>
+<!-- Privacy -->
+<section id="privacy" class="mx-auto max-w-6xl scroll-mt-20 px-5 py-20">
+  <div class="grid gap-12 lg:grid-cols-2">
+    <div>
+      <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">Privacy</p>
+      <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Runs entirely on your machine.</h2>
+      <p class="mt-4 text-slate-600 dark:text-slate-400">It reads the metadata of your chats and never what you or Claude wrote. Nothing leaves your computer.</p>
+      <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data" target="_blank" rel="noopener noreferrer" class="ico mt-6 inline-flex items-center font-medium text-[#007aff] hover:underline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Read the full privacy statement<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a>
+    </div>
+    <dl class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+        <dt class="font-semibold">Reads</dt>
+        <dd class="mt-1 text-sm text-slate-600 dark:text-slate-400">Session ID, folder, git branch, title and last-modified time.</dd>
+      </div>
+      <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+        <dt class="font-semibold">Never reads</dt>
+        <dd class="mt-1 text-sm text-slate-600 dark:text-slate-400">Message text, tool input or output, attachments.</dd>
+      </div>
+      <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+        <dt class="font-semibold">Stores</dt>
+        <dd class="mt-1 text-sm text-slate-600 dark:text-slate-400">Your group names, colors, rules and hand assignments, in the plugin's storage.</dd>
+      </div>
+      <div class="rounded-2xl border border-slate-200 p-5 dark:border-slate-800">
+        <dt class="font-semibold">Sends</dt>
+        <dd class="mt-1 text-sm text-slate-600 dark:text-slate-400">Nothing. No network, no account, no telemetry.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="scroll-mt-20 border-t border-slate-200/70 bg-slate-50 dark:border-slate-800 dark:bg-slate-900/40">
+  <div class="mx-auto max-w-3xl px-5 py-20">
+    <h2 class="text-3xl font-semibold tracking-tight md:text-4xl">Questions</h2>
+    <div class="mt-10 divide-y divide-slate-200 dark:divide-slate-800">
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-medium">Does it change my chats or their titles?<span class="ml-4 text-slate-400 transition group-open:rotate-45">+</span></summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">No. It only reads them. Groups, rules and hand assignments are stored by the plugin, never in your sessions.</p>
+      </details>
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-medium">Can I resume a chat from another project?<span class="ml-4 text-slate-400 transition group-open:rotate-45">+</span></summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Enter resumes chats of the current project. For a chat in another folder, the list shows the command that resumes it there.</p>
+      </details>
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-medium">Does it work in the Claude desktop or web app?<span class="ml-4 text-slate-400 transition group-open:rotate-45">+</span></summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">No. It works in Claude Code in the terminal only.</p>
+      </details>
+      <details class="group py-5">
+        <summary class="flex cursor-pointer list-none items-center justify-between font-medium">Is it in Anthropic's plugin directory?<span class="ml-4 text-slate-400 transition group-open:rotate-45">+</span></summary>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Not yet. Install from source in the meantime. The listing will appear here when it is live.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="border-t border-slate-200 dark:border-slate-800">
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 text-sm text-slate-600 md:flex-row md:items-center md:justify-between dark:text-slate-400">
+    <div class="flex items-center gap-2.5">
+      <img src="data:image/png;base64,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" alt="" width="20" height="24" class="h-6">
+      <span>Session Groups · MIT license · Independent project, not made or endorsed by Anthropic.</span>
+    </div>
+    <nav class="flex flex-wrap gap-5" aria-label="Footer">
+      <a href="https://github.com/moiam/session-groups" target="_blank" rel="noopener noreferrer" class="ico ico-sm hover:text-slate-900 dark:hover:text-white"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+      <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md" target="_blank" rel="noopener noreferrer" class="ico ico-sm hover:text-slate-900 dark:hover:text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>README</a>
+      <a href="https://github.com/moiam/session-groups/issues" target="_blank" rel="noopener noreferrer" class="ico ico-sm hover:text-slate-900 dark:hover:text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>Report a problem</a>
+      <a href="https://github.com/moiam/session-groups/blob/main/AUTHORS.md" target="_blank" rel="noopener noreferrer" class="ico ico-sm hover:text-slate-900 dark:hover:text-white"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Authors</a>
+    </nav>
   </div>
 </footer>
+
+<script>
+  // Theme toggle: remembers the choice; without one, follows the system.
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    btn.addEventListener('click', function () {
+      var dark = !root.classList.contains('dark');
+      root.classList.toggle('dark', dark);
+      try { localStorage.setItem('sg-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    });
+    // Copy buttons for the install commands.
+    document.querySelectorAll('button.copy').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var text = document.getElementById(b.getAttribute('data-copy')).textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(text);
+        var label = b.querySelector('.copy-label'), icon = b.querySelector('.copy-icon'), done = b.querySelector('.copy-done');
+        label.textContent = 'Copied'; icon.setAttribute('hidden', ''); done.removeAttribute('hidden');
+        setTimeout(function () { label.textContent = 'Copy'; done.setAttribute('hidden', ''); icon.removeAttribute('hidden'); }, 1400);
+      });
+    });
+    // FAQ: animate each answer's height when it opens or closes.
+    var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('#faq details').forEach(function (d) {
+      var s = d.querySelector('summary'), answer = d.querySelector('summary + *'), anim = null;
+      s.addEventListener('click', function (e) {
+        if (calm.matches || !d.animate) return;
+        e.preventDefault();
+        var opening = !d.open || d.classList.contains('is-closing');
+        var from = d.offsetHeight;
+        if (anim) anim.cancel();
+        d.open = false; var closedH = d.offsetHeight;
+        d.open = true; var openH = d.offsetHeight;
+        d.classList.toggle('is-closing', !opening);
+        d.style.overflow = 'hidden';
+        anim = d.animate({ height: [from + 'px', (opening ? openH : closedH) + 'px'] }, { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        if (answer) answer.animate({ opacity: opening ? [0, 1] : [1, 0], transform: opening ? ['translateY(-4px)', 'none'] : ['none', 'translateY(-4px)'] }, { duration: 320, easing: 'ease', fill: 'forwards' });
+        anim.onfinish = function () {
+          anim = null; d.style.overflow = '';
+          if (d.classList.contains('is-closing')) { d.classList.remove('is-closing'); d.open = false; }
+          if (answer) answer.getAnimations().forEach(function (a) { a.cancel(); });
+        };
+      });
+    });
+    // Group colors: a swatch recolors the sample group. Until one is picked,
+    // the colors take turns, unless the system asks for less motion.
+    var term = document.getElementById('pal-term');
+    var cmdName = document.getElementById('pal-name');
+    var swatches = Array.prototype.slice.call(document.querySelectorAll('.pal-swatch'));
+    var current = 1, timer = null;
+    function pick(i) {
+      current = i;
+      var s = swatches[i], c = s.style.getPropertyValue('--c');
+      term.style.setProperty('--c', c);
+      term.classList.toggle('is-default', s.getAttribute('data-color') === 'default');
+      cmdName.parentNode.parentNode.style.setProperty('--c', c);
+      cmdName.textContent = s.getAttribute('data-color');
+      swatches.forEach(function (x, j) { x.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+    }
+    swatches.forEach(function (s, i) {
+      s.addEventListener('click', function () { if (timer) { clearInterval(timer); timer = null; } pick(i); });
+    });
+    pick(current);
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      timer = setInterval(function () { pick((current + 1) % swatches.length); }, 1800);
+    }
+  })();
+</script>
 </body>
 </html>
