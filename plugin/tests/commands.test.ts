@@ -167,3 +167,20 @@ test('R-RULE-9: adding a rule the group already has is a one-line error naming i
   expect(oneLineWithExample(text)).toBe(true)
   expect(await p.run('rules')).toBe('«Proyectos personales»: 1. branch main  2. name *Kotar*')
 })
+
+test('examples quote a group name with spaces wherever they name it (S-9 review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  await p.run('new "Mobile app"')
+  await p.run('new Web')
+  expect(await p.run('move "Mobile app" up')).toContain('Example: /groups move "Mobile app" down')
+  expect(await p.run('move Web down')).toContain('Example: /groups move Web up')
+  expect(await p.run('unrule "Mobile app" 3')).toContain('see /groups rules "Mobile app"')
+})
+
+test('the /groups description names every subcommand its hint offers (S-9 review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree })
+  const spec = p.registered.find((c) => c.name === 'groups')
+  const offered = (spec?.argumentHint ?? '').replace(/[[\]]/g, '').split('|')
+  expect(offered.length).toBeGreaterThan(5)
+  for (const sub of offered) expect(spec?.description ?? '').toMatch(new RegExp(`\\b${sub}\\b`))
+})

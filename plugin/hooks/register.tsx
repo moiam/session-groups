@@ -13,7 +13,7 @@ async function registerCommand($: EngineInterface): Promise<void> {
   try {
     await $.command.register({
       name: 'groups',
-      description: 'Your chats in color-coded groups: search and resume any of them. Subcommands: new, rule, rules, add, unassign, back, color, rename, move, delete',
+      description: 'Your chats in color-coded groups: search and resume any of them. Subcommands: new, rule, rules, unrule, add, unassign, back, color, rename, move, delete',
       argumentHint: '[new|rule|rules|unrule|add|unassign|back|color|rename|move|delete]',
       isTerminalOnly: true,
     })

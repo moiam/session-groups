@@ -7,6 +7,7 @@
 
 import { expect, test } from 'claude-code/testing'
 
+import { refusedText } from '../hooks/ui/list'
 import { oneAtATime } from '../hooks/ui/once'
 
 import { layout, plainLines, TERMINAL_COLOR, EMOJI_MARKER } from '../hooks/ui/lines'
@@ -669,6 +670,11 @@ test('R-PNL-6: an action the list starts runs once, even if its key comes again 
   expect(actions.isBusy()).toBe(false)
   expect(await actions.run(async () => { runs += 1 })).toBe(true)
   expect(runs).toBe(2)
+})
+
+test('D-45: a taken name while renaming says to choose another, not to pick one above (S-9 review)', () => {
+  expect(refusedText('name-taken', 'B', 'create')).toBe('There is already a group called «B»: pick it above, or type another name.')
+  expect(refusedText('name-taken', 'B', 'rename')).toBe('There is already a group called «B»: type another name.')
 })
 
 test('R-PNL-1: /groups alone opens the list in the band, with no text in the transcript', async ($, on) => {

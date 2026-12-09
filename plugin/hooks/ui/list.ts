@@ -113,13 +113,13 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   $.ui.toast(resumedText(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}.`, from, !('error' in saved)))
 }
 
-/** What the picker says when a store change was refused (D-42). */
-function refusedText(error: string, name?: string): string {
+/** What the picker or a rename from the list says when a store change was refused (D-42, D-45). */
+export function refusedText(error: string, name: string | undefined, context: 'create' | 'rename'): string {
   switch (error) {
     case 'no-such-group':
       return 'That group was deleted in another chat meanwhile; nothing was changed.'
     case 'name-taken':
-      return `There is already a group called ${quote(name ?? '')}: pick it above, or type another name.`
+      return context === 'create' ? `There is already a group called ${quote(name ?? '')}: pick it above, or type another name.` : `There is already a group called ${quote(name ?? '')}: type another name.`
     case 'name-too-long':
       return `Group names are at most ${MAX_NAME_LENGTH} characters.`
     case 'name-bad-character':
@@ -145,7 +145,7 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
     // Naming stays open on a name it refused, to fix it; anything else closes
     // the picker, and the box gets the search back (S-9 review).
     const keepNaming = 'name' in target && result.error.startsWith('name-')
-    const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined) })
+    const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined, 'create') })
     show($, refused.state)
     if (refused.fill !== undefined) await fillBox($, refused.fill)
 
@@ -166,7 +166,7 @@ async function editFromList($: EngineInterface, change: { kind: 'recolor'; group
   const edit = open.state.groupEdit
   if ('error' in result) {
     const keep = change.kind === 'rename' && result.error.startsWith('name-')
-    const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined) })
+    const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined, 'rename') })
     show($, refused.state)
     if (refused.fill !== undefined) await fillBox($, refused.fill)
 
