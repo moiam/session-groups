@@ -563,6 +563,16 @@ test('R-PNL-9, D-45: while the prompt box holds a group name, the search field d
   expect(caretsInSearch({ ...initialState(d), search: 'api', caret: 3 })).toBe(1)
 })
 
+test('R-PNL-4: Enter on a group header while searching changes nothing, so the groups open before the search stay so (S-9 review)', () => {
+  const d = data()
+  const searching = { ...withSearch(d, initialState(d), 'a', 1), cursor: 'group:g1' }
+  expect(reduceKey(d, searching, { key: 'return' }, BAND)).toEqual({ kind: 'state', state: searching })
+  // With the search empty, Enter still opens or closes it.
+  const plain = { ...initialState(d), cursor: 'group:g1' }
+  const out = reduceKey(d, plain, { key: 'return' }, BAND)
+  expect(out.kind === 'state' && out.state.expanded).not.toEqual(plain.expanded)
+})
+
 // --- S-9 review (P4) ------------------------------------------------------------
 
 test('S-9 review: a store refusal that closes the new-group name or a rename gives the prompt box its search back; a refused name stays open', () => {

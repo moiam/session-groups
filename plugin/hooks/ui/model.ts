@@ -450,7 +450,8 @@ export function pageSize(band: Band): number {
 
 function activate(state: ListState, item: Item | undefined): KeyOutcome {
   if (!item) return { kind: 'state', state }
-  if (item.kind === 'group') return { kind: 'state', state: toggle(state, item) }
+  // While searching every group is drawn open, so a toggle would only show once the search is cleared (S-9 review).
+  if (item.kind === 'group') return { kind: 'state', state: state.search === '' ? toggle(state, item) : state }
   if (item.kind === 'back') return { kind: 'resume', id: item.sessionId, session: item.session }
 
   return { kind: 'resume', id: item.session.id, session: item.session }
