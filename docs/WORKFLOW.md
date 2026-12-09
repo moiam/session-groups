@@ -56,7 +56,7 @@ brief ready → in progress → exit criteria met → audit entry (Pending) → 
 - Commit messages: imperative summary line, a body explaining *why*, the phase in brackets: `[P3] Add first-match rule evaluation`.
 - Commit template: `git config commit.template .gitmessage`.
 - Authorship and trailers: [AUTHORS.md](../AUTHORS.md).
-- Tags: `v<version>` at release, created with `claude plugin tag` (P5).
+- Tags: `session-groups--v<version>` at release, created with `claude plugin tag`, which names them so (F-118), signed by `tag.gpgSign` (D-34).
 
 ## Handoff between chats
 
