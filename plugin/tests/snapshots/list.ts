@@ -491,7 +491,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "naming a new group (D-42)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-09',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type its name · Enter make it and put them there · Esc back",
@@ -732,7 +732,7 @@ export const SNAPSHOTS: Record<string, Snapshot> = {
     ],
   },
   "renaming a group (R, D-45)": {
-    approved: 'pending',
+    approved: 'owner 2026-12-09',
     plain: [
       "Session Groups · ~/work/api · ◆ Current chat",
       "Type the new name · Enter rename · Esc cancel",

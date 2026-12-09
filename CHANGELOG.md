@@ -23,7 +23,7 @@ Fixes from the code review of 0.1.0 (S-9), each with a test that fails without i
 
 ### Changed
 - Release tags are signed with `git tag -s`; `claude plugin tag` alone makes them unsigned (F-120).
-- Two approved list snapshots changed by the one caret ("naming a new group", "renaming a group") and await the owner again (S-7).
+- Two approved list snapshots changed by the one caret ("naming a new group", "renaming a group"); the owner approved them again on 2026-12-09 (S-7).
 
 ## [0.1.0] - 2026-12-09
 
