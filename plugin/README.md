@@ -65,7 +65,7 @@ You can also put one chat in a group by hand, whatever its rules say: run `/grou
 | Key | Does |
 |---|---|
 | `↑` `↓` | Move the cursor |
-| `Enter` | Open or close a group; resume a chat |
+| `Enter` | Open or close a group (while the search is empty); resume a chat |
 | `←` `→` | Close or open the group (while the search is empty) |
 | `Tab` | Jump to the next group |
 | `1`–`9`, `0` | Pick a chat in the cursor's group (while the search is empty) |

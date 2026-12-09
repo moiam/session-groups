@@ -14,7 +14,7 @@ import { expect, test } from 'claude-code/testing'
 import { drawBlocks } from '../hooks/ui/draw'
 import { layout } from '../hooks/ui/lines'
 import { ASSIGN_KEY, initialState, MARK_KEY, UNGROUPED, reduceKey, resumePlan, withSearch, type ListData, type ListState } from '../hooks/ui/model'
-import { resumeCommand } from '../hooks/sessions/resume'
+import { resumeInstruction } from '../hooks/sessions/resume'
 import { band, bandLines } from './fixtures/band'
 import { chat, data } from './fixtures/list-data'
 import { HOME } from './fixtures/plugin'
@@ -46,7 +46,7 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
   const elsewhere = data({ currentId: 'u1' })
   const onWeb = press(elsewhere, initialState(elsewhere), 'up', 'up', 'up', 'right', 'down')
   const w1 = elsewhere.sessions.find((x) => x.id === 'w1')
-  const plan = resumePlan(elsewhere, 'w1', w1, BAND, resumeCommand)
+  const plan = resumePlan(elsewhere, 'w1', w1, BAND, resumeInstruction)
   const emoji = data({ markerStyle: 'emoji' })
   const plain = data({ sessions: [...d.sessions, chat('u3', 'u3000000', 0.5, { branch: undefined, isUntitled: true }), chat('u4', 'Outside git', 3, { branch: undefined })].sort((x, y) => y.lastActiveMs - x.lastActiveMs) })
   const pick = reduceKey(d, press(d, opened, 'down'), { key: ASSIGN_KEY }, BAND)

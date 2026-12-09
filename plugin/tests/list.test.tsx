@@ -7,6 +7,9 @@
 
 import { expect, test } from 'claude-code/testing'
 
+import { refusedText } from '../hooks/ui/list'
+import { oneAtATime } from '../hooks/ui/once'
+
 import { layout, plainLines, TERMINAL_COLOR, EMOJI_MARKER } from '../hooks/ui/lines'
 import {
   afterAssign,
@@ -35,7 +38,7 @@ import {
   type ListData,
   type ListState,
 } from '../hooks/ui/model'
-import { resumeCommand, shellQuote } from '../hooks/sessions/resume'
+import { resumeCommand, resumeInstruction, shellQuote } from '../hooks/sessions/resume'
 import { PALETTE } from '../hooks/store/config'
 import { band, bandLines } from './fixtures/band'
 import { chat, data, SESSIONS } from './fixtures/list-data'
@@ -191,16 +194,32 @@ test('R-PNL-4: the list scrolls with the cursor and never takes more rows than t
 test('R-PNL-6 to R-PNL-8: a chat of this project loads; another project shows its command; busy explains', () => {
   const d = data()
   const find = (id: string) => SESSIONS.find((s) => s.id === id)
-  expect(resumePlan(d, 'b1', find('b1'), BAND, resumeCommand)).toEqual({ kind: 'load', id: 'b1' })
-  expect(resumePlan(d, 'cur', find('cur'), BAND, resumeCommand)).toEqual({ kind: 'close' })
-  expect(resumePlan(d, 'w1', find('w1'), BAND, resumeCommand)).toEqual({
+  expect(resumePlan(d, 'b1', find('b1'), BAND, resumeInstruction)).toEqual({ kind: 'load', id: 'b1' })
+  expect(resumePlan(d, 'cur', find('cur'), BAND, resumeInstruction)).toEqual({ kind: 'close' })
+  expect(resumePlan(d, 'w1', find('w1'), BAND, resumeInstruction)).toEqual({
     kind: 'notice',
     notice: { tone: 'info', text: `«Landing page» is in another folder. To resume it, run: cd '${HOME}/work/web' && claude --resume w1` },
   })
-  expect(resumePlan(d, 'b1', find('b1'), { ...BAND, isWorking: true }, resumeCommand)).toEqual({ kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } })
+  expect(resumePlan(d, 'b1', find('b1'), { ...BAND, isWorking: true }, resumeInstruction)).toEqual({ kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } })
   // With the project unknown, the folder decides.
-  expect(resumePlan(data({ currentProject: undefined }), 'w1', find('w1'), BAND, resumeCommand).kind).toBe('notice')
-  expect(resumePlan(data({ currentProject: undefined }), 'b1', find('b1'), BAND, resumeCommand).kind).toBe('load')
+  expect(resumePlan(data({ currentProject: undefined }), 'w1', find('w1'), BAND, resumeInstruction).kind).toBe('notice')
+  expect(resumePlan(data({ currentProject: undefined }), 'b1', find('b1'), BAND, resumeInstruction).kind).toBe('load')
+})
+
+test('R-PNL-7: a chat whose folder was only guessed gets no cd into the guess, and is compared by its saved project name (S-9 review)', () => {
+  // `/synthetic/work/my-app` saved as project `-synthetic-work-my-app`, no record with a cwd: the folder is a lossy guess.
+  const guessed = chat('gx', 'Old notes', 5, { project: '-synthetic-work-my-app', folder: '/synthetic/work/my/app', folderIsGuess: true })
+  const sessions = [...SESSIONS, guessed]
+  // Current project unknown, standing in /synthetic/work/my-app: the guessed chat is this folder's, so it loads.
+  expect(resumePlan(data({ sessions, currentProject: undefined, currentFolder: '/synthetic/work/my-app' }), 'gx', guessed, BAND, resumeInstruction)).toEqual({ kind: 'load', id: 'gx' })
+  // From elsewhere: no `cd` into a folder that may not exist.
+  const plan = resumePlan(data({ sessions }), 'gx', guessed, BAND, resumeInstruction)
+  expect(plan.kind).toBe('notice')
+  const text = plan.kind === 'notice' ? plan.notice.text : ''
+  expect(text).not.toContain('cd ')
+  expect(text).toContain('claude --resume gx')
+  // A known folder keeps its exact command.
+  expect(resumeInstruction({ id: 'x1', folder: '/synthetic/a b' })).toBe(`run: cd '/synthetic/a b' && claude --resume x1`)
 })
 
 test('R-PNL-7: the resume command quotes the folder for the shell', () => {
@@ -530,6 +549,43 @@ test('R-PNL-15, D-45: R on a group takes its new name in the prompt box, filled 
   expect(reduceKey(d, typed, { key: 'escape' }, BAND)).toEqual({ kind: 'state', state: { ...typed, groupEdit: undefined }, fill: '' })
 })
 
+test('R-PNL-9, D-45: while the prompt box holds a group name, the search field draws no caret (S-9 review)', () => {
+  const d = data()
+  const caretsInSearch = (state: ListState) =>
+    layout(d, state, 20).blocks.filter((b) => b.kind === 'search').flatMap((b) => b.segments).filter((seg) => seg.inverse).length
+  const renaming = { ...initialState(d), cursor: 'group:g2', groupEdit: { kind: 'rename' as const, groupId: 'g2', name: 'Web', caret: 3, search: '' } }
+  const naming = { ...initialState(d), picker: { sessionIds: ['b1'], cursor: 3, naming: { name: 'Clients', caret: 7, search: '' } } }
+  for (const search of ['', 'api']) {
+    expect([search, caretsInSearch({ ...renaming, search, caret: search.length })]).toEqual([search, 0])
+    expect([search, caretsInSearch({ ...naming, search, caret: search.length })]).toEqual([search, 0])
+  }
+  // Searching, the field keeps its caret.
+  expect(caretsInSearch({ ...initialState(d), search: 'api', caret: 3 })).toBe(1)
+})
+
+test('R-PNL-4: Enter on a group header while searching changes nothing, so the groups open before the search stay so (S-9 review)', () => {
+  const d = data()
+  const searching = { ...withSearch(d, initialState(d), 'a', 1), cursor: 'group:g1' }
+  expect(reduceKey(d, searching, { key: 'return' }, BAND)).toEqual({ kind: 'state', state: searching })
+  // With the search empty, Enter still opens or closes it.
+  const plain = { ...initialState(d), cursor: 'group:g1' }
+  const out = reduceKey(d, plain, { key: 'return' }, BAND)
+  expect(out.kind === 'state' && out.state.expanded).not.toEqual(plain.expanded)
+})
+
+test('R-PNL-4: a band of fewer than 5 rows still gets no more rows than it has, the cursor shown (S-9 review)', () => {
+  const d = data()
+  for (const maxRows of [1, 2, 3, 4]) {
+    for (const state of [initialState(d), withSearch(d, initialState(d), 'a', 1)]) {
+      const shown = plainLines(layout(d, state, maxRows).blocks)
+      expect([maxRows, state.search, shown.length <= maxRows, shown.some((l) => l.startsWith('❯'))]).toEqual([maxRows, state.search, true, true])
+    }
+  }
+  // Below 5 rows the search shows unframed, on one row; from 5, framed as before.
+  expect(plainLines(layout(d, withSearch(d, initialState(d), 'a', 1), 3).blocks).some((l) => l.includes('⌕ a'))).toBe(true)
+  expect(plainLines(layout(d, initialState(d), 5).blocks)[1]).toMatch(/^╭/)
+})
+
 // --- S-9 review (P4) ------------------------------------------------------------
 
 test('S-9 review: a store refusal that closes the new-group name or a rename gives the prompt box its search back; a refused name stays open', () => {
@@ -634,6 +690,30 @@ test('relative times and folders read short', () => {
 
 // --- End to end through the plugin -----------------------------------------------
 
+test('R-PNL-6: an action the list starts runs once, even if its key comes again before it ends (S-9 review)', async () => {
+  // The kit can't press keys in the open list (F-92), so the guard listKey uses is checked here.
+  const actions = oneAtATime()
+  let runs = 0
+  let release = () => {}
+  const slow = () => new Promise<void>((done) => { runs += 1; release = done })
+  const first = actions.run(slow)
+  expect(actions.isBusy()).toBe(true)
+  expect(await actions.run(slow)).toBe(false)
+  release()
+  expect(await first).toBe(true)
+  expect([runs, actions.isBusy()]).toEqual([1, false])
+  // Once done, the next one runs; one that throws still frees the guard.
+  await expect(actions.run(async () => { throw new Error('refused') })).rejects.toThrow('refused')
+  expect(actions.isBusy()).toBe(false)
+  expect(await actions.run(async () => { runs += 1 })).toBe(true)
+  expect(runs).toBe(2)
+})
+
+test('D-45: a taken name while renaming says to choose another, not to pick one above (S-9 review)', () => {
+  expect(refusedText('name-taken', 'B', 'create')).toBe('There is already a group called «B»: pick it above, or type another name.')
+  expect(refusedText('name-taken', 'B', 'rename')).toBe('There is already a group called «B»: type another name.')
+})
+
 test('R-PNL-1: /groups alone opens the list in the band, with no text in the transcript', async ($, on) => {
   const full = SCENARIOS.find((s) => s.expected?.title === 'Payments API')
   if (!full) throw new Error('no scenario')
@@ -654,6 +734,14 @@ test('R-PNL-1: /groups alone opens the list in the band, with no text in the tra
   expect(shown.some((l) => l.startsWith('❯ ▎ 1 ◆ Payments API · main'))).toBe(true)
   // Ungrouped last, closed.
   expect(shown.filter((l) => /[▾▸]/.test(l)).at(-1)).toMatch(/^ {2}▸ {3}Ungrouped {2}\d+$/)
+  await ui.unmount()
+})
+
+test('R-PNL-1: with groups saved by a newer version, the list says so above the chats (S-9 review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree: fixtureTree(), store: { config: { version: 99, groups: 'a new shape' } } })
+  await p.run('')
+  const ui = await $.ui.mount(band())
+  expect(bandLines(await ui.drawn())).toContain('Your groups were saved by a newer version of Session Groups; update the plugin to see them.')
   await ui.unmount()
 })
 

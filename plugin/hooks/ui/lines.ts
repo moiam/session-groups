@@ -149,9 +149,10 @@ function bodyLine(line: BodyLine, view: View, state: ListState, data: ListData):
 
 /** The search field's text with its caret (R-PNL-9, D-28). */
 function searchSegments(state: ListState): Segment[] {
-  if (state.search === '') return [{ text: '⌕ ', dim: true }, { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
-  // While a new group is named, the box holds the name: the search shows without its caret.
-  if (state.picker?.naming) return [{ text: '⌕ ', dim: true }, { text: state.search.replace(/[\r\n\t]/g, ' '), color: SEARCH_COLOR, bold: true }]
+  // While a group is named or renamed, the box holds the name: the search shows without its caret (S-9 review).
+  const isBoxElsewhere = state.picker?.naming !== undefined || state.groupEdit?.kind === 'rename'
+  if (state.search === '') return [{ text: '⌕ ', dim: true }, isBoxElsewhere ? { text: ' ' } : { text: ' ', inverse: true }, { text: ' Type to search titles, groups, folders and branches', dim: true }]
+  if (isBoxElsewhere) return [{ text: '⌕ ', dim: true }, { text: state.search.replace(/[\r\n\t]/g, ' '), color: SEARCH_COLOR, bold: true }]
 
   return [{ text: '⌕ ', dim: true }, ...fieldSegments(state.search, state.caret, { color: SEARCH_COLOR, bold: true })]
 }
@@ -326,24 +327,35 @@ export function layout(data: ListData, state: ListState, maxRows: number): Layou
   const view = buildView(data, state)
   const blocks: Block[] = []
   const current = data.sessions.find((s) => s.id === data.currentId)
-  blocks.push({
-    kind: 'line',
-    key: 'where',
-    segments: [
-      { text: 'Session Groups', bold: true },
-      { text: ` · ${shortFolder(data.currentFolder, data.home)} · `, dim: true },
-      { text: '◆ ', color: SEARCH_COLOR },
-      { text: current ? shownTitle(current) : 'this chat' },
-    ],
-  })
-  let room = maxRows - 1
+  // A band under 5 rows can't hold the header and the framed search with a body row:
+  // it drops the header and the hint and draws the search unframed, on one row (S-9 review).
+  const isShort = maxRows < 1 + SEARCH_ROWS + 1
+  let room = maxRows
+  if (!isShort) {
+    blocks.push({
+      kind: 'line',
+      key: 'where',
+      segments: [
+        { text: 'Session Groups', bold: true },
+        { text: ` · ${shortFolder(data.currentFolder, data.home)} · `, dim: true },
+        { text: '◆ ', color: SEARCH_COLOR },
+        { text: current ? shownTitle(current) : 'this chat' },
+      ],
+    })
+    room -= 1
+  }
   // The key hint is the first to go in a short band.
-  if (room - SEARCH_ROWS - 1 >= 3) {
+  if (!isShort && room - SEARCH_ROWS - 1 >= 3) {
     blocks.push({ kind: 'line', key: 'hint', segments: [{ text: hint(state), dim: true }] })
     room -= 1
   }
-  blocks.push({ kind: 'search', key: 'search', segments: searchSegments(state) })
-  room -= SEARCH_ROWS
+  if (!isShort) {
+    blocks.push({ kind: 'search', key: 'search', segments: searchSegments(state) })
+    room -= SEARCH_ROWS
+  } else if (room >= 2) {
+    blocks.push({ kind: 'line', key: 'search', segments: searchSegments(state) })
+    room -= 1
+  }
   // The actions bar, or a delete's question, takes the band's last row (D-43, D-44).
   let menu = state.confirm ? confirmLine(data, state.confirm.groupId) : state.menu ? menuLine(data, state) : undefined
   // The body keeps a row: in a short band the notice goes first, then the bar (S-9 review).

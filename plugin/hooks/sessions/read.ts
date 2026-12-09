@@ -63,6 +63,11 @@ export function decodeProjectFolder(name: string): string {
   return name.replace(/-/g, '/')
 }
 
+/** The project folder name Claude Code saves a folder's sessions under (F-80): exact, unlike the decoding. */
+export function encodeProjectFolder(folder: string): string {
+  return folder.replace(/[^A-Za-z0-9-]/g, '-')
+}
+
 /**
  * The project a session's transcript is saved under: the name of the folder
  * that holds the file, as `Session.project` names it. `undefined` for an

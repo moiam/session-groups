@@ -13,12 +13,13 @@ import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditIn
 
 import type { GroupColor, Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
-import { resumeCommand } from '../sessions/resume'
+import { resumeInstruction } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
 import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroupById, renameGroupById, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
+import { oneAtATime } from './once'
 import { afterAssign, afterDelete, afterGroupEdit, afterRefusal, BUSY_TEXT, resumedText, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
@@ -30,6 +31,9 @@ let open: { data: ListData; state: ListState } | undefined
 let markerStyle: MarkerStyle = 'symbols'
 /** What the band last said: its height, whether a turn runs, whether a survey holds it. */
 let band: Band & { hasSurvey: boolean } = { maxRows: 12, isWorking: false, hasSurvey: false }
+export const NEWER_LIST_TEXT = 'Your groups were saved by a newer version of Session Groups; update the plugin to see them.'
+/** The list's actions, one at a time (S-9 review). */
+const actions = oneAtATime()
 
 /** The search text painted in the prompt box while the list is open (R-PNL-9). */
 export function searchPaint(text: string): PromptDecoration[] {
@@ -59,12 +63,12 @@ function notice($: EngineInterface, n: Notice): void {
   if (open) show($, { ...open.state, notice: n })
 }
 
-async function load($: EngineInterface): Promise<ListData> {
-  const { config } = await readConfig($)
+async function load($: EngineInterface): Promise<{ data: ListData; isNewer: boolean }> {
+  const { config, isNewer } = await readConfig($)
   const dir = await claudeConfigDir($)
   const sessions = dir === undefined ? [] : await readSessions($, dir)
 
-  return {
+  const data: ListData = {
     sessions,
     groups: config.groups,
     assignments: config.assignments,
@@ -76,6 +80,8 @@ async function load($: EngineInterface): Promise<ListData> {
     now: await $.clock.now(),
     markerStyle,
   }
+
+  return { data, isNewer }
 }
 
 /** Closes the list and clears the search from the prompt box (R-PNL-4, R-PNL-9). */
@@ -90,7 +96,7 @@ export async function closeList($: EngineInterface): Promise<void> {
 async function resume($: EngineInterface, id: string, session: Session | undefined): Promise<void> {
   if (!open) return
   const { data } = open
-  const plan = resumePlan(data, id, session, band, resumeCommand)
+  const plan = resumePlan(data, id, session, band, resumeInstruction)
   if (plan.kind === 'close') return closeList($)
   if (plan.kind === 'notice') return notice($, plan.notice)
 
@@ -110,19 +116,23 @@ async function resume($: EngineInterface, id: string, session: Session | undefin
   $.ui.toast(resumedText(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}.`, from, !('error' in saved)))
 }
 
-/** What the picker says when a store change was refused (D-42). */
-function refusedText(error: string, name?: string): string {
+/** What the picker or a rename from the list says when a store change was refused (D-42, D-45). */
+export function refusedText(error: string, name: string | undefined, context: 'create' | 'rename'): string {
   switch (error) {
     case 'no-such-group':
       return 'That group was deleted in another chat meanwhile; nothing was changed.'
     case 'name-taken':
-      return `There is already a group called ${quote(name ?? '')}: pick it above, or type another name.`
+      return context === 'create' ? `There is already a group called ${quote(name ?? '')}: pick it above, or type another name.` : `There is already a group called ${quote(name ?? '')}: type another name.`
     case 'name-too-long':
       return `Group names are at most ${MAX_NAME_LENGTH} characters.`
     case 'name-bad-character':
       return 'Group names can’t hold tabs or line breaks.'
     case 'name-empty':
       return 'Type a name for the group first.'
+    case 'newer-store':
+      return 'Your groups were saved by a newer version of Session Groups; update the plugin to change them. Nothing was changed.'
+    case 'store-full':
+      return 'Your groups are too big to save (Claude Code keeps at most 4 MiB for a plugin); nothing was changed.'
     default:
       return 'Your groups were busy in another chat; nothing was changed. Try again.'
   }
@@ -142,7 +152,7 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
     // Naming stays open on a name it refused, to fix it; anything else closes
     // the picker, and the box gets the search back (S-9 review).
     const keepNaming = 'name' in target && result.error.startsWith('name-')
-    const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined) })
+    const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined, 'create') })
     show($, refused.state)
     if (refused.fill !== undefined) await fillBox($, refused.fill)
 
@@ -163,7 +173,7 @@ async function editFromList($: EngineInterface, change: { kind: 'recolor'; group
   const edit = open.state.groupEdit
   if ('error' in result) {
     const keep = change.kind === 'rename' && result.error.startsWith('name-')
-    const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined) })
+    const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined, 'rename') })
     show($, refused.state)
     if (refused.fill !== undefined) await fillBox($, refused.fill)
 
@@ -216,8 +226,9 @@ export function startList(style: MarkerStyle): void {
 
 /** `/groups` alone: opens the list in the band (R-PNL-1, R-PNL-5). */
 export async function openList($: EngineInterface): Promise<void> {
-  const data = await load($)
-  open = { data, state: initialState(data) }
+  const { data, isNewer } = await load($)
+  // A newer store reads as no groups: the list says why (S-9 review).
+  open = { data, state: isNewer ? { ...initialState(data), notice: { tone: 'warning', text: NEWER_LIST_TEXT } } : initialState(data) }
   redraw($)
 }
 
@@ -235,6 +246,8 @@ export function renderList($: EngineInterface, e: RenderInput<'AbovePrompt'>, ne
 /** A key typed at the prompt (R-PNL-1, R-PNL-4): the list's while it is open and shown, else Claude Code's. */
 export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKeyInput, UiKeyResult>): Promise<UiKeyResult> {
   if (!open || band.hasSurvey) return next(e)
+  // While an action runs, keys are the list's and do nothing (S-9 review).
+  if (actions.isBusy()) return {}
   const out = reduceKey(open.data, open.state, e, band)
   switch (out.kind) {
     case 'state':
@@ -245,20 +258,20 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       await closeList($)
       return {}
     case 'resume':
-      await resume($, out.id, out.session)
+      await actions.run(() => resume($, out.id, out.session))
       return {}
     case 'assign':
-      await assignFromList($, out.sessionIds, { groupId: out.groupId })
+      await actions.run(() => assignFromList($, out.sessionIds, { groupId: out.groupId }))
       return {}
     case 'recolor':
     case 'rename':
-      await editFromList($, out)
+      await actions.run(() => editFromList($, out))
       return {}
     case 'delete-group':
-      await deleteFromList($, out.groupId)
+      await actions.run(() => deleteFromList($, out.groupId))
       return {}
     case 'create':
-      await assignFromList($, out.sessionIds, { name: out.name })
+      await actions.run(() => assignFromList($, out.sessionIds, { name: out.name }))
       return {}
     case 'pass':
       break

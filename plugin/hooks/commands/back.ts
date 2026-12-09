@@ -8,7 +8,7 @@
 import type { EngineInterface } from 'claude-code'
 
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
-import { resumeCommand } from '../sessions/resume'
+import { isFromFolder, resumeInstruction } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
 import { resumedText } from '../ui/model'
 import { setBack } from '../store/config'
@@ -40,8 +40,8 @@ export async function goBack($: EngineInterface): Promise<string> {
   }
   // R-PNL-7: another project's chat can't be loaded here. Without the
   // project, compare folders, as the list does (isElsewhere, S-9 review).
-  const isElsewhere = target !== undefined && (project !== undefined ? target.project !== project : target.folder !== (await $.session.cwd()))
-  if (target && isElsewhere) return `${q(shownTitle(target))} is in another folder. To go back to it, run: ${resumeCommand(target)}`
+  const isElsewhere = target !== undefined && (project !== undefined ? target.project !== project : !isFromFolder(target, await $.session.cwd()))
+  if (target && isElsewhere) return `${q(shownTitle(target))} is in another folder. To go back to it, ${resumeInstruction(target)}`
 
   const title = target ? q(shownTitle(target)) : 'the chat you left'
   const from = sessions.find((s) => s.id === currentId)

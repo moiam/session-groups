@@ -17,6 +17,11 @@ function groupNames(config: StoredConfig): string {
 }
 
 /** One line for a store error: what was wrong and an example (R-CMD-1). */
+/** A group name as it must be typed in a command: in quotes when it holds a space (S-9 review). */
+function typed(name: string): string {
+  return /\s/.test(name) ? `"${name}"` : name
+}
+
 export function errorText(error: ConfigError | StoreError, config: StoredConfig, command: Command): string {
   const example = command.kind in EXAMPLES ? EXAMPLES[command.kind as keyof typeof EXAMPLES] : EXAMPLES.new
   const group = ('group' in command ? command.group : undefined) ?? ''
@@ -43,18 +48,20 @@ export function errorText(error: ConfigError | StoreError, config: StoredConfig,
     case 'rule-exists': {
       const g = findGroup(config, group)
       const n = command.kind === 'rule' && g ? g.rules.findIndex((r) => r.kind === command.ruleKind && samePattern(r.kind, r.pattern, command.pattern.trim())) + 1 : 0
-      const ref = /\s/.test(group) ? `"${group}"` : group
+      const ref = typed(group)
 
       return `${q(g?.name ?? group)} already has that rule${n > 0 ? ` (rule ${n})` : ''}. Example: /groups rules ${ref}`
     }
     case 'no-such-rule':
-      return `${q(group)} has no rule with that number (see /groups rules ${group}). Example: ${EXAMPLES.unrule}`
+      return `${q(group)} has no rule with that number (see /groups rules ${typed(group)}). Example: ${EXAMPLES.unrule}`
     case 'already-first':
-      return `${q(group)} is already first. Example: /groups move ${group} down`
+      return `${q(group)} is already first. Example: /groups move ${typed(group)} down`
     case 'already-last':
-      return `${q(group)} is already last. Example: /groups move ${group} up`
+      return `${q(group)} is already last. Example: /groups move ${typed(group)} up`
     case 'newer-store':
-      return 'Your groups were saved by a newer version of Session Groups; update the plugin to change them. Nothing was changed.'
+      return NEWER_STORE_TEXT
+    case 'store-full':
+      return 'Your groups are too big to save: Claude Code keeps at most 4 MiB for a plugin. Nothing was changed. Deleting a group you no longer use frees the room its chats assigned by hand take.'
     case 'busy':
       return 'Your groups were busy in another session; nothing was changed. Try the command again.'
   }
@@ -84,11 +91,15 @@ async function confirmDelete($: EngineInterface, group: Group, config: StoredCon
   }
 }
 
+export const NEWER_STORE_TEXT = 'Your groups were saved by a newer version of Session Groups; update the plugin to use them. Nothing was changed.'
+
 /** The text `/groups <args>` shows. */
 export async function runGroups($: EngineInterface, args: string): Promise<string> {
   const parsed = parseCommand(args)
   if ('error' in parsed) return parsed.error
   const command = parsed.command
+  // Read as empty, a newer store would make every answer wrong ("no groups yet"): say why instead (S-9 review).
+  if ((await readConfig($)).isNewer) return NEWER_STORE_TEXT
 
   switch (command.kind) {
     case 'overview':

@@ -16,11 +16,20 @@ export const STORE_KEY = 'config'
 /** Tries before giving up when other sessions keep writing. */
 const ATTEMPTS = 5
 
+/**
+ * The most JSON a write may hold. Claude Code refuses a store over 4 MiB of
+ * JSON text (types); the margin leaves room for the file's own wrapping. A
+ * write over it would be refused on every try, so it is not tried (S-9 review).
+ */
+export const MAX_STORE_BYTES = 4 * 1024 * 1024 - 64 * 1024
+
 export type StoreError =
   /** Written by a newer version of the plugin: not overwritten. */
   | 'newer-store'
   /** Other sessions kept writing, or the store's lock was never free. */
   | 'busy'
+  /** The change would take the store past what Claude Code keeps: not written. */
+  | 'store-full'
 
 export type Loaded = Parsed & { version: number }
 
@@ -61,6 +70,7 @@ export async function updateConfig(
     if (loaded.isNewer) return { error: 'newer-store' }
     const result = change(loaded.config)
     if ('error' in result) return result
+    if (new TextEncoder().encode(JSON.stringify(result.config)).length > MAX_STORE_BYTES) return { error: 'store-full' }
     try {
       const { isSet } = await $.store.set(STORE_KEY, result.config, { ifVersion: loaded.version })
       if (isSet) return result

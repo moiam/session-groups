@@ -279,3 +279,15 @@ test('R-RULE-9: a group never holds the same rule twice (D-39)', () => {
   expect(add('branch', '*Kotar*')).toBe('added') // same text, another kind
   expect(c.groups[0]?.rules.length).toBe(6)
 })
+
+test('a change that would take the store past its 4 MiB is refused as full, not retried as busy (S-9 review)', async () => {
+  const fake = fakeStore()
+  const assignments: Record<string, string> = {}
+  for (let i = 0; i < 100_000; i += 1) assignments[`synthetic-session-${String(i).padStart(24, '0')}`] = 'g1'
+  const result = await updateConfig(fake.$, (c) => ({ config: { ...c, assignments } }))
+  // Compared as one word: a failing diff of the 4 MiB config would not fit the test report.
+  expect('error' in result ? result.error : 'written').toBe('store-full')
+  expect(fake.writes.length).toBe(0)
+  // A change that fits is written as before.
+  expect('config' in (await updateConfig(fake.$, (c) => addGroup(c, 'A')))).toBe(true)
+})

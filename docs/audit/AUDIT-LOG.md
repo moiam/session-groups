@@ -453,3 +453,108 @@ P5 tasks 1 (re-check the directory's guidance) and 2 (confirm the slug), and the
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-007 · 2026-12-09 · P5 release: README, checks, version 0.1.0, tag
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5                                                       |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.339)            |
+| **Source**       | Sessions 2026-12-08/09; branches `phase/P5-submission`, `phase/P5-review` |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screenshots, version 0.1.0, deliberate breaks of every sensor, the directory's view of the plugin, merge into `main` and the signed release tag. Working entry; P5's gate entry comes with the submission.
+
+### Findings and evidence
+
+| #   | Finding | Evidence (how to repeat) |
+| --- | ------- | ------------------------ |
+| 1   | Policy 1.G (chat history, conversation summaries) is broad enough to touch reading session metadata | F-112; Q-7 |
+| 2   | The Terms require a vulnerability-report channel and indemnifying Anthropic | F-119 |
+| 3   | Claude Code runs fully isolated in a sandbox HOME and config; its updater writes into HOME | F-115 |
+| 4   | Loading the plugin with `--plugin-dir` writes `plugin/tsconfig.json`; S4-7 caught it | F-116 |
+| 5   | Strict directory validation passes on a fresh clone; ~0 always-on tokens | F-117 |
+| 6   | `claude plugin tag` makes unsigned tags | F-120; `git tag -v` |
+| 7   | CI had never failed; it ran green on the new layout | `gh run view 48254398934` |
+
+### Decisions
+
+| ID   | Decision | Owner | Notes |
+| ---- | -------- | ----- | ----- |
+| D-47 | The directory icon | Owner | Recorded by the owner's session |
+| Q-7  | Submit as is on Policy 1.G; the README states what is read | Owner | Closed |
+| D-48 | Merge P5 into `main` before its gate; tag there; no throwaway failing CI branch | Owner (Claude proposed it) | Needed because the directory reads GitHub |
+| —    | README examples avoid payments; "Bug fixes" by branch instead | Owner | Screenshots retaken |
+| —    | GitHub private vulnerability reporting turned on | Owner asked; Claude did it | Terms' vulnerability channel (F-119) |
+
+### Changes made
+
+- S-9 fixes for 0.1.1: `c66ca48`, `3052198`, `5ae3dfa`, `af74c41`, `8702505`, `321b403`, `277a516` on `phase/P5-fixes`; the landing page of A-008 split into its own commit `e0af694` (the fix commits had swept it up from the shared working tree; the branch was rebuilt before any push, tree unchanged).
+- `cc8676b` icon and Policy; `a390f73`, `9444ab3` screenshots; `36f22fa` README and `plugin.json` links; `f25c12f` 0.1.0; `2bd54ea` tasks 5–6; `3e8ba70` task 7; `f0a465b` Terms; `886083f` D-48; merge `909eab0` on `main`; tag `session-groups--v0.1.0`; `c098e32` and this entry on `phase/P5-review`.
+
+### Sensors run
+
+| Sensor | Result |
+| ------ | ------ |
+| S-1 to S-8 | Pass on every commit and on `main` after the merge |
+| Deliberate breaks | 15 breaks across S-1 to S-8, S5-1 to S5-3, S4-2, S4-5 and the pre-commit hook all caught (task 5); CI mode checked locally |
+| CI | Green on `phase/P5-submission` (`886083f`) and on `main` (`909eab0`), running in `plugin/` (129 tests) |
+| S-10 | Final walkthrough of the released plugin: **approved by the owner** 2026-12-09 (in the session chat) |
+| S-9 | `/code-review` of `plugin/` (2026-12-09): 10 findings, all fixed on `phase/P5-fixes`, each with a test that failed before its fix: 2 important (a chat with a guessed folder got a `cd` into the guess, and the "another folder" check compared the guess with the cwd; a second Enter during a list action ran it again) and 8 minor (a newer store read as empty without saying so; a store over 4 MiB retried and reported as busy; Enter on a header while searching changed hidden state; examples with unquoted spaced names; a second caret while naming or renaming; "pick it above" during a rename; a band under 5 rows overflowed; `unrule` missing from the description). Two snapshots changed by the caret fix, set back to pending, approved again by the owner on 2026-12-09. Released as 0.1.1 |
+
+### Risks and open questions
+
+- Q-7's answer may be challenged in review (R-2, R-9); the README is the explanation.
+- Demo tooling outside the repo; proposal pending.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off
+
+## A-008 · 2026-12-09 · Icon in the repo, landing page, correction of A-006
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5 (landing page is outside the phase brief's tasks; see Notes in P5)  |
+| **Participants** | Owner; Claude (Haiku 5.5, Claude Code 2.1.340)           |
+| **Source**       | Session 2026-12-09; branch `phase/P5-fixes`              |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+Close three items left open by earlier sessions: the icon in the P5 brief, the CHANGELOG entry for it, and a wrong sensor line in A-006. Add a static landing page in `site/`, outside `plugin/`, so it is not published with the plugin.
+
+### Correction of A-006
+
+A-006's "Sensors run" table says "S-1 warns only `ICON_MISSING`". That was wrong when written: the same entry's icon line says validate passes with no `ICON_MISSING`, and A-006 is not edited (AUDIT README rule 1). Today, `sh scripts/sensors.sh` passes all of S-1 to S-8, and `claude plugin validate plugin` reports no `ICON_MISSING`. Its only warning is about system files on disk (`.DS_Store`), which git does not commit.
+
+### Changes made
+
+- `site/index.html`: one page, no scripts, no external files. It uses the icon and five screenshots from `plugin/` by relative path, so it works from a double-click or from the repo root with a local server. `site/README.md` maps each claim on the page to its SPEC, README or PLATFORM-FACTS source (CLAUDE.md rule 2).
+- `CLAUDE.md`: `site/` added to the layout tree.
+- `CHANGELOG.md`: Unreleased entries for the icon and the landing page.
+- `docs/phases/P5-submission.md`: the icon item in *Parked* marked done.
+- No facts or decisions changed. The landing says the directory listing is pending, because task 9 has not been done.
+
+### Checks
+
+| Check | Result |
+| ----- | ------ |
+| `sh scripts/sensors.sh` | Passes S-1 to S-8: 136 tests, 0 failures (run with the working tree's uncommitted changes to `plugin/hooks` and `plugin/tests`, which were not made in this session) |
+| `claude plugin validate plugin` | Passes; no `ICON_MISSING` |
+| Privacy scan of `site/` | No `/Users/` paths, no email addresses; the only URLs are the repo's own GitHub links |
+| Headless Chrome render | Page renders; icon, screenshots and layout load from `plugin/` |
+| External assets | None: no scripts, fonts, CDNs or external stylesheets |
+
+### Open
+
+- Owner decides: the landing's language (English now, to match the README), and whether it is published (for example GitHub Pages from `site/`). Until then it runs only locally.
+- Owner confirms the claim "Install from source today · Anthropic plugin directory listing: pending" on the page, and changes it when the listing is live.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off
