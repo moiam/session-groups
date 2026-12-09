@@ -19,6 +19,7 @@ import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroup
 import { readConfig, updateConfig } from '../store/store'
 import { drawBlocks } from './draw'
 import { layout, SEARCH_COLOR } from './lines'
+import { oneAtATime } from './once'
 import { afterAssign, afterDelete, afterGroupEdit, afterRefusal, BUSY_TEXT, resumedText, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
 type Next<I, R> = (e: I) => Promise<R>
@@ -30,6 +31,8 @@ let open: { data: ListData; state: ListState } | undefined
 let markerStyle: MarkerStyle = 'symbols'
 /** What the band last said: its height, whether a turn runs, whether a survey holds it. */
 let band: Band & { hasSurvey: boolean } = { maxRows: 12, isWorking: false, hasSurvey: false }
+/** The list's actions, one at a time (S-9 review). */
+const actions = oneAtATime()
 
 /** The search text painted in the prompt box while the list is open (R-PNL-9). */
 export function searchPaint(text: string): PromptDecoration[] {
@@ -235,6 +238,8 @@ export function renderList($: EngineInterface, e: RenderInput<'AbovePrompt'>, ne
 /** A key typed at the prompt (R-PNL-1, R-PNL-4): the list's while it is open and shown, else Claude Code's. */
 export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKeyInput, UiKeyResult>): Promise<UiKeyResult> {
   if (!open || band.hasSurvey) return next(e)
+  // While an action runs, keys are the list's and do nothing (S-9 review).
+  if (actions.isBusy()) return {}
   const out = reduceKey(open.data, open.state, e, band)
   switch (out.kind) {
     case 'state':
@@ -245,20 +250,20 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
       await closeList($)
       return {}
     case 'resume':
-      await resume($, out.id, out.session)
+      await actions.run(() => resume($, out.id, out.session))
       return {}
     case 'assign':
-      await assignFromList($, out.sessionIds, { groupId: out.groupId })
+      await actions.run(() => assignFromList($, out.sessionIds, { groupId: out.groupId }))
       return {}
     case 'recolor':
     case 'rename':
-      await editFromList($, out)
+      await actions.run(() => editFromList($, out))
       return {}
     case 'delete-group':
-      await deleteFromList($, out.groupId)
+      await actions.run(() => deleteFromList($, out.groupId))
       return {}
     case 'create':
-      await assignFromList($, out.sessionIds, { name: out.name })
+      await actions.run(() => assignFromList($, out.sessionIds, { name: out.name }))
       return {}
     case 'pass':
       break

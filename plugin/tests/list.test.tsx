@@ -7,6 +7,8 @@
 
 import { expect, test } from 'claude-code/testing'
 
+import { oneAtATime } from '../hooks/ui/once'
+
 import { layout, plainLines, TERMINAL_COLOR, EMOJI_MARKER } from '../hooks/ui/lines'
 import {
   afterAssign,
@@ -649,6 +651,25 @@ test('relative times and folders read short', () => {
 })
 
 // --- End to end through the plugin -----------------------------------------------
+
+test('R-PNL-6: an action the list starts runs once, even if its key comes again before it ends (S-9 review)', async () => {
+  // The kit can't press keys in the open list (F-92), so the guard listKey uses is checked here.
+  const actions = oneAtATime()
+  let runs = 0
+  let release = () => {}
+  const slow = () => new Promise<void>((done) => { runs += 1; release = done })
+  const first = actions.run(slow)
+  expect(actions.isBusy()).toBe(true)
+  expect(await actions.run(slow)).toBe(false)
+  release()
+  expect(await first).toBe(true)
+  expect([runs, actions.isBusy()]).toEqual([1, false])
+  // Once done, the next one runs; one that throws still frees the guard.
+  await expect(actions.run(async () => { throw new Error('refused') })).rejects.toThrow('refused')
+  expect(actions.isBusy()).toBe(false)
+  expect(await actions.run(async () => { runs += 1 })).toBe(true)
+  expect(runs).toBe(2)
+})
 
 test('R-PNL-1: /groups alone opens the list in the band, with no text in the transcript', async ($, on) => {
   const full = SCENARIOS.find((s) => s.expected?.title === 'Payments API')
