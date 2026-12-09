@@ -500,7 +500,8 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 | S-1 to S-8 | Pass on every commit and on `main` after the merge |
 | Deliberate breaks | 15 breaks across S-1 to S-8, S5-1 to S5-3, S4-2, S4-5 and the pre-commit hook all caught (task 5); CI mode checked locally |
 | CI | Green on `phase/P5-submission` (`886083f`) and on `main` (`909eab0`), running in `plugin/` (129 tests) |
-| S-9, S-10 | Not run in P5 yet: S-9 against the whole repo and the final walkthrough remain before the gate |
+| S-10 | Final walkthrough of the released plugin: **approved by the owner** 2026-12-09 (in the session chat) |
+| S-9 | `/code-review` of `plugin/` started 2026-12-09; result below |
 
 ### Risks and open questions
 
