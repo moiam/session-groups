@@ -4,7 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-08
+## [0.1.0] - 2026-12-09
 
 First release, for Anthropic's plugin directory. Claude Code in the terminal only; tested on Claude Code 2.1.339.
 
