@@ -737,6 +737,14 @@ test('R-PNL-1: /groups alone opens the list in the band, with no text in the tra
   await ui.unmount()
 })
 
+test('R-PNL-1: with groups saved by a newer version, the list says so above the chats (S-9 review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree: fixtureTree(), store: { config: { version: 99, groups: 'a new shape' } } })
+  await p.run('')
+  const ui = await $.ui.mount(band())
+  expect(bandLines(await ui.drawn())).toContain('Your groups were saved by a newer version of Session Groups; update the plugin to see them.')
+  await ui.unmount()
+})
+
 test('R-PNL-1: the list yields the band to a survey, and draws only on the terminal', async ($, on) => {
   const p = await startPlugin($, on, { tree: fixtureTree() })
   await p.run('new Backend')

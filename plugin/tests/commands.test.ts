@@ -184,3 +184,10 @@ test('the /groups description names every subcommand its hint offers (S-9 review
   expect(offered.length).toBeGreaterThan(5)
   for (const sub of offered) expect(spec?.description ?? '').toMatch(new RegExp(`\\b${sub}\\b`))
 })
+
+test('with groups saved by a newer version, every command says so instead of answering as if there were none (S-9 review)', async ($, on) => {
+  const p = await startPlugin($, on, { tree, store: { config: { version: 99, groups: 'a new shape' } } })
+  for (const args of ['rules', 'back', 'unassign', 'delete Backend', 'new Web']) {
+    expect([args, await p.run(args)]).toEqual([args, 'Your groups were saved by a newer version of Session Groups; update the plugin to use them. Nothing was changed.'])
+  }
+})

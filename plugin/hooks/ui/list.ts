@@ -31,6 +31,7 @@ let open: { data: ListData; state: ListState } | undefined
 let markerStyle: MarkerStyle = 'symbols'
 /** What the band last said: its height, whether a turn runs, whether a survey holds it. */
 let band: Band & { hasSurvey: boolean } = { maxRows: 12, isWorking: false, hasSurvey: false }
+export const NEWER_LIST_TEXT = 'Your groups were saved by a newer version of Session Groups; update the plugin to see them.'
 /** The list's actions, one at a time (S-9 review). */
 const actions = oneAtATime()
 
@@ -62,12 +63,12 @@ function notice($: EngineInterface, n: Notice): void {
   if (open) show($, { ...open.state, notice: n })
 }
 
-async function load($: EngineInterface): Promise<ListData> {
-  const { config } = await readConfig($)
+async function load($: EngineInterface): Promise<{ data: ListData; isNewer: boolean }> {
+  const { config, isNewer } = await readConfig($)
   const dir = await claudeConfigDir($)
   const sessions = dir === undefined ? [] : await readSessions($, dir)
 
-  return {
+  const data: ListData = {
     sessions,
     groups: config.groups,
     assignments: config.assignments,
@@ -79,6 +80,8 @@ async function load($: EngineInterface): Promise<ListData> {
     now: await $.clock.now(),
     markerStyle,
   }
+
+  return { data, isNewer }
 }
 
 /** Closes the list and clears the search from the prompt box (R-PNL-4, R-PNL-9). */
@@ -126,6 +129,10 @@ export function refusedText(error: string, name: string | undefined, context: 'c
       return 'Group names can’t hold tabs or line breaks.'
     case 'name-empty':
       return 'Type a name for the group first.'
+    case 'newer-store':
+      return 'Your groups were saved by a newer version of Session Groups; update the plugin to change them. Nothing was changed.'
+    case 'store-full':
+      return 'Your groups are too big to save (Claude Code keeps at most 4 MiB for a plugin); nothing was changed.'
     default:
       return 'Your groups were busy in another chat; nothing was changed. Try again.'
   }
@@ -219,8 +226,9 @@ export function startList(style: MarkerStyle): void {
 
 /** `/groups` alone: opens the list in the band (R-PNL-1, R-PNL-5). */
 export async function openList($: EngineInterface): Promise<void> {
-  const data = await load($)
-  open = { data, state: initialState(data) }
+  const { data, isNewer } = await load($)
+  // A newer store reads as no groups: the list says why (S-9 review).
+  open = { data, state: isNewer ? { ...initialState(data), notice: { tone: 'warning', text: NEWER_LIST_TEXT } } : initialState(data) }
   redraw($)
 }
 

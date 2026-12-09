@@ -59,7 +59,9 @@ export function errorText(error: ConfigError | StoreError, config: StoredConfig,
     case 'already-last':
       return `${q(group)} is already last. Example: /groups move ${typed(group)} up`
     case 'newer-store':
-      return 'Your groups were saved by a newer version of Session Groups; update the plugin to change them. Nothing was changed.'
+      return NEWER_STORE_TEXT
+    case 'store-full':
+      return 'Your groups are too big to save: Claude Code keeps at most 4 MiB for a plugin. Nothing was changed. Deleting a group you no longer use frees the room its chats assigned by hand take.'
     case 'busy':
       return 'Your groups were busy in another session; nothing was changed. Try the command again.'
   }
@@ -89,11 +91,15 @@ async function confirmDelete($: EngineInterface, group: Group, config: StoredCon
   }
 }
 
+export const NEWER_STORE_TEXT = 'Your groups were saved by a newer version of Session Groups; update the plugin to use them. Nothing was changed.'
+
 /** The text `/groups <args>` shows. */
 export async function runGroups($: EngineInterface, args: string): Promise<string> {
   const parsed = parseCommand(args)
   if ('error' in parsed) return parsed.error
   const command = parsed.command
+  // Read as empty, a newer store would make every answer wrong ("no groups yet"): say why instead (S-9 review).
+  if ((await readConfig($)).isNewer) return NEWER_STORE_TEXT
 
   switch (command.kind) {
     case 'overview':
