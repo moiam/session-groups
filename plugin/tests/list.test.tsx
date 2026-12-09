@@ -573,6 +573,19 @@ test('R-PNL-4: Enter on a group header while searching changes nothing, so the g
   expect(out.kind === 'state' && out.state.expanded).not.toEqual(plain.expanded)
 })
 
+test('R-PNL-4: a band of fewer than 5 rows still gets no more rows than it has, the cursor shown (S-9 review)', () => {
+  const d = data()
+  for (const maxRows of [1, 2, 3, 4]) {
+    for (const state of [initialState(d), withSearch(d, initialState(d), 'a', 1)]) {
+      const shown = plainLines(layout(d, state, maxRows).blocks)
+      expect([maxRows, state.search, shown.length <= maxRows, shown.some((l) => l.startsWith('❯'))]).toEqual([maxRows, state.search, true, true])
+    }
+  }
+  // Below 5 rows the search shows unframed, on one row; from 5, framed as before.
+  expect(plainLines(layout(d, withSearch(d, initialState(d), 'a', 1), 3).blocks).some((l) => l.includes('⌕ a'))).toBe(true)
+  expect(plainLines(layout(d, initialState(d), 5).blocks)[1]).toMatch(/^╭/)
+})
+
 // --- S-9 review (P4) ------------------------------------------------------------
 
 test('S-9 review: a store refusal that closes the new-group name or a rename gives the prompt box its search back; a refused name stays open', () => {
