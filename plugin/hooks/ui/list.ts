@@ -13,7 +13,7 @@ import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditIn
 
 import type { GroupColor, Session } from '../../types'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
-import { resumeCommand } from '../sessions/resume'
+import { resumeInstruction } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
 import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroupById, renameGroupById, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
@@ -90,7 +90,7 @@ export async function closeList($: EngineInterface): Promise<void> {
 async function resume($: EngineInterface, id: string, session: Session | undefined): Promise<void> {
   if (!open) return
   const { data } = open
-  const plan = resumePlan(data, id, session, band, resumeCommand)
+  const plan = resumePlan(data, id, session, band, resumeInstruction)
   if (plan.kind === 'close') return closeList($)
   if (plan.kind === 'notice') return notice($, plan.notice)
 

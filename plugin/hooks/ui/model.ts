@@ -10,6 +10,7 @@
 import type { Assignments, Group, GroupColor, Session } from '../../types'
 import { PALETTE } from '../store/config'
 import { shownTitle } from '../sessions/title'
+import { isFromFolder } from '../sessions/resume'
 import { bucketSessions, groupOf, type Bucket } from '../rules/match'
 
 export type MarkerStyle = 'symbols' | 'emoji'
@@ -167,7 +168,7 @@ const chatKey = (id: string) => `chat:${id}`
 
 /** Whether `s` is saved under another project than the current chat (R-PNL-7). */
 export function isElsewhere(s: Session, data: ListData): boolean {
-  return data.currentProject !== undefined ? s.project !== data.currentProject : s.folder !== data.currentFolder
+  return data.currentProject !== undefined ? s.project !== data.currentProject : !isFromFolder(s, data.currentFolder)
 }
 
 /** The search as matched: one line, ignoring case and the spaces around it (R-PNL-9). */
@@ -835,7 +836,7 @@ export function resumedText(done: string, from: Session | undefined, isBackSaved
 export function resumePlan(data: ListData, id: string, session: Session | undefined, band: Band, command: (s: Session) => string): ResumePlan {
   if (id === data.currentId) return { kind: 'close' }
   // R-PNL-7: $.session.load refuses another project's chat (F-64).
-  if (session && isElsewhere(session, data)) return { kind: 'notice', notice: { tone: 'info', text: `${quote(shownTitle(session))} is in another folder. To resume it, run: ${command(session)}` } }
+  if (session && isElsewhere(session, data)) return { kind: 'notice', notice: { tone: 'info', text: `${quote(shownTitle(session))} is in another folder. To resume it, ${command(session)}` } }
   // R-PNL-8: never a silent failure while Claude responds.
   if (band.isWorking) return { kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } }
 

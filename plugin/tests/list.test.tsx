@@ -35,7 +35,7 @@ import {
   type ListData,
   type ListState,
 } from '../hooks/ui/model'
-import { resumeCommand, shellQuote } from '../hooks/sessions/resume'
+import { resumeCommand, resumeInstruction, shellQuote } from '../hooks/sessions/resume'
 import { PALETTE } from '../hooks/store/config'
 import { band, bandLines } from './fixtures/band'
 import { chat, data, SESSIONS } from './fixtures/list-data'
@@ -191,16 +191,32 @@ test('R-PNL-4: the list scrolls with the cursor and never takes more rows than t
 test('R-PNL-6 to R-PNL-8: a chat of this project loads; another project shows its command; busy explains', () => {
   const d = data()
   const find = (id: string) => SESSIONS.find((s) => s.id === id)
-  expect(resumePlan(d, 'b1', find('b1'), BAND, resumeCommand)).toEqual({ kind: 'load', id: 'b1' })
-  expect(resumePlan(d, 'cur', find('cur'), BAND, resumeCommand)).toEqual({ kind: 'close' })
-  expect(resumePlan(d, 'w1', find('w1'), BAND, resumeCommand)).toEqual({
+  expect(resumePlan(d, 'b1', find('b1'), BAND, resumeInstruction)).toEqual({ kind: 'load', id: 'b1' })
+  expect(resumePlan(d, 'cur', find('cur'), BAND, resumeInstruction)).toEqual({ kind: 'close' })
+  expect(resumePlan(d, 'w1', find('w1'), BAND, resumeInstruction)).toEqual({
     kind: 'notice',
     notice: { tone: 'info', text: `«Landing page» is in another folder. To resume it, run: cd '${HOME}/work/web' && claude --resume w1` },
   })
-  expect(resumePlan(d, 'b1', find('b1'), { ...BAND, isWorking: true }, resumeCommand)).toEqual({ kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } })
+  expect(resumePlan(d, 'b1', find('b1'), { ...BAND, isWorking: true }, resumeInstruction)).toEqual({ kind: 'notice', notice: { tone: 'warning', text: BUSY_TEXT } })
   // With the project unknown, the folder decides.
-  expect(resumePlan(data({ currentProject: undefined }), 'w1', find('w1'), BAND, resumeCommand).kind).toBe('notice')
-  expect(resumePlan(data({ currentProject: undefined }), 'b1', find('b1'), BAND, resumeCommand).kind).toBe('load')
+  expect(resumePlan(data({ currentProject: undefined }), 'w1', find('w1'), BAND, resumeInstruction).kind).toBe('notice')
+  expect(resumePlan(data({ currentProject: undefined }), 'b1', find('b1'), BAND, resumeInstruction).kind).toBe('load')
+})
+
+test('R-PNL-7: a chat whose folder was only guessed gets no cd into the guess, and is compared by its saved project name (S-9 review)', () => {
+  // `/synthetic/work/my-app` saved as project `-synthetic-work-my-app`, no record with a cwd: the folder is a lossy guess.
+  const guessed = chat('gx', 'Old notes', 5, { project: '-synthetic-work-my-app', folder: '/synthetic/work/my/app', folderIsGuess: true })
+  const sessions = [...SESSIONS, guessed]
+  // Current project unknown, standing in /synthetic/work/my-app: the guessed chat is this folder's, so it loads.
+  expect(resumePlan(data({ sessions, currentProject: undefined, currentFolder: '/synthetic/work/my-app' }), 'gx', guessed, BAND, resumeInstruction)).toEqual({ kind: 'load', id: 'gx' })
+  // From elsewhere: no `cd` into a folder that may not exist.
+  const plan = resumePlan(data({ sessions }), 'gx', guessed, BAND, resumeInstruction)
+  expect(plan.kind).toBe('notice')
+  const text = plan.kind === 'notice' ? plan.notice.text : ''
+  expect(text).not.toContain('cd ')
+  expect(text).toContain('claude --resume gx')
+  // A known folder keeps its exact command.
+  expect(resumeInstruction({ id: 'x1', folder: '/synthetic/a b' })).toBe(`run: cd '/synthetic/a b' && claude --resume x1`)
 })
 
 test('R-PNL-7: the resume command quotes the folder for the shell', () => {
