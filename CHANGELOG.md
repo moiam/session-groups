@@ -4,12 +4,26 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+Fixes from the code review of 0.1.0 (S-9), each with a test that fails without it. The version submitted to the directory.
+
+### Fixed
+- A chat whose folder Claude Code didn't record (its folder only guessed from the project name, so `~/my-app` read as `~/my/app`) no longer gets a `cd` into the guess: the list and `/groups back` ask to run `claude --resume <id>` in the chat's own folder, and whether it is "in another folder" is decided by its project name.
+- Enter pressed twice while the list resumes a chat or changes a group acts once: the list runs one action at a time and ignores keys meanwhile.
+- With groups saved by a newer version of Session Groups, every `/groups` command and the list say so, instead of answering as if there were no groups.
+- A change that would take the plugin's storage past Claude Code's 4 MiB (F-79) is refused at once with its own message, not retried and reported as "busy".
+- Enter on a group header while searching does nothing (every group is shown open then); it used to change which groups were open once the search was cleared.
+- While a group is named or renamed, the search field draws no caret of its own, so there is one caret, in the name.
+- A band shorter than 5 rows keeps to its rows: the header and hint give way and the search is drawn on one row.
+- Examples in errors quote a group name with spaces (`/groups move "Mobile app" down`); a taken name during a rename no longer says "pick it above"; the `/groups` description lists `unrule`.
+
 ### Added
 - Landing page in `site/` (static HTML, outside the plugin; not published with it). It shows the plugin, its screens, install steps and privacy statement. Served locally, see `site/README.md`.
-- The directory icon `plugin/.claude-plugin/icon.png` (D-47), so `claude plugin validate` no longer reports `ICON_MISSING`.
 
 ### Changed
 - Release tags are signed with `git tag -s`; `claude plugin tag` alone makes them unsigned (F-120).
+- Two approved list snapshots changed by the one caret ("naming a new group", "renaming a group") and await the owner again (S-7).
 
 ## [0.1.0] - 2026-12-09
 

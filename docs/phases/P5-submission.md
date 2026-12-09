@@ -39,10 +39,12 @@ Carried from P2, needed before task 9 (owner decisions):
 
 ## Notes for next session
 
-**State (2026-12-09).** Tasks 1–8 done. `main` = `909eab0`, tag `session-groups--v0.1.0` (signed, verified by GitHub), both pushed; CI green. Work after the release goes on `phase/P5-review` (D-48), not pushed yet. Next: **task 9, the owner submits.**
+**State (2026-12-09, later).** Tasks 1–8 done; 0.1.0 released (`main` = `909eab0`, signed tag `session-groups--v0.1.0`). The S-9 review found 10 issues; all are fixed on `phase/P5-fixes` and the version is 0.1.1 (A-007). Before the release: the owner approves the two snapshots set back to pending (`naming a new group (D-42)`, `renaming a group (R, D-45)`: the search field lost its caret, nothing else), then `phase/P5-fixes` is merged into `main`, tagged `session-groups--v0.1.1` with `git tag -s` (after `claude plugin tag --dry-run plugin`), and pushed with the owner's go-ahead. Next: **task 9, the owner submits tracking `session-groups--v0.1.1`.**
+
+**Lesson (2026-12-09).** Two sessions worked in this one checkout at once, and `git add -A` swept the other session's landing page into two fix commits. Before staging, check `git status` for files this session didn't change, and stage by path when another session may be at work.
 
 **Task 9, what the portal asks (F-104), with suggested answers:**
-- Repository `moiam/session-groups` · plugin path `plugin` · branch or tag: `session-groups--v0.1.0`. Repository and path can't change after submitting (F-34); the tracked tag can, so a later release means a new tag and pointing the listing at it.
+- Repository `moiam/session-groups` · plugin path `plugin` · branch or tag: `session-groups--v0.1.1`. Repository and path can't change after submitting (F-34); the tracked tag can, so a later release means a new tag and pointing the listing at it.
 - Listing details come from `plugin.json` and `plugin/README.md`; the icon from `plugin/.claude-plugin/icon.png`, taken on this first save only (F-40).
 - Data handling, true to the README: *reads personal data?* It reads, on the user's machine, the metadata of their Claude Code sessions (folder, branch, title, session ID, time), never message text; *stores?* only group names, colors, rules and session IDs, in Claude Code's plugin storage on the machine; *sends data elsewhere?* no, no network at all; *how long?* until the user deletes the groups or the storage file, or uninstalls; *for under-18s?* not aimed at them.
 - Compliance: the owner's contact email and the four acknowledgements (the Terms are F-119).

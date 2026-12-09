@@ -491,6 +491,7 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 
 ### Changes made
 
+- S-9 fixes for 0.1.1: `c66ca48`, `3052198`, `5ae3dfa`, `af74c41`, `8702505`, `321b403`, `277a516` on `phase/P5-fixes`; the landing page of A-008 split into its own commit `e0af694` (the fix commits had swept it up from the shared working tree; the branch was rebuilt before any push, tree unchanged).
 - `cc8676b` icon and Policy; `a390f73`, `9444ab3` screenshots; `36f22fa` README and `plugin.json` links; `f25c12f` 0.1.0; `2bd54ea` tasks 5–6; `3e8ba70` task 7; `f0a465b` Terms; `886083f` D-48; merge `909eab0` on `main`; tag `session-groups--v0.1.0`; `c098e32` and this entry on `phase/P5-review`.
 
 ### Sensors run
@@ -501,7 +502,7 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 | Deliberate breaks | 15 breaks across S-1 to S-8, S5-1 to S5-3, S4-2, S4-5 and the pre-commit hook all caught (task 5); CI mode checked locally |
 | CI | Green on `phase/P5-submission` (`886083f`) and on `main` (`909eab0`), running in `plugin/` (129 tests) |
 | S-10 | Final walkthrough of the released plugin: **approved by the owner** 2026-12-09 (in the session chat) |
-| S-9 | `/code-review` of `plugin/` started 2026-12-09; result below |
+| S-9 | `/code-review` of `plugin/` (2026-12-09): 10 findings, all fixed on `phase/P5-fixes`, each with a test that failed before its fix: 2 important (a chat with a guessed folder got a `cd` into the guess, and the "another folder" check compared the guess with the cwd; a second Enter during a list action ran it again) and 8 minor (a newer store read as empty without saying so; a store over 4 MiB retried and reported as busy; Enter on a header while searching changed hidden state; examples with unquoted spaced names; a second caret while naming or renaming; "pick it above" during a rename; a band under 5 rows overflowed; `unrule` missing from the description). Two snapshots changed by the caret fix, set back to pending for the owner. Released as 0.1.1 |
 
 ### Risks and open questions
 
