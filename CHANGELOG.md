@@ -4,6 +4,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Landing page in `site/` (static HTML, outside the plugin; not published with it). It shows the plugin, its screens, install steps and privacy statement. Served locally, see `site/README.md`.
+- The directory icon `plugin/.claude-plugin/icon.png` (D-47), so `claude plugin validate` no longer reports `ICON_MISSING`.
+
 ### Changed
 - Release tags are signed with `git tag -s`; `claude plugin tag` alone makes them unsigned (F-120).
 

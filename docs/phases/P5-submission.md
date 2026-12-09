@@ -29,7 +29,7 @@ All; S-9 against the whole repo; S-10 final walkthrough.
 
 ## Parked
 Carried from P2, needed before task 9 (owner decisions):
-- **Icon** (`ICON_MISSING`, F-40, F-109): a square PNG or JPEG, 512–2048 px, under 2 MB. The directory takes it only on the first save or submission, so it must be final before the owner first saves the plugin in the portal. **The owner will choose the image** (2026-12-08); then it goes to `plugin/.claude-plugin/icon.png` (or `icon` in `plugin.json`) and S-1 must show no `ICON_MISSING`.
+- ~~**Icon** (`ICON_MISSING`, F-40, F-109)~~ Done: `plugin/.claude-plugin/icon.png` (1024 × 1024 PNG, D-47), in the repo; S-1 shows no `ICON_MISSING`. Recorded in A-008.
 - ~~**Plugin in a subfolder?**~~ Decided 2026-12-08: yes, `plugin/` (D-46); done on this branch. Submit with plugin path `plugin`.
 - **`plugin.json` fields the directory reads** (F-103): `documentationUrl`, `supportUrl`, `privacyPolicyUrl`, `termsOfServiceUrl`. The Policy asks for a privacy policy link and verified support channels (F-114, 3.A, 3.B), so `supportUrl` (GitHub issues) and `privacyPolicyUrl` (the README's privacy section) are now expected, not optional. Add them with task 3.
 - **Policy 3.C to 3.E for the README (task 3):** how it works, its purpose, troubleshooting, at least three worked use cases, and sample data for the reviewer to try it (a synthetic demo setup, F-114).
@@ -50,5 +50,7 @@ Carried from P2, needed before task 9 (owner decisions):
 - At most 10 submissions a day, drafts included (F-104).
 
 **After submitting:** record the submission (date, status) in the audit log; task 10 logs the review's answer, and fixes go through the normal workflow on a branch, then a new version and tag (F-36). P5 closes when the submission is recorded and the gate entry is signed.
+
+**Session 2026-12-09 (landing page, A-008).** Outside this brief's tasks, requested by the owner: `site/index.html` is a static landing page, outside `plugin/` and not published with the plugin; `site/README.md` maps each claim to its source. The icon item in *Parked* is closed, and A-006's wrong "S-1 warns ICON_MISSING" line is corrected in A-008 (not rewritten). Branch found: `phase/P5-fixes`, not `phase/P5-review` as above; it has uncommitted changes in `plugin/hooks/` and `plugin/tests/` that this session did not make. They were left alone; sensors pass with them.
 
 **Earlier notes still true:** the demo tooling stays outside the repo in `~/Documents/session-groups-demo/` (proposal to bring it in pending, see Parked); the README's directory install line can be made exact once the listing exists.

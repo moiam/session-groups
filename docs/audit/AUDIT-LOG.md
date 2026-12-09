@@ -512,3 +512,48 @@ P5 tasks 3 to 8 after A-006: icon, Directory Policy and Terms, README and screen
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-008 · 2026-12-09 · Icon in the repo, landing page, correction of A-006
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5 (landing page is outside the phase brief's tasks; see Notes in P5)  |
+| **Participants** | Owner; Claude (Haiku 5.5, Claude Code 2.1.340)           |
+| **Source**       | Session 2026-12-09; branch `phase/P5-fixes`              |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+Close three items left open by earlier sessions: the icon in the P5 brief, the CHANGELOG entry for it, and a wrong sensor line in A-006. Add a static landing page in `site/`, outside `plugin/`, so it is not published with the plugin.
+
+### Correction of A-006
+
+A-006's "Sensors run" table says "S-1 warns only `ICON_MISSING`". That was wrong when written: the same entry's icon line says validate passes with no `ICON_MISSING`, and A-006 is not edited (AUDIT README rule 1). Today, `sh scripts/sensors.sh` passes all of S-1 to S-8, and `claude plugin validate plugin` reports no `ICON_MISSING`. Its only warning is about system files on disk (`.DS_Store`), which git does not commit.
+
+### Changes made
+
+- `site/index.html`: one page, no scripts, no external files. It uses the icon and five screenshots from `plugin/` by relative path, so it works from a double-click or from the repo root with a local server. `site/README.md` maps each claim on the page to its SPEC, README or PLATFORM-FACTS source (CLAUDE.md rule 2).
+- `CLAUDE.md`: `site/` added to the layout tree.
+- `CHANGELOG.md`: Unreleased entries for the icon and the landing page.
+- `docs/phases/P5-submission.md`: the icon item in *Parked* marked done.
+- No facts or decisions changed. The landing says the directory listing is pending, because task 9 has not been done.
+
+### Checks
+
+| Check | Result |
+| ----- | ------ |
+| `sh scripts/sensors.sh` | Passes S-1 to S-8: 136 tests, 0 failures (run with the working tree's uncommitted changes to `plugin/hooks` and `plugin/tests`, which were not made in this session) |
+| `claude plugin validate plugin` | Passes; no `ICON_MISSING` |
+| Privacy scan of `site/` | No `/Users/` paths, no email addresses; the only URLs are the repo's own GitHub links |
+| Headless Chrome render | Page renders; icon, screenshots and layout load from `plugin/` |
+| External assets | None: no scripts, fonts, CDNs or external stylesheets |
+
+### Open
+
+- Owner decides: the landing's language (English now, to match the README), and whether it is published (for example GitHub Pages from `site/`). Until then it runs only locally.
+- Owner confirms the claim "Install from source today · Anthropic plugin directory listing: pending" on the page, and changes it when the listing is live.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off

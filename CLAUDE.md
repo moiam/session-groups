@@ -70,6 +70,7 @@ plugin/                             what the directory publishes
   README.md, LICENSE                the listing's description; same LICENSE as the root (S4-8)
 tsconfig.json, package.json, .npmrc  type checking (TypeScript only, D-35)
 scripts/                            sensors (e.g. check-boundaries.sh)
+site/                               landing page (static HTML, not part of the plugin; see site/README.md)
 docs/                               spec, workflow, harness, decisions, facts, phases, audit
 CLAUDE.md, AGENTS.md, README.md     for people and agents working on the repo
 ```

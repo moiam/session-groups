@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session Groups · Claude Code plugin</title>
+<meta name="description" content="Sort your Claude Code chats into named, color-coded groups, and find and resume any of them from one keyboard-driven list. Reads session metadata only; runs entirely on your machine.">
+<link rel="icon" href="../plugin/.claude-plugin/icon.png">
+<style>
+  :root {
+    --ink: #1d1d1f;
+    --muted: #5b5f66;
+    --line: #e3e6eb;
+    --paper: #ffffff;
+    --soft: #f5f6f8;
+    --accent: #007aff;
+    --red: #ff3b30;
+    --yellow: #ffd60a;
+    --green: #34c759;
+    --blue: #007aff;
+    --term: #1d1d1f;
+    --term-ink: #e8e8e8;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+  }
+  a { color: var(--accent); }
+  img { max-width: 100%; height: auto; display: block; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h1, h2, h3 { line-height: 1.2; margin: 0 0 12px; }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.02em; }
+  h2 { font-size: 1.7rem; letter-spacing: -0.01em; }
+  h3 { font-size: 1.1rem; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 1.2rem; color: var(--muted); max-width: 46ch; }
+  .muted { color: var(--muted); }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 12px; top: 12px; background: var(--paper); padding: 8px 12px; z-index: 2; }
+
+  /* Header and hero */
+  header.hero { padding: 72px 0 40px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; font-weight: 600; }
+  .brand img { width: 44px; height: 44px; border-radius: 10px; }
+  .status {
+    display: inline-block; margin-top: 22px; padding: 6px 12px; font-size: .9rem;
+    border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--soft);
+  }
+  .cta { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 10px; text-decoration: none;
+    font-weight: 600; border: 1px solid var(--ink); color: var(--ink);
+  }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn:hover { opacity: .85; }
+  .shot {
+    margin: 40px 0 0; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.08);
+  }
+  figcaption { font-size: .92rem; color: var(--muted); padding: 10px 2px 0; }
+
+  /* Feature grid */
+  .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 28px; }
+  .card { background: var(--soft); border-radius: var(--radius); padding: 22px; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .card p { color: var(--muted); margin: 0; }
+
+  /* Screens */
+  .shots { display: grid; gap: 22px; margin-top: 28px; }
+  @media (min-width: 760px) { .shots.two { grid-template-columns: 1fr 1fr; } }
+
+  /* Install */
+  pre {
+    background: var(--term); color: var(--term-ink); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 24px 0 0; }
+  .steps li { counter-increment: step; position: relative; padding: 0 0 22px 46px; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; width: 32px; height: 32px;
+    border-radius: 50%; background: var(--ink); color: var(--paper);
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .reqs { color: var(--muted); font-size: .95rem; margin-top: 8px; }
+
+  /* Privacy */
+  .privacy ul { padding-left: 20px; margin: 16px 0 0; }
+  .privacy li { margin-bottom: 8px; }
+
+  /* Colors strip */
+  .palette { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin: 0 0 18px; max-width: 320px; }
+  .palette span { flex: 1; }
+
+  footer { padding: 40px 0 56px; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+  footer ul { list-style: none; padding: 0; margin: 0 0 16px; display: flex; gap: 20px; flex-wrap: wrap; }
+  footer a { color: var(--ink); }
+
+  @media (prefers-color-scheme: dark) {
+    :root { --ink: #f5f5f7; --muted: #a1a6ae; --line: #2c2f36; --paper: #111214; --soft: #1b1d21; --term: #000; }
+    .btn { border-color: var(--ink); color: var(--ink); }
+    .btn.primary { background: var(--ink); color: var(--paper); }
+    .steps li::before { background: var(--ink); color: var(--paper); }
+    .shot { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#what">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <img src="../plugin/.claude-plugin/icon.png" alt="" width="44" height="44">
+      <span>Session Groups</span>
+    </div>
+    <h1>Your Claude Code chats, in color-coded groups.</h1>
+    <p class="lead">Group your terminal chats by project, branch or title. Find and resume any of them from one keyboard-driven list above the prompt.</p>
+    <span class="status">Install from source today · Anthropic plugin directory listing: pending</span>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install</a>
+      <a class="btn" href="https://github.com/moiam/session-groups">View on GitHub</a>
+    </div>
+
+    <figure class="shot">
+      <img src="../plugin/screenshots/list.png" alt="The /groups list in Claude Code: the Bug fixes group in red and the Backend group in blue, each with its chats, branch and last activity." width="1766" height="928">
+      <figcaption>The <code>/groups</code> list, opened above the prompt. Chats are sample data.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="what">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="muted">A plugin for Claude Code in the terminal. It sorts your chats into groups and gives you one list to find them.</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="dot" style="background: var(--red)"></span>Groups fill themselves</h3>
+        <p>Rules match the project folder, the git branch or the chat's title. They apply to your past chats too.</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background: var(--yellow)"></span>Or put a chat in a group by hand</h3>
+        <p>Whatever the rules say, any chat can go in a group with one command, or from the list.</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background: var(--green)"></span>Groups across all projects</h3>
+        <p>Gather every bug fix, whatever the repository. Each group gets a color from Claude Code's palette.</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background: var(--blue)"></span>One list, from the keyboard</h3>
+        <p>Open and close groups, type to search, press Enter to resume. <code>/groups back</code> returns you to the chat you left.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="look">
+  <div class="wrap">
+    <h2>How it looks</h2>
+    <p class="muted">Screens from a sandbox with made-up projects and titles.</p>
+    <div class="shots two">
+      <figure class="shot" style="margin-top:0">
+        <img src="../plugin/screenshots/commands.png" alt="Typing /groups commands in Claude Code to create two groups and their rules." width="1766" height="524">
+        <figcaption>Create groups and rules with commands.</figcaption>
+      </figure>
+      <figure class="shot" style="margin-top:0">
+        <img src="../plugin/screenshots/search.png" alt="The /groups list filtered by the word fix, showing only the matching chats." width="1766" height="640">
+        <figcaption>Type to search titles, groups, folders and branches.</figcaption>
+      </figure>
+      <figure class="shot" style="margin-top:0">
+        <img src="../plugin/screenshots/group-picker.png" alt="The group picker, used to put one chat in a group by hand." width="1766" height="712">
+        <figcaption>Put one chat in a group by hand.</figcaption>
+      </figure>
+      <figure class="shot" style="margin-top:0">
+        <img src="../plugin/screenshots/actions-bar.png" alt="The actions bar at the foot of the list, offering the actions for the chat under the cursor." width="1766" height="928">
+        <figcaption>Space shows the actions for where the cursor is.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="muted">The plugin is not in the directory yet, so install it from source. It needs nothing else: no account, no other software.</p>
+    <ol class="steps">
+      <li>
+        <h3>Clone the repository</h3>
+        <pre><code>git clone https://github.com/moiam/session-groups.git</code></pre>
+      </li>
+      <li>
+        <h3>Start Claude Code with the plugin folder</h3>
+        <pre><code>claude --plugin-dir session-groups/plugin</code></pre>
+      </li>
+      <li>
+        <h3>Open the list</h3>
+        <p class="muted">Type <code>/groups</code> at the prompt. Then try a first group:</p>
+        <pre><code>/groups new Backend blue
+/groups rule Backend folder ~/projects/api*</code></pre>
+      </li>
+    </ol>
+    <p class="reqs">Requires Claude Code in a terminal. Tested on Claude Code 2.1.339 on macOS. Native Windows is not supported. Session Groups adds nothing to Claude in the browser, the desktop or mobile apps.</p>
+  </div>
+</section>
+
+<section id="privacy" class="privacy">
+  <div class="wrap">
+    <h2>Privacy</h2>
+    <p>Session Groups runs entirely on your machine.</p>
+    <ul>
+      <li><strong>It reads metadata only</strong> from Claude Code's local session files: session ID, folder, git branch, title and last-modified time. It never reads what you or Claude wrote.</li>
+      <li><strong>It stores only</strong> your group names, colors, rules, the chats you assigned by hand and the last chat you left, in Claude Code's storage for this plugin.</li>
+      <li><strong>It never changes</strong> your chats or their titles.</li>
+      <li><strong>It makes no network requests.</strong> No account, no telemetry.</li>
+    </ul>
+    <p class="muted">The full statement is in the <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data">plugin README</a>.</p>
+  </div>
+</section>
+
+<section id="links">
+  <div class="wrap">
+    <h2>Read more</h2>
+    <div class="palette" aria-hidden="true">
+      <span style="background: var(--red)"></span>
+      <span style="background: var(--yellow)"></span>
+      <span style="background: var(--green)"></span>
+      <span style="background: var(--blue)"></span>
+    </div>
+    <p>Source, issues and the full documentation are on GitHub.</p>
+    <p>
+      <a href="https://github.com/moiam/session-groups">Repository</a> ·
+      <a href="https://github.com/moiam/session-groups/blob/main/plugin/README.md">Plugin README</a> ·
+      <a href="https://github.com/moiam/session-groups/issues">Report a problem</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <ul>
+      <li><a href="https://github.com/moiam/session-groups">GitHub</a></li>
+      <li><a href="https://github.com/moiam/session-groups/blob/main/LICENSE">MIT license</a></li>
+      <li><a href="https://github.com/moiam/session-groups/blob/main/AUTHORS.md">Authors and AI assistance</a></li>
+    </ul>
+    <p>Session Groups is an independent project and is not made or endorsed by Anthropic.</p>
+  </div>
+</footer>
+</body>
+</html>
