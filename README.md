@@ -22,6 +22,7 @@ The plugin itself is the [`plugin/`](plugin/) folder; its [README](plugin/README
 | [docs/audit/](docs/audit/README.md) | Audit trail |
 | [CLAUDE.md](CLAUDE.md) | Instructions for AI coding agents |
 | [AUTHORS.md](AUTHORS.md) | Authorship and AI assistance |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to report issues and contribute changes |
 
 ## License
 

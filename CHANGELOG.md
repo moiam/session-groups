@@ -4,6 +4,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- `CONTRIBUTING.md`: how to report bugs and security problems, the privacy rules a change must keep, setup, the checks, commits (DCO sign-off, AI-assistance trailer) and pull requests. Repository only; the plugin is unchanged.
+
 ## [0.1.1] - 2026-12-09
 
 Fixes from the code review of 0.1.0 (S-9), each with a test that fails without it. The version submitted to the directory.

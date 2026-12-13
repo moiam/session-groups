@@ -561,3 +561,55 @@ A-006's "Sensors run" table says "S-1 warns only `ICON_MISSING`". That was wrong
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-009 · 2026-12-13 · Directory guidance re-checked before submitting; CONTRIBUTING
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5 (before task 9; CONTRIBUTING is outside the brief's tasks, requested by the owner) |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.346)            |
+| **Source**       | Session 2026-12-13; branch `phase/P5-fixes`              |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+The owner asked to check Anthropic's current directory documentation before submitting, to avoid a refusal over format, and to add a `CONTRIBUTING.md`.
+
+### Findings and evidence
+
+| # | Finding | Evidence (how to repeat) |
+|---|---|---|
+| 1 | The released tag passes every check the docs publish | Fresh clone of `session-groups--v0.1.1`; `claude plugin validate --profile directory --strict plugin` on 2.1.346; `git ls-files plugin` (54 files, sizes, extensions); no `.gitattributes`; `git archive HEAD \| wc -c` (1.4 MB) |
+| 2 | `validate` now says it applies none of the directory's own rules for mod code; only the portal's Validate does | F-122 |
+| 3 | The checklist has a new result, *Refused after you submit*; a subfolder plugin is scanned alone (root `.npmrc` not read as the plugin's) | F-123 |
+| 4 | The Policy (dated 2026-10-27) adds 3.I "published design guidelines for Software", not found | F-124 |
+| 5 | No directory install command exists; `/plugin directory` browses it | F-126 |
+| 6 | The mod needs Claude Code 2.1.333 or later (`ui.key`) and `plugin.json` doesn't say so; `engines` and `network` pass strict validate | F-127 |
+| 7 | Sensors S-1 to S-8 pass on 2.1.346 | `sh scripts/sensors.sh` |
+
+### Decisions
+
+None taken. Four proposals for the owner are in the P5 brief's *Notes for next session* (version floor, install line, sample data for 3.D, Validate before Submit).
+
+### Changes made
+
+- `CONTRIBUTING.md` (new, repository root, not in `plugin/`); linked from `README.md` and `AUTHORS.md`.
+- `docs/PLATFORM-FACTS.md` §2i: F-122 to F-127.
+- `docs/phases/P5-submission.md`: notes and proposals; `CHANGELOG.md` *Unreleased*.
+- Nothing in `plugin/` changed; the submission still tracks `session-groups--v0.1.1`.
+
+### Sensors run
+
+| Sensor | Result |
+| ------ | ------ |
+| `sh scripts/sensors.sh` | S-1 to S-8 pass (140 tests) on Claude Code 2.1.346 |
+
+### Risks and open questions
+
+- Mod-specific directory rules are not public (F-122); the portal's Validate report is the first place they show.
+- Policy 3.D and 1.G (Q-7) remain the likeliest review questions.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off
