@@ -23,12 +23,7 @@ Sort your Claude Code chats into **named, color-coded groups**, and find and res
 
 From the Claude plugin directory: search for **Session Groups** and install it.
 
-To try it from source:
-
-```sh
-git clone https://github.com/moiam/session-groups.git
-claude --plugin-dir session-groups/plugin
-```
+To try it from source instead, follow *Try it from source* in the [repository's README](https://github.com/moiam/session-groups#try-it-from-source).
 
 ## Quick start
 
@@ -116,6 +111,7 @@ In detail:
 - **What it stores.** One JSON file of the plugin's, in Claude Code's plugin storage under `~/.claude/plugins/store/`. It holds no message text and no titles. Other programs on your machine can read it, Claude included if you ask it to.
 - **What it shows to Claude.** Nothing. `/groups` answers only to you; its text is not sent to the model.
 - **The prompt box.** While the list is open it takes the keys you type at the prompt, Enter included, to drive the list; Esc gives them back.
+- **What it hooks in Claude Code.** When a session starts, it adds the `/groups` command. It answers the running of its own `/groups` command only, never another command's, and doesn't change how any command runs. While its list is open, it draws the list in the band above the prompt and takes the prompt's keys and edits to drive and search it; while the list is closed, those hooks pass everything on to Claude Code unchanged.
 - **How long.** Until you delete the groups or the storage file (see *Uninstall*).
 - **Network.** None. No telemetry, no updates of its own, no accounts.
 

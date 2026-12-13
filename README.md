@@ -6,6 +6,15 @@ A Claude Code plugin that sorts your terminal chats into **named, color-coded gr
 
 **Using it:** see the plugin's README, [plugin/README.md](plugin/README.md).
 
+## Try it from source
+
+Needs Claude Code 2.1.333 or later, in a terminal.
+
+```sh
+git clone https://github.com/moiam/session-groups.git
+claude --plugin-dir session-groups/plugin
+```
+
 ## Where things are
 
 The plugin itself is the [`plugin/`](plugin/) folder; its [README](plugin/README.md) is what the directory shows. Everything else here is for building it.

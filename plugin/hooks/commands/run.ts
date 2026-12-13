@@ -10,7 +10,7 @@ import { readConfig, updateConfig, type StoreError } from '../store/store'
 import { goBack } from './back'
 import { EXAMPLES, parseCommand, type Command } from './parse'
 
-const q = (name: string) => `«${name}»`
+const q = (name: string) => '«' + name + '»'
 
 function groupNames(config: StoredConfig): string {
   return config.groups.length === 0 ? 'there are no groups yet' : `groups: ${config.groups.map((g) => g.name).join(', ')}`
@@ -19,7 +19,7 @@ function groupNames(config: StoredConfig): string {
 /** One line for a store error: what was wrong and an example (R-CMD-1). */
 /** A group name as it must be typed in a command: in quotes when it holds a space (S-9 review). */
 function typed(name: string): string {
-  return /\s/.test(name) ? `"${name}"` : name
+  return /\s/.test(name) ? '"' + name + '"' : name
 }
 
 export function errorText(error: ConfigError | StoreError, config: StoredConfig, command: Command): string {
@@ -109,7 +109,7 @@ export async function runGroups($: EngineInterface, args: string): Promise<strin
       return change($, command, (c) => addGroup(c, command.name, command.color), (c) => {
         const g = c.groups[c.groups.length - 1]
         const name = g?.name ?? command.name
-        const ref = /\s/.test(name) ? `"${name}"` : name
+        const ref = typed(name)
 
         return `Created ${q(name)} (${g?.color ?? 'default'}). Add a rule: /groups rule ${ref} folder ~/work/*, or put this chat in it: /groups add ${ref}`
       })
