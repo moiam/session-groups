@@ -4,6 +4,16 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+States the oldest Claude Code it runs on. The version submitted to the directory, in place of 0.1.1.
+
+### Changed
+- `plugin.json` declares `"engines": {"claude-code": ">=2.1.333"}`, and the README's requirements say "Claude Code 2.1.333 or later". Older versions can't load the plugin (it uses the `ui.key` event, new in 2.1.333), so they are now told so up front instead of installing a plugin that can't start (D-49).
+
+### Added
+- `CONTRIBUTING.md`: how to report bugs and security problems, the privacy rules a change must keep, setup, the checks, commits (DCO sign-off, AI-assistance trailer) and pull requests. Repository only; the plugin is unchanged.
+
 ## [0.1.1] - 2026-12-09
 
 Fixes from the code review of 0.1.0 (S-9), each with a test that fails without it. The version submitted to the directory.

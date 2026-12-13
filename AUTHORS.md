@@ -22,4 +22,4 @@ This project is developed with AI assistance. **Claude** (Anthropic), through **
 
 ## Contributors
 
-External contributions are welcome once the project is public. Contributors sign off their commits (`git commit -s`, [Developer Certificate of Origin](https://developercertificate.org/)) to certify they have the right to submit the work under this project's license.
+External contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Contributors sign off their commits (`git commit -s`, [Developer Certificate of Origin](https://developercertificate.org/)) to certify they have the right to submit the work under this project's license.
