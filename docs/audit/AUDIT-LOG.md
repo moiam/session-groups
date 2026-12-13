@@ -613,3 +613,52 @@ None taken. Four proposals for the owner are in the P5 brief's *Notes for next s
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-010 · 2026-12-13 · Version floor declared (D-49); release 0.1.2 prepared
+
+|                  |                                                          |
+| ---------------- | -------------------------------------------------------- |
+| **Phase**        | P5 (before task 9)                                       |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.346)            |
+| **Source**       | Session 2026-12-13; branch `phase/P5-engines`            |
+| **Sign-off**     | Pending                                                  |
+
+### Scope
+
+The owner accepted proposal 1 of A-009: declare the oldest Claude Code version the plugin runs on. The owner also pasted the directory's "Design guidelines" page, the open point of F-124.
+
+### Findings and evidence
+
+| # | Finding | Evidence (how to repeat) |
+|---|---|---|
+| 1 | 2.1.332 can't load the mod (`"ui.key" is not an event`); 2.1.333 validates it and passes 140 of 140 tests | F-128: each version installed from npm into a scratch folder, run with a throwaway `HOME` and `CLAUDE_CONFIG_DIR` on the code of `session-groups--v0.1.1` |
+| 2 | The design guidelines cover MCP Apps only, not terminal plugins | F-129 |
+
+### Decisions
+
+| ID | Decision | Owner | Notes |
+|---|---|---|---|
+| D-49 | `plugin.json` declares `engines` `>=2.1.333`; README says so; version 0.1.2 is what the submission tracks | Owner (Claude proposed) | `network` not declared |
+
+### Changes made
+
+- `plugin/.claude-plugin/plugin.json`: `engines`, version `0.1.2`. `plugin/README.md`: requirements line.
+- `docs/SPEC.md` *Target*, `site/index.html`, `site/README.md`: the same floor.
+- `docs/DECISIONS.md` D-49; `docs/PLATFORM-FACTS.md` F-128, F-129 (F-124 points to F-129); `CHANGELOG.md` `[0.1.2]`; P5 brief notes and task 9's tag.
+
+### Sensors run
+
+| Sensor | Result |
+| ------ | ------ |
+| `sh scripts/sensors.sh` | See the commit; run by the pre-commit hook |
+| `claude plugin validate --profile directory --strict` | Run on the branch before the tag |
+
+### Risks and open questions
+
+- Merge, tag and push wait for the owner's go-ahead; the submission waits for the tag.
+- Nothing keeps the floor true over time yet; a CI job on 2.1.333 would (not proposed as a decision yet).
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off

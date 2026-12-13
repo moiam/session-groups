@@ -33,7 +33,7 @@ The page loads its screenshot from `../plugin/screenshots/list.png`, so serve it
 | Reads metadata only, never message text; never changes chats or titles | SPEC R-SES-3, §1, §6 |
 | Stores only groups, rules, hand assignments and the last chat left | SPEC §6; plugin/README.md "Privacy and your data" |
 | No network, no account, no telemetry | SPEC C-3; sensor S-4 (rule S4-2) |
-| Tested on Claude Code 2.1.339 on macOS; no native Windows | plugin/README.md; SPEC Target |
+| Needs Claude Code 2.1.333 or later; tested on 2.1.339 on macOS; no native Windows | plugin/README.md; SPEC Target; D-49, F-128 |
 | Install from source with `claude --plugin-dir` | plugin/README.md; CLAUDE.md "Checks" |
 | Not yet in the directory | WORKFLOW P5 task 9 (owner submits) |
 

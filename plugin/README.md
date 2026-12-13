@@ -16,7 +16,7 @@ Sort your Claude Code chats into **named, color-coded groups**, and find and res
 
 ## Requirements
 
-- Claude Code in a terminal. Tested on Claude Code 2.1.339 on macOS. Native Windows isn't supported.
+- Claude Code 2.1.333 or later, in a terminal. Tested on Claude Code 2.1.339 on macOS. Native Windows isn't supported.
 - Nothing else: no account, no network, no other software.
 
 ## Install
