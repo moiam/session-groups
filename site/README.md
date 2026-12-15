@@ -2,7 +2,7 @@
 
 `index.html` is a single static page. Its CSS (built with Tailwind CSS v3), the logo and the favicon are inlined, so they cannot go missing; the only file it loads is the screenshot `../plugin/screenshots/list.png`, at the top. The other screens on the page (Colors, How it works, In the list) are drawn in HTML from the real ones, so they stay sharp and can carry numbered notes. A small inline script handles the light/dark toggle (in the top bar, which is sticky), the copy buttons, the color swatches of the Colors section and the smooth opening of the FAQ answers. Links to other sites open in a new tab. It is not part of the plugin: `plugin/` is what the directory publishes (D-46), and this folder is not.
 
-To rebuild the CSS after changing classes in `index.html`, run Tailwind v3 with `darkMode: 'class'` and `content` pointing at `site/index.html`, input `@tailwind base/components/utilities`, output `--minify` to a temporary file, then paste it into the first `<style>` block in `index.html`. The second `<style>` block is written by hand (the multicolor fill of the "Install from source" and GitHub buttons on hover, the icons in links and buttons, and the screens drawn in HTML); keep it as it is. Tailwind is not a dependency of the repo (D-35): run it from a folder outside the repo.
+To rebuild the CSS after changing classes in `index.html`, run Tailwind v3 with `darkMode: 'class'` and `content` pointing at `site/index.html`, input `@tailwind base/components/utilities`, output `--minify` to a temporary file, then paste it into the first `<style>` block in `index.html`. The second `<style>` block is written by hand (the multicolor fill of the "Install the plugin" and GitHub buttons on hover, the icons in links and buttons, and the screens drawn in HTML); keep it as it is. Tailwind is not a dependency of the repo (D-35): run it from a folder outside the repo.
 
 `assets/` holds the site's icons, copied from the logo kit (outside the repo), which is drawn from the same geometry as `plugin/.claude-plugin/icon.png`: `icon-512.png` and `apple-touch-icon.png` are the app-style icon (white square with rounded corners), and `favicon-32.png` is the favicon, with the cube cropped close to the edge so it reads in a browser tab. The page embeds two images as data: the favicon (`favicon-32.png` as is) and the logo of the top bar and footer, which is the kit's cube without a background, 128 px high (not kept in `assets/`). The official icon is unchanged.
 
@@ -11,7 +11,11 @@ To rebuild the CSS after changing classes in `index.html`, run Tailwind v3 with 
 - Double-click `site/index.html`, or
 - from the repo root: `python3 -m http.server 8000`, then open `http://localhost:8000/site/`.
 
-The page loads its screenshot from `../plugin/screenshots/list.png`, so serve it from the repo root, not from inside `site/`, or open it from the repo folder. If you publish this page somewhere else, copy that PNG next to it and change the path. Without it, the page shows no screenshot at the top.
+The page loads its screenshot from `../plugin/screenshots/list.png`, so serve it from the repo root, not from inside `site/`, or open it from the repo folder. Without it, the page shows no screenshot at the top.
+
+## Published at
+
+<https://moiam.github.io/session-groups/>, on GitHub Pages. `.github/workflows/pages.yml` publishes it on every push to `main` that changes the page or its screenshot: it copies `index.html`, `assets/` and that PNG into one folder and points the page at the copy. Nothing else of the repo is published there.
 
 ## Where each claim comes from (CLAUDE.md rule 2)
 
@@ -34,7 +38,7 @@ The page loads its screenshot from `../plugin/screenshots/list.png`, so serve it
 | Stores only groups, rules, hand assignments and the last chat left | SPEC §6; plugin/README.md "Privacy and your data" |
 | No network, no account, no telemetry | SPEC C-3; sensor S-4 (rule S4-2) |
 | Needs Claude Code 2.1.333 or later; tested on 2.1.339 on macOS; no native Windows | plugin/README.md; SPEC Target; D-49, F-128 |
-| Install from source with `claude --plugin-dir` | plugin/README.md; CLAUDE.md "Checks" |
+| Install with `/plugin install … --marketplace moiam/session-groups`; Claude Code asks to confirm, and it works without a restart | plugin/README.md; `.claude-plugin/marketplace.json`; tried on 2.1.347 in a sandbox, 2026-12-15 |
 | Not yet in the directory | WORKFLOW P5 task 9 (owner submits) |
 
 If a claim changes, change it here and in the source it cites. Don't add a claim about Claude Code without a `PLATFORM-FACTS.md` entry.

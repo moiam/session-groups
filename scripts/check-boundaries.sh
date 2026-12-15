@@ -165,8 +165,33 @@ if ! cmp -s LICENSE plugin/LICENSE; then
     "LICENSE vs plugin/LICENSE"
 fi
 
+# --- S4-9: only register.tsx touches the engine object, and plainly ---------
+# The directory refuses a mod whose hooks file hands `$` to another file, or
+# uses it any other way than `$.noun.method(...)` or as the one argument of a
+# function of that file (its finding MOD_CAPABILITY_USE_NOT_PLAIN; neither
+# `claude plugin validate` nor its directory profile reports it). So
+# register.tsx makes a Host (hooks/host.ts) and the rest works with that.
+# Comment lines don't count. A function of register.tsx that takes `$` is
+# added to OWN_FUNCTIONS here.
+OWN_FUNCTIONS='hostOf|registerCommand'
+NOT_COMMENT=':[0-9]+:[[:space:]]*(//|\*|/\*)'
+m=$(printf '%s\n' "$CODE" | grep -E '^plugin/hooks/' | grep -vE '^plugin/hooks/register\.tsx$' |
+  grep_files '\$[[:space:]]*[].,):[]|EngineInterface' | grep -vE "$NOT_COMMENT")
+# What is left of each line of register.tsx once the allowed forms are taken out.
+m2=$(printf '%s\n' plugin/hooks/register.tsx | grep_files '\$' | grep -vE "$NOT_COMMENT" |
+  sed -E -e 's/\$\.[A-Za-z]+\.[A-Za-z]+\(//g' -e 's/\(\$, e(, next)?\) =>//g' -e 's/\(\$: EngineInterface\)//g' \
+    -e 's/(^|[^A-Za-z0-9_.])('"$OWN_FUNCTIONS"')\(\$\)//g' | grep '\$')
+# Reading files is for hooks/sessions/ alone (CLAUDE.md rule 4); register.tsx only passes the calls on.
+m3=$(printf '%s\n' "$CODE" | grep -E '^plugin/hooks/' | grep -vE '^plugin/hooks/(sessions/|register\.tsx$)' |
+  grep_files '\.[[:space:]]*fs([^A-Za-z0-9_]|$)|\{[^}]*(^|[^A-Za-z0-9_])fs([^A-Za-z0-9_][^}]*)?\}[[:space:]]*=' | grep -vE "$NOT_COMMENT")
+m=$(printf '%s\n%s\n%s\n' "$m" "$m2" "$m3" | grep . || true)
+[ -n "$m" ] && fail "S4-9" "the engine object used outside register.tsx, or not plainly, or files read outside hooks/sessions/" \
+  "The directory lists a mod's calls from the source of the file that declares its hooks, and refuses the mod when \$ leaves that file or is used any other way than \$.noun.method(...). And only hooks/sessions/ may read files (CLAUDE.md rule 4)." \
+  "Take a \`host: Host\` (hooks/host.ts) instead of \$. For a new call, add it to the Host type and to hostOf in register.tsx, written plainly: \$.noun.method(...), no brackets, casts, '!' or '?.'. Read files only through hooks/sessions/." \
+  "$m"
+
 if [ "$failures" -gt 0 ]; then
   printf '\nS-4 failed: %s rule(s) broken. See each message above.\n' "$failures"
   exit 1
 fi
-printf '✔ S-4: 8 boundary rules pass (%s code files, all committable files scanned)\n' "$checked"
+printf '✔ S-4: 9 boundary rules pass (%s code files, all committable files scanned)\n' "$checked"

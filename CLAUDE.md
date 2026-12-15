@@ -59,7 +59,8 @@ Only `plugin/` is published. Development files stay outside it. Paths in rules a
 plugin/                             what the directory publishes
   .claude-plugin/plugin.json        manifest
   hooks/hooks.json                  { "modules": ["./register.tsx"] }
-  hooks/register.tsx                wiring only (events → domain → UI)
+  hooks/register.tsx                wiring only (events → domain → UI); the only file that touches `$` (S4-9)
+  hooks/host.ts                     what the plugin asks of Claude Code, as a type; register.tsx makes it
   hooks/sessions/                   ONLY place that knows Claude Code's file format
   hooks/rules/                      pure rule matching, imports no other hooks/ folder
   hooks/store/                      groups, rules, assignments in $.store
@@ -68,9 +69,10 @@ plugin/                             what the directory publishes
   types/index.d.ts                  $.state contract
   tests/                            synthetic samples + tests (claude plugin test needs them here)
   README.md, LICENSE                the listing's description; same LICENSE as the root (S4-8)
+.claude-plugin/marketplace.json     installs the plugin from this repo: /plugin install session-groups --marketplace moiam/session-groups
 tsconfig.json, package.json, .npmrc  type checking (TypeScript only, D-35)
 scripts/                            sensors (e.g. check-boundaries.sh)
-site/                               landing page (static HTML, not part of the plugin; see site/README.md)
+site/                               landing page (static HTML, not part of the plugin; see site/README.md), published by .github/workflows/pages.yml
 docs/                               spec, workflow, harness, decisions, facts, phases, audit
 CLAUDE.md, AGENTS.md, README.md     for people and agents working on the repo
 ```

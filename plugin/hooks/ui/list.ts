@@ -6,19 +6,19 @@
 // The state lives in this module only: a reload or a closed list forgets it,
 // and nothing of it is stored but the way back (R-PNL-5, R-PNL-11, D-37).
 //
-// Plain functions only: validate refuses `$` handed to a method
-// (`list.open($)`), so register.tsx calls these and they keep the state here.
+// Plain functions over a Host: register.tsx makes it from the engine object,
+// calls these, and they keep the state here.
 
-import type { EngineInterface, PromptChangeInput, PromptDecoration, PromptEditInput, PromptEditResult, RenderElement, RenderInput, UiKeyInput, UiKeyResult } from 'claude-code'
+import type { PromptChangeInput, PromptDecoration, PromptEditInput, PromptEditResult, RenderInput, SessionLoadResult, UiKeyInput, UiKeyResult } from 'claude-code'
 
 import type { GroupColor, Session } from '../../types'
+import type { Host } from '../host'
 import { claudeConfigDir, projectOfTranscript, readSessions } from '../sessions/read'
 import { resumeInstruction } from '../sessions/resume'
 import { shownTitle } from '../sessions/title'
 import { addGroupWith, assignAll, deleteGroupById, MAX_NAME_LENGTH, recolorGroupById, renameGroupById, setBack } from '../store/config'
 import { readConfig, updateConfig } from '../store/store'
-import { drawBlocks } from './draw'
-import { layout, SEARCH_COLOR } from './lines'
+import { layout, SEARCH_COLOR, type Block } from './lines'
 import { oneAtATime } from './once'
 import { afterAssign, afterDelete, afterGroupEdit, afterRefusal, BUSY_TEXT, resumedText, initialState, LOAD_FAILED_TEXT, quote, reduceKey, resumePlan, withSearch, type Band, type ListData, type ListState, type MarkerStyle, type Notice } from './model'
 
@@ -41,43 +41,43 @@ export function searchPaint(text: string): PromptDecoration[] {
 }
 
 /** The current chat's project, from its transcript's place; `undefined` when unknown. */
-async function currentProject($: EngineInterface): Promise<string | undefined> {
+async function currentProject(host: Host): Promise<string | undefined> {
   try {
-    return projectOfTranscript((await $.session.info()).transcriptPath)
+    return projectOfTranscript((await host.session.info()).transcriptPath)
   } catch {
     return undefined
   }
 }
 
-function redraw($: EngineInterface): void {
-  $.ui.invalidate('ui.render')
+function redraw(host: Host): void {
+  host.ui.redraw()
 }
 
-function show($: EngineInterface, state: ListState): void {
+function show(host: Host, state: ListState): void {
   if (!open) return
   open.state = state
-  redraw($)
+  redraw(host)
 }
 
-function notice($: EngineInterface, n: Notice): void {
-  if (open) show($, { ...open.state, notice: n })
+function notice(host: Host, n: Notice): void {
+  if (open) show(host, { ...open.state, notice: n })
 }
 
-async function load($: EngineInterface): Promise<{ data: ListData; isNewer: boolean }> {
-  const { config, isNewer } = await readConfig($)
-  const dir = await claudeConfigDir($)
-  const sessions = dir === undefined ? [] : await readSessions($, dir)
+async function load(host: Host): Promise<{ data: ListData; isNewer: boolean }> {
+  const { config, isNewer } = await readConfig(host)
+  const dir = await claudeConfigDir(host)
+  const sessions = dir === undefined ? [] : await readSessions(host, dir)
 
   const data: ListData = {
     sessions,
     groups: config.groups,
     assignments: config.assignments,
-    home: await $.env.get('HOME'),
-    currentId: await $.session.id(),
-    currentProject: await currentProject($),
-    currentFolder: await $.session.cwd(),
+    home: await host.env.home(),
+    currentId: await host.session.id(),
+    currentProject: await currentProject(host),
+    currentFolder: await host.session.cwd(),
     backId: config.back?.sessionId,
-    now: await $.clock.now(),
+    now: await host.clock.now(),
     markerStyle,
   }
 
@@ -85,35 +85,35 @@ async function load($: EngineInterface): Promise<{ data: ListData; isNewer: bool
 }
 
 /** Closes the list and clears the search from the prompt box (R-PNL-4, R-PNL-9). */
-export async function closeList($: EngineInterface): Promise<void> {
+export async function closeList(host: Host): Promise<void> {
   open = undefined
-  redraw($)
+  redraw(host)
   // No box to clear (a dialog holds it): nothing was searched there.
-  await fillBox($, '')
+  await fillBox(host, '')
 }
 
 /** Resumes a chat in place (R-PNL-6), or says in the list why not (R-PNL-7, R-PNL-8). */
-async function resume($: EngineInterface, id: string, session: Session | undefined): Promise<void> {
+async function resume(host: Host, id: string, session: Session | undefined): Promise<void> {
   if (!open) return
   const { data } = open
   const plan = resumePlan(data, id, session, band, resumeInstruction)
-  if (plan.kind === 'close') return closeList($)
-  if (plan.kind === 'notice') return notice($, plan.notice)
+  if (plan.kind === 'close') return closeList(host)
+  if (plan.kind === 'notice') return notice(host, plan.notice)
 
-  let result: Awaited<ReturnType<EngineInterface['session']['load']>>
+  let result: SessionLoadResult
   try {
-    result = await $.session.load({ id: plan.id })
+    result = await host.session.load({ id: plan.id })
   } catch {
     // Refused with nothing changed: under a turn or a dialog (F-12).
-    return notice($, { tone: 'warning', text: band.isWorking ? BUSY_TEXT : LOAD_FAILED_TEXT })
+    return notice(host, { tone: 'warning', text: band.isWorking ? BUSY_TEXT : LOAD_FAILED_TEXT })
   }
-  if (result.skip !== undefined) return notice($, { tone: 'warning', text: `Not resumed: ${result.skip}` })
+  if (result.skip !== undefined) return notice(host, { tone: 'warning', text: `Not resumed: ${result.skip}` })
 
   const from = data.sessions.find((s) => s.id === data.currentId)
-  await closeList($)
+  await closeList(host)
   // The way back (R-PNL-11): the chat just left, for the back row and /groups back.
-  const saved = await updateConfig($, (c) => setBack(c, data.currentId))
-  $.ui.toast(resumedText(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}.`, from, !('error' in saved)))
+  const saved = await updateConfig(host, (c) => setBack(c, data.currentId))
+  host.ui.toast(resumedText(`Resumed ${quote(session ? shownTitle(session) : id.slice(0, 8))}.`, from, !('error' in saved)))
 }
 
 /** What the picker or a rename from the list says when a store change was refused (D-42, D-45). */
@@ -143,9 +143,9 @@ export function refusedText(error: string, name: string | undefined, context: 'c
  * group for them, from the picker (R-RULE-8, D-41, D-42). The prompt box gets
  * the search back once a new group's name is done with.
  */
-async function assignFromList($: EngineInterface, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }): Promise<void> {
+async function assignFromList(host: Host, sessionIds: readonly string[], target: { groupId: string | undefined } | { name: string }): Promise<void> {
   if (!open) return
-  const result = await updateConfig($, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
+  const result = await updateConfig(host, (c) => ('name' in target ? addGroupWith(c, target.name, sessionIds) : assignAll(c, sessionIds, target.groupId)))
   if (!open) return
   const naming = open.state.picker?.naming
   if ('error' in result) {
@@ -153,43 +153,43 @@ async function assignFromList($: EngineInterface, sessionIds: readonly string[],
     // the picker, and the box gets the search back (S-9 review).
     const keepNaming = 'name' in target && result.error.startsWith('name-')
     const refused = afterRefusal(open.state, keepNaming, { tone: 'warning', text: refusedText(result.error, 'name' in target ? target.name : undefined, 'create') })
-    show($, refused.state)
-    if (refused.fill !== undefined) await fillBox($, refused.fill)
+    show(host, refused.state)
+    if (refused.fill !== undefined) await fillBox(host, refused.fill)
 
     return
   }
   const groupId = 'name' in target ? result.config.groups[result.config.groups.length - 1]?.id : target.groupId
   const next = afterAssign({ ...open.data, assignments: result.config.assignments, groups: result.config.groups }, open.state, sessionIds, groupId)
   open = { data: next.data, state: next.state }
-  redraw($)
-  if (naming) await fillBox($, naming.search)
+  redraw(host)
+  if (naming) await fillBox(host, naming.search)
 }
 
 /** Gives a group another color or name from its header (D-45), by ID; a refused name stays open to fix. */
-async function editFromList($: EngineInterface, change: { kind: 'recolor'; groupId: string; color: GroupColor } | { kind: 'rename'; groupId: string; name: string }): Promise<void> {
+async function editFromList(host: Host, change: { kind: 'recolor'; groupId: string; color: GroupColor } | { kind: 'rename'; groupId: string; name: string }): Promise<void> {
   if (!open) return
-  const result = await updateConfig($, (c) => (change.kind === 'recolor' ? recolorGroupById(c, change.groupId, change.color) : renameGroupById(c, change.groupId, change.name)))
+  const result = await updateConfig(host, (c) => (change.kind === 'recolor' ? recolorGroupById(c, change.groupId, change.color) : renameGroupById(c, change.groupId, change.name)))
   if (!open) return
   const edit = open.state.groupEdit
   if ('error' in result) {
     const keep = change.kind === 'rename' && result.error.startsWith('name-')
     const refused = afterRefusal(open.state, keep, { tone: 'warning', text: refusedText(result.error, change.kind === 'rename' ? change.name : undefined, 'rename') })
-    show($, refused.state)
-    if (refused.fill !== undefined) await fillBox($, refused.fill)
+    show(host, refused.state)
+    if (refused.fill !== undefined) await fillBox(host, refused.fill)
 
     return
   }
   const next = afterGroupEdit(open.data, open.state, result.config.groups)
   open = { data: next.data, state: next.state }
-  redraw($)
-  if (edit?.kind === 'rename') await fillBox($, edit.search)
+  redraw(host)
+  if (edit?.kind === 'rename') await fillBox(host, edit.search)
 }
 
 /** Deletes a group the person confirmed in the list (D-44, R-GRP-3), by ID: a rename meanwhile changes nothing. */
-async function deleteFromList($: EngineInterface, groupId: string): Promise<void> {
+async function deleteFromList(host: Host, groupId: string): Promise<void> {
   if (!open) return
   let name = open.data.groups.find((g) => g.id === groupId)?.name ?? ''
-  const result = await updateConfig($, (c) => {
+  const result = await updateConfig(host, (c) => {
     name = c.groups.find((g) => g.id === groupId)?.name ?? name
 
     return deleteGroupById(c, groupId)
@@ -197,19 +197,19 @@ async function deleteFromList($: EngineInterface, groupId: string): Promise<void
   if (!open) return
   if ('error' in result) {
     const text = result.error === 'no-such-group' ? `${quote(name)} was already deleted in another chat.` : 'Your groups were busy in another chat; nothing was changed. Try again.'
-    show($, { ...open.state, confirm: undefined, notice: { tone: 'warning', text } })
+    show(host, { ...open.state, confirm: undefined, notice: { tone: 'warning', text } })
 
     return
   }
   const next = afterDelete(open.data, open.state, result.config.groups, result.config.assignments, name)
   open = { data: next.data, state: next.state }
-  redraw($)
+  redraw(host)
 }
 
 /** Puts `text` in the prompt box; nothing when it can't be reached (a dialog holds it). */
-async function fillBox($: EngineInterface, text: string): Promise<void> {
+async function fillBox(host: Host, text: string): Promise<void> {
   try {
-    await $.prompt.fill({ text })
+    await host.prompt.fill({ text })
   } catch {
     // The box is busy: what it holds stays.
   }
@@ -225,53 +225,53 @@ export function startList(style: MarkerStyle): void {
 }
 
 /** `/groups` alone: opens the list in the band (R-PNL-1, R-PNL-5). */
-export async function openList($: EngineInterface): Promise<void> {
-  const { data, isNewer } = await load($)
+export async function openList(host: Host): Promise<void> {
+  const { data, isNewer } = await load(host)
   // A newer store reads as no groups: the list says why (S-9 review).
   open = { data, state: isNewer ? { ...initialState(data), notice: { tone: 'warning', text: NEWER_LIST_TEXT } } : initialState(data) }
-  redraw($)
+  redraw(host)
 }
 
-/** The band above the prompt: the list while it is open, else what is beneath. */
-export function renderList($: EngineInterface, e: RenderInput<'AbovePrompt'>, next: Next<RenderInput<'AbovePrompt'>, RenderElement>): RenderElement | Promise<RenderElement> {
+/** What the band above the prompt shows: the list while it is open, else `undefined` for what is beneath. */
+export function listBlocks(e: RenderInput<'AbovePrompt'>): readonly Block[] | undefined {
   band = { maxRows: e.props.maxRows, isWorking: e.props.isWorking, hasSurvey: e.props.hasSurvey }
   // A survey holds the band: the list yields to it.
-  if (!open || e.surface !== 'terminal' || e.props.hasSurvey) return next(e)
+  if (!open || e.surface !== 'terminal' || e.props.hasSurvey) return undefined
   const { blocks, state } = layout(open.data, open.state, e.props.maxRows)
   open.state = state
 
-  return drawBlocks($, e, blocks)
+  return blocks
 }
 
 /** A key typed at the prompt (R-PNL-1, R-PNL-4): the list's while it is open and shown, else Claude Code's. */
-export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKeyInput, UiKeyResult>): Promise<UiKeyResult> {
+export async function listKey(host: Host, e: UiKeyInput, next: Next<UiKeyInput, UiKeyResult>): Promise<UiKeyResult> {
   if (!open || band.hasSurvey) return next(e)
   // While an action runs, keys are the list's and do nothing (S-9 review).
   if (actions.isBusy()) return {}
   const out = reduceKey(open.data, open.state, e, band)
   switch (out.kind) {
     case 'state':
-      show($, out.state)
-      if (out.fill !== undefined) await fillBox($, out.fill)
+      show(host, out.state)
+      if (out.fill !== undefined) await fillBox(host, out.fill)
       return {}
     case 'close':
-      await closeList($)
+      await closeList(host)
       return {}
     case 'resume':
-      await actions.run(() => resume($, out.id, out.session))
+      await actions.run(() => resume(host, out.id, out.session))
       return {}
     case 'assign':
-      await actions.run(() => assignFromList($, out.sessionIds, { groupId: out.groupId }))
+      await actions.run(() => assignFromList(host, out.sessionIds, { groupId: out.groupId }))
       return {}
     case 'recolor':
     case 'rename':
-      await actions.run(() => editFromList($, out))
+      await actions.run(() => editFromList(host, out))
       return {}
     case 'delete-group':
-      await actions.run(() => deleteFromList($, out.groupId))
+      await actions.run(() => deleteFromList(host, out.groupId))
       return {}
     case 'create':
-      await actions.run(() => assignFromList($, out.sessionIds, { name: out.name }))
+      await actions.run(() => assignFromList(host, out.sessionIds, { name: out.name }))
       return {}
     case 'pass':
       break
@@ -280,8 +280,8 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
   const result = await next(e)
   if (CARET_KEYS.has(e.key) && open) {
     try {
-      const box = await $.prompt.read()
-      show($, withSearch(open.data, open.state, box.text, box.cursor))
+      const box = await host.prompt.read()
+      show(host, withSearch(open.data, open.state, box.text, box.cursor))
     } catch {
       // The box can't be read now: the field keeps its caret.
     }
@@ -291,21 +291,21 @@ export async function listKey($: EngineInterface, e: UiKeyInput, next: Next<UiKe
 }
 
 /** An edit of the prompt box: while the list is open it is the search (R-PNL-9), painted. */
-export async function listEdit($: EngineInterface, e: PromptEditInput, next: Next<PromptEditInput, PromptEditResult>): Promise<PromptEditResult> {
+export async function listEdit(host: Host, e: PromptEditInput, next: Next<PromptEditInput, PromptEditResult>): Promise<PromptEditResult> {
   if (!open) return next(e)
   const r = await next(e)
-  if (open) show($, withSearch(open.data, open.state, r.text, r.cursor))
+  if (open) show(host, withSearch(open.data, open.state, r.text, r.cursor))
 
   return { ...r, decorations: [...(r.decorations ?? []), ...searchPaint(r.text)] }
 }
 
 /** A change of the box no edit carried (undo, clear, history): mirrored too (R-PNL-9). */
-export async function listChange<R>($: EngineInterface, e: PromptChangeInput, next: Next<PromptChangeInput, R>): Promise<R> {
+export async function listChange<R>(host: Host, e: PromptChangeInput, next: Next<PromptChangeInput, R>): Promise<R> {
   const r = await next(e)
   if (open) {
-    show($, withSearch(open.data, open.state, e.text, e.cursor))
+    show(host, withSearch(open.data, open.state, e.text, e.cursor))
     try {
-      await $.prompt.paint({ text: e.text, decorations: searchPaint(e.text) })
+      await host.prompt.paint({ text: e.text, decorations: searchPaint(e.text) })
     } catch {
       // Painting is a help, never needed to search.
     }

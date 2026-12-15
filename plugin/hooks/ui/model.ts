@@ -110,7 +110,7 @@ export const ASSIGN_KEY = 'ctrl+x x'
 /** The key that marks or unmarks the chat under the cursor (D-42). `Shift+↑↓` marks as it moves. */
 export const MARK_KEY = 'ctrl+x m'
 
-/** The chats marked, as a set (none when the state has none). */
+/** The IDs of the chats marked (none when the state has none). */
 export function markedOf(state: ListState): ReadonlySet<string> {
   return state.marked ?? NONE
 }
@@ -698,8 +698,8 @@ function menuKey(data: ListData, state: ListState, key: { key: string; shift?: t
   return baseKey(data, state, key, band)
 }
 
-function toggled(set: ReadonlySet<string>, id: string): ReadonlySet<string> {
-  const next = new Set(set)
+function toggled(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
+  const next = new Set(ids)
   if (!next.delete(id)) next.add(id)
 
   return next

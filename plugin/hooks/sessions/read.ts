@@ -6,10 +6,28 @@
 // keys and steps over message text, tool input and output, attachments and
 // snapshots without decoding them. Nothing here logs, stores or shows a line.
 
-import type { EngineInterface, FsEntry } from 'claude-code'
+import type { FsEntry } from 'claude-code'
 
 import type { Session } from '../../types'
 import { pickTopLevel } from './scan'
+
+/**
+ * All the reader can ask of Claude Code: list a folder, read part of a file,
+ * read the two variables that say where. register.tsx makes it; nothing here can draw,
+ * store, log or write (R-SES-3, S5-1).
+ */
+export interface SessionHost {
+  fs: {
+    list: (path: string) => Promise<FsEntry[]>
+    read: (path: string, range: { offset: number; length: number }) => Promise<string>
+  }
+  env: {
+    /** `$CLAUDE_CONFIG_DIR` */
+    configDir: () => Promise<string | undefined>
+    /** `$HOME` */
+    home: () => Promise<string | undefined>
+  }
+}
 
 /** Bytes read from the start of a large file: its first records hold `cwd` and `gitBranch` (F-65, F-80). */
 export const HEAD_BYTES = 64 * 1024
@@ -40,9 +58,9 @@ export type SessionRead = { session: Session } | { skip: SkipReason }
  * Claude Code's configuration folder: `$CLAUDE_CONFIG_DIR`, else `~/.claude`
  * (R-SES-1). `undefined` when neither can be known.
  */
-export async function claudeConfigDir($: EngineInterface): Promise<string | undefined> {
-  const custom = await $.env.get('CLAUDE_CONFIG_DIR')
-  const home = await $.env.get('HOME')
+export async function claudeConfigDir(host: SessionHost): Promise<string | undefined> {
+  const custom = await host.env.configDir()
+  const home = await host.env.home()
   if (custom !== undefined && custom !== '') {
     const expanded = home !== undefined && (custom === '~' || custom.startsWith('~/')) ? home + custom.slice(1) : custom
 
@@ -131,8 +149,8 @@ export function summarize(lines: readonly string[], isWhole: boolean, id: string
  * edge is dropped; one cut at the file's end is malformed and skipped later.
  */
 /** The whole lines in the first `length` bytes; the last one, cut, is dropped. */
-async function readHead($: EngineInterface, path: string, length: number): Promise<string[]> {
-  const lines = (await $.fs.read(path, { offset: 0, length })).split('\n')
+async function readHead(host: SessionHost, path: string, length: number): Promise<string[]> {
+  const lines = (await host.fs.read(path, { offset: 0, length })).split('\n')
   lines.pop()
 
   return lines
@@ -144,35 +162,35 @@ function hasFolder(line: string): boolean {
   return r !== undefined && typeof r.type === 'string' && PLACE_TYPES.has(r.type) && typeof r.cwd === 'string' && r.cwd !== ''
 }
 
-async function readLines($: EngineInterface, path: string, size: number): Promise<{ lines: string[]; isWhole: boolean }> {
+async function readLines(host: SessionHost, path: string, size: number): Promise<{ lines: string[]; isWhole: boolean }> {
   if (size <= HEAD_BYTES + TAIL_BYTES) {
-    const text = await $.fs.read(path, { offset: 0, length: HEAD_BYTES + TAIL_BYTES })
+    const text = await host.fs.read(path, { offset: 0, length: HEAD_BYTES + TAIL_BYTES })
 
     return { lines: text.split('\n'), isWhole: true }
   }
   // The tail starts one byte early and its first piece, cut or empty, is
   // dropped: a line that starts exactly at the cut is kept whole.
   const tailStart = size - TAIL_BYTES - 1
-  const tail = (await $.fs.read(path, { offset: tailStart, length: TAIL_BYTES + 1 })).split('\n')
+  const tail = (await host.fs.read(path, { offset: tailStart, length: TAIL_BYTES + 1 })).split('\n')
   tail.shift()
   // The head grows, up to MAX_HEAD_BYTES and never into the tail, while it
   // holds no whole record with a folder: a first record can be very long.
   const limit = Math.min(MAX_HEAD_BYTES, tailStart)
   let length = Math.min(HEAD_BYTES, limit)
-  let head = await readHead($, path, length)
+  let head = await readHead(host, path, length)
   while (!head.some(hasFolder) && length < limit) {
     length = Math.min(length * 4, limit)
-    head = await readHead($, path, length)
+    head = await readHead(host, path, length)
   }
 
   return { lines: [...head, ...tail], isWhole: false }
 }
 
 /** One session file, listed as `entry` in the project folder `projectFolder`. */
-export async function readSessionFile($: EngineInterface, projectsDir: string, projectFolder: string, entry: FsEntry): Promise<SessionRead> {
+export async function readSessionFile(host: SessionHost, projectsDir: string, projectFolder: string, entry: FsEntry): Promise<SessionRead> {
   const id = entry.name.slice(0, -'.jsonl'.length)
   try {
-    const { lines, isWhole } = await readLines($, `${projectsDir}/${projectFolder}/${entry.name}`, entry.size)
+    const { lines, isWhole } = await readLines(host, `${projectsDir}/${projectFolder}/${entry.name}`, entry.size)
 
     return summarize(lines, isWhole, id, projectFolder, entry.mtimeMs)
   } catch {
@@ -181,9 +199,9 @@ export async function readSessionFile($: EngineInterface, projectsDir: string, p
   }
 }
 
-async function listOrNothing($: EngineInterface, path: string): Promise<FsEntry[]> {
+async function listOrNothing(host: SessionHost, path: string): Promise<FsEntry[]> {
   try {
-    return await $.fs.list(path)
+    return await host.fs.list(path)
   } catch {
     return []
   }
@@ -202,17 +220,17 @@ async function inBatches<T, R>(items: readonly T[], limit: number, work: (item: 
  * newest first. Only `projects/<folder>/<id>.jsonl` files count: subagent
  * transcripts one level deeper (F-83), links and other files are left alone.
  */
-export async function readSessions($: EngineInterface, configDir: string): Promise<Session[]> {
+export async function readSessions(host: SessionHost, configDir: string): Promise<Session[]> {
   const projectsDir = `${configDir}/projects`
-  const folders = (await listOrNothing($, projectsDir)).filter((e) => e.kind === 'dir')
+  const folders = (await listOrNothing(host, projectsDir)).filter((e) => e.kind === 'dir')
   const files: Array<{ folder: string; entry: FsEntry }> = []
-  for (const listed of await inBatches(folders, PARALLEL_READS, async (f) => ({ folder: f.name, entries: await listOrNothing($, `${projectsDir}/${f.name}`) }))) {
+  for (const listed of await inBatches(folders, PARALLEL_READS, async (f) => ({ folder: f.name, entries: await listOrNothing(host, `${projectsDir}/${f.name}`) }))) {
     for (const entry of listed.entries) {
       if (entry.kind === 'file' && !entry.isLink && entry.name.endsWith('.jsonl') && entry.name.length > '.jsonl'.length) files.push({ folder: listed.folder, entry })
     }
   }
 
-  const reads = await inBatches(files, PARALLEL_READS, (f) => readSessionFile($, projectsDir, f.folder, f.entry))
+  const reads = await inBatches(files, PARALLEL_READS, (f) => readSessionFile(host, projectsDir, f.folder, f.entry))
   const sessions: Session[] = []
   for (const r of reads) if ('session' in r) sessions.push(r.session)
 

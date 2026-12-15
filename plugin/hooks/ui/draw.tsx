@@ -3,7 +3,7 @@
 // nothing here needs an address (F-63, F-74). Each line is one row: long
 // text is cut at the end, never wrapped, so the band keeps its height.
 
-import type { EngineInterface, RenderInput } from 'claude-code'
+import type { Elements } from 'claude-code'
 
 import type { Block, Segment } from './lines'
 
@@ -20,8 +20,8 @@ function segmentProps(s: Segment): Record<string, string | boolean> {
   return props
 }
 
-export function drawBlocks($: EngineInterface, e: RenderInput<'AbovePrompt'>, blocks: readonly Block[]) {
-  const { Box, Text } = $.ui.resolve(e)
+/** Draws with the terminal's own elements, which register.tsx hands over. */
+export function drawBlocks({ Box, Text }: Pick<Elements['terminal'], 'Box' | 'Text'>, blocks: readonly Block[]) {
   const runs = (segments: readonly Segment[]) => (
     <Text wrap="truncate-end">
       {segments.map((s) => (

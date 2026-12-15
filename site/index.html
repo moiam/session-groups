@@ -12,7 +12,7 @@
 </style>
 <style>
 /* Hand-written, not from Tailwind: keep it when the Tailwind block above is rebuilt.
-   "Install from source" fills left to right with the logo's colors on hover or keyboard focus. */
+   "Install the plugin" fills left to right with the logo's colors on hover or keyboard focus. */
 .paint-hover{background-image:linear-gradient(to right,#ff3b30,#ffd60a,#34c759,#007aff);background-repeat:no-repeat;background-position:left center;background-size:0% 100%;transition:background-size .45s ease,color .45s ease}
 .paint-hover:hover,.paint-hover:focus-visible{background-size:100% 100%;color:#0f172a}
 @media (prefers-reduced-motion:reduce){.paint-hover{transition:none}}
@@ -164,7 +164,7 @@ kbd{display:inline-block;min-width:1.5em;padding:.05rem .4rem;border-radius:.375
         Session Groups sorts your Claude Code chats into named, color-coded groups. Then one keyboard-driven list above the prompt finds any of them, and Enter brings it back.
       </p>
       <div class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-        <a href="#install" class="paint-hover ico inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 font-medium text-white shadow-sm dark:bg-white dark:text-slate-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install from source</a>
+        <a href="#install" class="paint-hover ico inline-flex h-11 items-center rounded-xl bg-slate-900 px-5 font-medium text-white shadow-sm dark:bg-white dark:text-slate-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Install the plugin</a>
         <a href="#how" class="ico inline-flex h-11 items-center rounded-xl border border-slate-200 px-5 font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-900"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></svg>See it in action</a>
       </div>
     </div>
@@ -350,8 +350,8 @@ kbd{display:inline-block;min-width:1.5em;padding:.05rem .4rem;border-radius:.375
     <div class="grid gap-12 lg:grid-cols-5">
       <div class="lg:col-span-2">
         <p class="text-sm font-semibold uppercase tracking-wider text-[#007aff]">Install</p>
-        <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">Two commands, from source.</h2>
-        <p class="mt-4 text-slate-600 dark:text-slate-400">The plugin is not in Anthropic's directory yet, so install it from the repository. You need nothing else: no account, no other software.</p>
+        <h2 class="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">One line, inside Claude Code.</h2>
+        <p class="mt-4 text-slate-600 dark:text-slate-400">The plugin installs from its own repository. Claude Code asks you to confirm, and it works at once, without a restart. You need nothing else: no account, no other software.</p>
         <ul class="mt-6 space-y-2 text-sm text-slate-600 dark:text-slate-400">
           <li class="flex gap-2"><span class="text-[#34c759]">✓</span> Claude Code 2.1.333 or later, in a terminal</li>
           <li class="flex gap-2"><span class="text-[#34c759]">✓</span> Tested on Claude Code 2.1.339, macOS</li>
@@ -361,20 +361,20 @@ kbd{display:inline-block;min-width:1.5em;padding:.05rem .4rem;border-radius:.375
       <div class="space-y-5 lg:col-span-3">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">1</span>Clone the repository</span>
+            <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">1</span>In a Claude Code session, install it</span>
           </div>
           <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-900 py-2.5 pl-4 pr-2 text-sm text-slate-100">
-            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-clone">git clone https://github.com/moiam/session-groups.git</code>
-            <button type="button" data-copy="cmd-clone" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
+            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-install">/plugin install session-groups --marketplace moiam/session-groups</code>
+            <button type="button" data-copy="cmd-install" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
           </div>
         </div>
         <div class="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-950">
-          <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">2</span>Start Claude Code with the plugin</span>
+          <span class="text-sm font-semibold"><span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs text-white dark:bg-white dark:text-slate-900">2</span>Open the list</span>
           <div class="mt-3 flex items-center gap-2 rounded-lg bg-slate-900 py-2.5 pl-4 pr-2 text-sm text-slate-100">
-            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-run">claude --plugin-dir session-groups/plugin</code>
-            <button type="button" data-copy="cmd-run" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
+            <code class="min-w-0 flex-1 break-words font-mono" id="cmd-open">/groups</code>
+            <button type="button" data-copy="cmd-open" class="copy ico ico-sm shrink-0 rounded-md bg-white/10 px-2.5 py-1 text-xs font-medium hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-icon"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="copy-done" hidden><path d="M20 6 9 17l-5-5"/></svg><span class="copy-label">Copy</span></button>
           </div>
-          <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">Then type <code class="rounded bg-slate-100 px-1 py-0.5 text-[0.85em] dark:bg-slate-800">/groups</code> at the prompt.</p>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-400">It starts with no groups: <code class="rounded bg-slate-100 px-1 py-0.5 text-[0.85em] dark:bg-slate-800">/groups new Backend blue</code> makes the first one.</p>
         </div>
       </div>
     </div>
@@ -430,7 +430,7 @@ kbd{display:inline-block;min-width:1.5em;padding:.05rem .4rem;border-radius:.375
       </details>
       <details class="group py-5">
         <summary class="flex cursor-pointer list-none items-center justify-between font-medium">Is it in Anthropic's plugin directory?<span class="ml-4 text-slate-400 transition group-open:rotate-45">+</span></summary>
-        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Not yet. Install from source in the meantime. The listing will appear here when it is live.</p>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">Not yet. Install it from its repository in the meantime, with the line above. The listing will appear here when it is live.</p>
       </details>
     </div>
   </div>

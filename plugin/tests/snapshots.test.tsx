@@ -82,10 +82,10 @@ function scenarios(): Array<{ name: string; data: ListData; state: ListState; ma
 test('S-7: every state of the list matches its approved snapshot', async ($, on) => {
   let current: { data: ListData; state: ListState; maxRows: number } | undefined
   on('ui.render', { component: 'AbovePrompt' }, ($h, e, next) => {
-    if (!current) return next(e)
+    if (!current || e.surface !== 'terminal') return next(e)
     const { blocks } = layout(current.data, current.state, current.maxRows)
 
-    return drawBlocks($h, e, blocks)
+    return drawBlocks($h.ui.resolve(e), blocks)
   })
 
   const drawn: Record<string, { plain: string[]; styled: string[] }> = {}

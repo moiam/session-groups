@@ -1,7 +1,7 @@
 {
   "name": "session-groups",
   "displayName": "Session Groups",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Organize your Claude Code chats into color-coded groups. /groups opens a keyboard-driven list above the prompt to search and resume any chat. Reads session metadata only, never message text; runs entirely on your machine.",
   "author": {
     "name": "moiam",
@@ -9,9 +9,9 @@
   },
   "homepage": "https://github.com/moiam/session-groups",
   "repository": "https://github.com/moiam/session-groups",
-  "documentationUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md",
+  "documentationUrl": "https://github.com/moiam/session-groups/tree/main/plugin#readme",
   "supportUrl": "https://github.com/moiam/session-groups/issues",
-  "privacyPolicyUrl": "https://github.com/moiam/session-groups/blob/main/plugin/README.md#privacy-and-your-data",
+  "privacyPolicyUrl": "https://github.com/moiam/session-groups/tree/main/plugin#privacy-and-your-data",
   "license": "MIT",
   "engines": {
     "claude-code": ">=2.1.333"
