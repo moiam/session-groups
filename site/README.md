@@ -38,7 +38,7 @@ The page loads its screenshot from `../plugin/screenshots/list.png`, so serve it
 | Stores only groups, rules, hand assignments and the last chat left | SPEC §6; plugin/README.md "Privacy and your data" |
 | No network, no account, no telemetry | SPEC C-3; sensor S-4 (rule S4-2) |
 | Needs Claude Code 2.1.333 or later; tested on 2.1.339 on macOS; no native Windows | plugin/README.md; SPEC Target; D-49, F-128 |
-| Install with `/plugin install … --marketplace moiam/session-groups`; Claude Code asks to confirm, and it works without a restart | plugin/README.md; `.claude-plugin/marketplace.json`; tried on 2.1.347 in a sandbox, 2026-12-15 |
+| Install with `/plugin install … --marketplace moiam/session-groups`; installs for the user, in all projects, and works without a restart | plugin/README.md; `.claude-plugin/marketplace.json`; tried on 2.1.347 in a sandbox, 2026-12-15 |
 | Not yet in the directory | WORKFLOW P5 task 9 (owner submits) |
 
 If a claim changes, change it here and in the source it cites. Don't add a claim about Claude Code without a `PLATFORM-FACTS.md` entry.
