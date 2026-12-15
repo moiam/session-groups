@@ -135,7 +135,8 @@ The plugin is the repo's `plugin/` folder (D-46); paths below are relative to it
 | Part | Path | Responsibility |
 |---|---|---|
 | Manifest | `.claude-plugin/plugin.json` | Metadata, `userConfig.marker_style` |
-| Module entry | `hooks/register.tsx` | Wiring only: events → domain → UI |
+| Module entry | `hooks/register.tsx` | Wiring only: events → domain → UI. The only file that touches `$` (D-52) |
+| Host | `hooks/host.ts` | Types only: what the plugin asks of Claude Code; `register.tsx` makes it |
 | Session reader | `hooks/sessions/` | **Only** code that knows Claude Code's file format (R-SES-*) |
 | Rules engine | `hooks/rules/` | Pure functions: match sessions to groups (R-RULE-*) |
 | Store | `hooks/store/` | Groups, rules, manual assignments and the way-back pointer in `$.store` (R-GRP-*, R-RULE-8, R-PNL-11) |

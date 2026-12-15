@@ -662,3 +662,64 @@ The owner accepted proposal 1 of A-009: declare the oldest Claude Code version t
 
 - [ ] Submitted; submission recorded in the audit log
 - [ ] Audit entry signed off
+
+## A-011 · 2026-12-15 · The portal's refusal of 0.1.2; release 0.1.3, marketplace and website
+
+| | |
+|---|---|
+| **Phase** | P5 (before task 9) |
+| **Participants** | Owner; Claude (Opus 5.5, Claude Code 2.1.347) |
+| **Source** | Sessions 2026-12-13 and 2026-12-15; branch `phase/P5-directory-fixes` |
+| **Sign-off** | Pending |
+
+### Scope
+
+The owner validated 0.1.2 in the portal on 2026-12-13, and then the first fixes (`8041ea5`). Both were refused. On 2026-12-13 the owner asked for nothing to be recorded yet; on 2026-12-15 they asked for the `$` finding to be fixed, tested and uploaded, for a marketplace so the plugin can be used meanwhile, for the website to be published and linked, and then for this record.
+
+### Findings and evidence
+
+| # | Finding | Evidence (how to repeat) |
+|---|---|---|
+| 1 | The directory takes mods only from Verified organizations; the owner's wasn't one on 2026-12-13. A-010 and the CHANGELOG call 0.1.2 the version submitted; it was validated and refused, never submitted | F-130 |
+| 2 | `$` handed from `register.tsx` to other files blocks the mod, and no local check reports it | F-131 |
+| 3 | After the fix, `validate` lists the same engine calls as before | `claude plugin validate plugin` on `8041ea5` and on `110dd15` |
+| 4 | The install texts first said Claude Code asks to confirm. It does so only for a local folder; corrected in `57a4899` | F-134 |
+
+### Decisions
+
+| ID | Decision | Owner | Notes |
+|---|---|---|---|
+| D-50 | Install from this repository for now | Owner | The directory stays the goal |
+| D-51 | Landing page on GitHub Pages, linked from the repository | Owner (Claude chose the host) | |
+| D-52 | Only `register.tsx` touches `$` | Delegated | D-06 unchanged |
+
+### Changes made
+
+- `8041ea5`: the simpler fixes; version `0.1.3`. `110dd15`: `$` stays in `register.tsx`, rule S4-9, S5-1 adapted, test stand-ins adapted.
+- `cc90ba7`: marketplace, website workflow, READMEs and page. Its title names only the website; the merge commit `f2bd3c6` names both. `57a4899`: the install texts corrected.
+- Merged into `main` as `f2bd3c6` and `7a1191b` (signed) and pushed. No tag yet.
+- GitHub settings: Pages on, website link, "(In design)" dropped from the description.
+- This record: CHANGELOG `[0.1.3]`, DECISIONS, PLATFORM-FACTS F-130 to F-135, SPEC §5, HARNESS, P5 brief.
+
+### Sensors run
+
+| Sensor | Result |
+|---|---|
+| `sh scripts/sensors.sh` (S-1 to S-8) | Pass, 140 tests; snapshots unchanged |
+| S4-9 and S5-1 broken on purpose, 15 ways | All caught |
+| CI on `main` (`7a1191b`) | Sensors and Website green |
+| `claude plugin validate --profile directory --strict` on a fresh clone of `cc90ba7` | Pass, no warnings |
+| Live sessions in a sandbox, synthetic chats | Install, new groups and rules, list, search, color picker, resume, `/groups back` and delete work |
+
+### Risks and open questions
+
+- The portal hasn't validated 0.1.3: that the `$` finding is gone is expected, not confirmed.
+- `MCP_FORWARDS_CREDENTIAL_ENV` was still there in the last report and may need an appeal (F-132).
+- Whether and when the organization becomes Verified is Anthropic's decision.
+- 0.1.3 is in use from `main` without a tag, unlike earlier releases (WORKFLOW, *Commits and branches*); it waits for the portal.
+- S-9 (code review) and S-10 (the owner's own walkthrough) have not been run on 0.1.3.
+
+### Exit criteria (phase gates)
+
+- [ ] Submitted; submission recorded in the audit log
+- [ ] Audit entry signed off
