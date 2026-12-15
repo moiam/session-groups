@@ -6,10 +6,18 @@
 // session wrote in between, the write is refused and the change is made again
 // on what that session wrote (F-86).
 
-import type { EngineInterface } from 'claude-code'
-
 import type { StoredConfig } from '../../types'
 import { parseConfig, type Change, type ConfigError, type Parsed } from './config'
+
+/** All the store can ask of Claude Code: its own key-value storage. register.tsx makes it. */
+export interface StoreHost {
+  store: {
+    get: (key: string) => Promise<unknown>
+    getVersioned: (key: string) => Promise<{ value?: unknown; version: number }>
+    /** Writes only if the key is still at `ifVersion` (F-86). */
+    set: (key: string, value: unknown, condition: { ifVersion: number }) => Promise<{ isSet: boolean }>
+  }
+}
 
 export const STORE_KEY = 'config'
 
@@ -37,16 +45,16 @@ export type Loaded = Parsed & { version: number }
  * The stored config, checked (parseConfig), for reading only: a plain read,
  * which takes no lock. An empty one when nothing is stored.
  */
-export async function readConfig($: EngineInterface): Promise<Parsed> {
-  return parseConfig(await $.store.get(STORE_KEY))
+export async function readConfig(host: StoreHost): Promise<Parsed> {
+  return parseConfig(await host.store.get(STORE_KEY))
 }
 
 /**
  * The stored config with its version, to write back with `ifVersion`. A
  * versioned read may write, so it can reject on the store's lock (types).
  */
-export async function loadConfig($: EngineInterface): Promise<Loaded> {
-  const read = await $.store.get(STORE_KEY, { isVersioned: true })
+export async function loadConfig(host: StoreHost): Promise<Loaded> {
+  const read = await host.store.getVersioned(STORE_KEY)
 
   return { ...parseConfig(read.value), version: read.version }
 }
@@ -57,13 +65,13 @@ export async function loadConfig($: EngineInterface): Promise<Loaded> {
  * written, or why nothing was written.
  */
 export async function updateConfig(
-  $: EngineInterface,
+  host: StoreHost,
   change: (config: StoredConfig) => Change,
 ): Promise<{ config: StoredConfig } | { error: ConfigError | StoreError }> {
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
     let loaded: Loaded
     try {
-      loaded = await loadConfig($)
+      loaded = await loadConfig(host)
     } catch {
       continue // the lock wasn't free in time: try again
     }
@@ -72,7 +80,7 @@ export async function updateConfig(
     if ('error' in result) return result
     if (new TextEncoder().encode(JSON.stringify(result.config)).length > MAX_STORE_BYTES) return { error: 'store-full' }
     try {
-      const { isSet } = await $.store.set(STORE_KEY, result.config, { ifVersion: loaded.version })
+      const { isSet } = await host.store.set(STORE_KEY, result.config, { ifVersion: loaded.version })
       if (isSet) return result
     } catch {
       // the lock wasn't free in time: nothing was written, try again

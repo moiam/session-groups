@@ -39,19 +39,21 @@ grep_files() {
 CODE=$(hooks_code)
 SESSIONS=$(printf '%s\n' "$CODE" | grep -E '^hooks/sessions/' || true)
 
-# --- S5-1: hooks/sessions/ uses only $.fs.list/read/stat and $.env.get -----
+# --- S5-1: hooks/sessions/ uses only host.fs.list/read and host.env -------
 # The reader touches Claude Code's files, so it may only read: no drawing,
-# logging, storing, model calls, processes or session changes. Bracket access
-# (`$['ui']`) and taking a noun out of `$` (`const { ui } = $`, `= $.fs`) hide
-# what is called, so they fail too.
+# logging, storing, model calls, processes or session changes. It gets a
+# SessionHost from register.tsx (S4-9), whose type offers only those
+# calls. Bracket access (`host['ui']`) and taking a noun out of it
+# (`const { ui } = host`, `= host.fs`) hide what is called, so they fail too,
+# and so does the engine object itself, under its usual name or by its type.
 m=$(printf '%s\n' "$SESSIONS" | while IFS= read -r f; do
   [ -n "$f" ] || continue
-  grep -noE '\$\.[A-Za-z_]+(\.[A-Za-z_]+)?' -- "$f" | grep -vE ':\$\.(fs\.(list|read|stat)|env\.get)$' | sed "s|^|$f:|"
-  grep -nE '\$[[:space:]]*\[|=[[:space:]]*\$[[:space:]]*(;|$)|\}[[:space:]]*=[[:space:]]*\$|=[[:space:]]*\$\.[A-Za-z_]+[[:space:]]*(;|$)' -- "$f" | sed "s|^|$f:|"
+  grep -noE '(^|[^A-Za-z0-9_])host\.[A-Za-z_]+(\.[A-Za-z_]+)?' -- "$f" | grep -vE '[^A-Za-z0-9_]host\.(fs\.(list|read)|env\.(configDir|home))$' | sed "s|^|$f:|"
+  grep -nE 'host[[:space:]]*\[|=[[:space:]]*host[[:space:]]*(;|$)|=[[:space:]]*host\.[A-Za-z_]+[[:space:]]*(;|$)|EngineInterface|\$[[:space:]]*\[|\$\.[A-Za-z_]|[(,:][[:space:]]*Host([^A-Za-z0-9_]|$)' -- "$f" | sed "s|^|$f:|"
 done)
-[ -n "$m" ] && fail "S5-1" "hooks/sessions/ calls more of \$ than reading files" \
-  "hooks/sessions/ is the only code that reads Claude Code's session files (CLAUDE.md rule 4). It may list, read and stat them (\$.fs.list, \$.fs.read, \$.fs.stat) and read the config-folder variables (\$.env.get), and nothing else, so no part of a session file can be drawn, logged, stored or sent from there (R-SES-3)." \
-  "Return plain metadata (the Session type) and do the drawing, logging or storing in the caller (hooks/ui/, hooks/commands/, hooks/store/). Call \$.fs and \$.env by their full names (\$.fs.read(...)), never through brackets or a variable." \
+[ -n "$m" ] && fail "S5-1" "hooks/sessions/ asks for more than reading files" \
+  "hooks/sessions/ is the only code that reads Claude Code's session files (CLAUDE.md rule 4). It may list and read them (host.fs.list, host.fs.read) and read the config-folder variables (host.env.configDir, host.env.home), and nothing else, so no part of a session file can be drawn, logged, stored or sent from there (R-SES-3)." \
+  "Return plain metadata (the Session type) and do the drawing, logging or storing in the caller (hooks/ui/, hooks/commands/, hooks/store/). Take a \`host: SessionHost\` and call it by full names (host.fs.read(...)), never through brackets or a variable." \
   "$m"
 
 # --- S5-2: hooks/sessions/ imports nothing but its own files and types -----

@@ -59,7 +59,8 @@ Only `plugin/` is published. Development files stay outside it. Paths in rules a
 plugin/                             what the directory publishes
   .claude-plugin/plugin.json        manifest
   hooks/hooks.json                  { "modules": ["./register.tsx"] }
-  hooks/register.tsx                wiring only (events → domain → UI)
+  hooks/register.tsx                wiring only (events → domain → UI); the only file that touches `$` (S4-9)
+  hooks/host.ts                     what the plugin asks of Claude Code, as a type; register.tsx makes it
   hooks/sessions/                   ONLY place that knows Claude Code's file format
   hooks/rules/                      pure rule matching, imports no other hooks/ folder
   hooks/store/                      groups, rules, assignments in $.store
