@@ -4,6 +4,19 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-15
+
+Installs from this repository, and follows what the directory's own validation asked for. `/groups` works as before.
+
+### Added
+- Install with one line, in a Claude Code session: `/plugin install session-groups --marketplace moiam/session-groups` (`.claude-plugin/marketplace.json`, D-50).
+- The landing page is published at <https://moiam.github.io/session-groups/> (D-51). Repository only; the plugin is unchanged by it.
+
+### Changed
+- Only `hooks/register.tsx` touches Claude Code's engine object; the rest of the plugin gets just the calls it needs. The session reader can now only list a folder, read part of a file and read two environment variables. No change in what the plugin reads, stores or shows (D-52).
+- The README says what each of the plugin's hooks does, and leads with the install line; trying it from source moved to the repository's README.
+- `documentationUrl` and `privacyPolicyUrl` in `plugin.json` point at the plugin folder's page, which shows the same README.
+
 ## [0.1.2] - 2026-12-13
 
 States the oldest Claude Code it runs on. The version submitted to the directory, in place of 0.1.1.
