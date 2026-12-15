@@ -650,12 +650,14 @@ The owner accepted proposal 1 of A-009: declare the oldest Claude Code version t
 
 | Sensor | Result |
 | ------ | ------ |
-| `sh scripts/sensors.sh` | See the commit; run by the pre-commit hook |
-| `claude plugin validate --profile directory --strict` | Run on the branch before the tag |
+| `sh scripts/sensors.sh` | S-1 to S-8 pass (140 tests) on `cce30e6` (pre-commit hook) and on the merge `929ce3e` |
+| `claude plugin validate --profile directory --strict plugin` | Passes with no warning on a fresh clone of `phase/P5-engines` |
+| CI | Green on `phase/P5-fixes` (`95f9303`), `phase/P5-engines` (`cce30e6`), `main` (`929ce3e`) and the tag `session-groups--v0.1.2` |
+| Tag | `session-groups--v0.1.2` on `929ce3e`, signed with `git tag -s`; GitHub: `verified: true, reason: valid` |
 
 ### Risks and open questions
 
-- Merge, tag and push wait for the owner's go-ahead; the submission waits for the tag.
+- Merge, tag and push done 2026-12-13 with the owner's go-ahead; the submission (task 9) tracks `session-groups--v0.1.2`.
 - Nothing keeps the floor true over time yet; a CI job on 2.1.333 would (not proposed as a decision yet).
 
 ### Exit criteria (phase gates)
