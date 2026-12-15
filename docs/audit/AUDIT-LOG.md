@@ -694,6 +694,7 @@ The owner validated 0.1.2 in the portal on 2026-12-13, and then the first fixes 
 | D-50 | Install from this repository for now | Owner | The directory stays the goal |
 | D-51 | Landing page on GitHub Pages, linked from the repository | Owner (Claude chose the host) | |
 | D-52 | Only `register.tsx` touches `$` | Delegated | D-06 unchanged |
+| —    | The demo tooling is not brought into the repo as `demo/`; it stays in `~/Documents/session-groups-demo/` (P5 *Parked* proposal declined, 2026-12-15) | Owner | D-35 stands; Policy 3.D's sample-data gap stays open |
 
 ### Changes made
 
