@@ -27,7 +27,7 @@ In a Claude Code session, type:
 /plugin install session-groups --marketplace moiam/session-groups
 ```
 
-Claude Code asks you to add the marketplace (this plugin's own repository) and where to install it. It works at once, without a restart: type `/groups`.
+This adds the plugin's own repository as a marketplace and installs the plugin for you, in all your projects. It works at once, without a restart: type `/groups`.
 
 To update it later: `claude plugin update session-groups@moiam`. To try it from source instead, follow *Try it from source* in the [repository's README](https://github.com/moiam/session-groups#try-it-from-source).
 
