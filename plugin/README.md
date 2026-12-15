@@ -21,9 +21,15 @@ Sort your Claude Code chats into **named, color-coded groups**, and find and res
 
 ## Install
 
-From the Claude plugin directory: search for **Session Groups** and install it.
+In a Claude Code session, type:
 
-To try it from source instead, follow *Try it from source* in the [repository's README](https://github.com/moiam/session-groups#try-it-from-source).
+```text
+/plugin install session-groups --marketplace moiam/session-groups
+```
+
+Claude Code asks you to add the marketplace (this plugin's own repository) and where to install it. It works at once, without a restart: type `/groups`.
+
+To update it later: `claude plugin update session-groups@moiam`. To try it from source instead, follow *Try it from source* in the [repository's README](https://github.com/moiam/session-groups#try-it-from-source).
 
 ## Quick start
 

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "moiam",
+  "description": "Session Groups for Claude Code: your terminal chats in color-coded groups.",
+  "owner": {
+    "name": "moiam",
+    "url": "https://github.com/moiam"
+  },
+  "plugins": [
+    {
+      "name": "session-groups",
+      "displayName": "Session Groups",
+      "source": "./plugin",
+      "description": "Organize your Claude Code chats into color-coded groups. /groups opens a keyboard-driven list above the prompt to search and resume any chat."
+    }
+  ]
+}
